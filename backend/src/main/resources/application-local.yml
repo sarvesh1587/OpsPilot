@@ -1,0 +1,12 @@
+# Local development profile.
+# Reads DB_URL / DB_USERNAME / DB_PASSWORD from the repo-root .env file (git-ignored).
+# Real environment variables still win over values in the file.
+spring:
+  config:
+    import: optional:file:../.env[.properties]
+
+management:
+  endpoint:
+    health:
+      # Convenient locally: see db + disk details. Never enable this in prod.
+      show-details: always

@@ -1,0 +1,28 @@
+# Implementation Roadmap
+
+Each milestone follows: requirement → architecture → entities → DTOs/API contracts → backend →
+unit tests → integration tests → API testing → frontend → security review → docs.
+The next milestone starts only when the current one works and has been reviewed.
+
+| # | Milestone | Status |
+|---|-----------|--------|
+| 0 | Project foundation (monorepo, Spring Boot, React, PostgreSQL, Flyway, health) | **Done** (2026-11-25) |
+| 1 | Core schema design: tenants, users, roles; DATABASE_DESIGN.md; common API response + global exception handling | Next |
+| 2 | Authentication: JWT access + refresh tokens, BCrypt, tenant context from token | Pending |
+| 3 | Tenant management (SUPER_ADMIN) + initial Admin creation + cross-tenant tests | Pending |
+| 4 | User / employee management (ADMIN) | Pending |
+| 5 | Customers and customer login users (invitation-based registration) | Pending |
+| 6 | Assets | Pending |
+| 7 | Service requests (raise, approve, reject) | Pending |
+| 8 | Work orders + multi-technician assignment, accept/reject | Pending |
+| 9 | Scheduling | Pending |
+| 10 | Inventory: warehouses, stock, auditable movements, concurrency-safe deduction | Pending |
+| 11 | Billing: manual invoices after review, partial payments (BigDecimal) | Pending |
+| 12 | Notifications (Spring Mail; Kafka + outbox when justified) | Pending |
+| 13 | Reporting | Pending |
+| 14 | Redis / Kafka / DLQ hardening where justified | Pending |
+| 15 | CI (GitHub Actions), containerisation, observability (Prometheus/Grafana) | Pending |
+| 16 | AWS deployment with Terraform | Pending |
+
+Frontend layouts (Platform Admin, Employee, Technician mobile, Customer portal) are built alongside
+the backend milestones that need them.

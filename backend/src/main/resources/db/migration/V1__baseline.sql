@@ -1,0 +1,11 @@
+-- V1: Baseline migration for OpsPilot.
+--
+-- Milestone 0 intentionally creates NO business tables: the schema
+-- (tenants, users, customers, ...) will be designed in DATABASE_DESIGN.md
+-- and added as V2, V3, ... migrations.
+--
+-- This file exists so we can verify that Flyway connects, creates its
+-- flyway_schema_history table and records migrations correctly.
+--
+-- RULE: never edit a migration after it has been applied. Add a new one instead.
+SELECT 1;
