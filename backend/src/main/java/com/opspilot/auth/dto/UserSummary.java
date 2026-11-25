@@ -1,0 +1,20 @@
+package com.opspilot.auth.dto;
+
+import java.util.UUID;
+
+import com.opspilot.tenant.Tenant;
+import com.opspilot.user.User;
+import com.opspilot.user.UserRole;
+
+/** What the frontend needs about the logged-in user. A DTO, so passwordHash/version can never leak. */
+public record UserSummary(UUID id, String fullName, String email, UserRole role, TenantSummary tenant) {
+
+    public static UserSummary of(User user, Tenant tenantOrNull) {
+        return new UserSummary(user.getId(), user.getFullName(), user.getEmail(), user.getRole(),
+                tenantOrNull == null ? null : new TenantSummary(tenantOrNull.getId(), tenantOrNull.getCode(),
+                        tenantOrNull.getName()));
+    }
+
+    public record TenantSummary(UUID id, String code, String name) {
+    }
+}

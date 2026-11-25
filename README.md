@@ -3,8 +3,8 @@
 Multi-tenant **Field Service Management SaaS** platform for service organizations
 (AC maintenance, elevator maintenance, industrial machinery repair, ...).
 
-> Status: **Milestone 0 complete; Milestone 1 in review** (error handling built, identity schema and
-> API contracts drafted). No authentication or business modules exist yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
+> Status: **Milestones 0-2 complete** (foundation, identity schema, authentication backend).
+> Business modules not started yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Repository layout
 
@@ -36,7 +36,10 @@ All commands are run from the repository root unless stated otherwise.
 
 ```bash
 cp .env.example .env
-# then edit .env and set your own POSTGRES_PASSWORD / DB_PASSWORD (same value)
+# then edit .env:
+#   POSTGRES_PASSWORD / DB_PASSWORD   same value, your choice
+#   JWT_SECRET                        openssl rand -base64 48
+#   OPSPILOT_BOOTSTRAP_SUPER_ADMIN_*  optional, creates the first platform admin on startup
 ```
 
 ### 2. Start PostgreSQL
@@ -62,6 +65,16 @@ curl http://localhost:8080/actuator/health        # {"status":"UP", ... "db":{"s
 curl http://localhost:8080/api/v1/system/ping     # {"service":"opspilot-backend","status":"ok",...}
 ```
 
+Log in as the bootstrapped super admin (cookie jar keeps the refresh cookie):
+
+```bash
+curl -c jar.txt -H 'Content-Type: application/json' \
+  -d '{"email":"<bootstrap email>","password":"<bootstrap password>"}' \
+  http://localhost:8080/api/v1/platform/auth/login
+curl -H "Authorization: Bearer <accessToken from above>" http://localhost:8080/api/v1/auth/me
+curl -b jar.txt -c jar.txt -X POST http://localhost:8080/api/v1/auth/refresh
+```
+
 ### 4. Run the frontend (port 5173)
 
 ```bash
@@ -85,10 +98,11 @@ cd frontend && npm run lint      # oxlint
 | File | Purpose |
 |------|---------|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture and module boundaries |
-| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Schema design (pending, Milestone 1) |
+| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | Schema conventions and table design |
 | [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | REST API contracts |
 | [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) | Milestones and their status |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decision log |
 | [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) | What was done, when, and what was verified |
 | [docs/learning/milestone-0.md](docs/learning/milestone-0.md) | Learning walkthrough + practice task for Milestone 0 |
 | [docs/learning/milestone-1.md](docs/learning/milestone-1.md) | Error handling + schema design walkthrough, practice tasks |
+| [docs/learning/milestone-2.md](docs/learning/milestone-2.md) | Authentication walkthrough (JWT, refresh rotation), practice tasks |

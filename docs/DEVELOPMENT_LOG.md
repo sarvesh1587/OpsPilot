@@ -70,3 +70,28 @@
 **Pending**
 - No API endpoints for tenants/users yet (Milestone 2 auth, Milestone 3 tenant management).
 - Tenant-scoping enforcement strategy (Milestone 3).
+
+## 2026-11-25: Milestone 2, authentication (backend)
+
+**Done**
+- `spring-boot-starter-oauth2-resource-server`; `JwtConfig` (HS256 encoder/decoder, issuer check, role claim → authority).
+- `V3__create_refresh_tokens.sql`; `RefreshToken`, `RefreshTokenRepository` (pessimistic lock on lookup, bulk family revoke),
+  `RefreshTokenService` (issue, rotate, reuse detection with `noRollbackFor`, revoke).
+- `AuthService` + `AuthController`: login, platform login, refresh, logout, me, per the approved contract.
+- `SecurityConfig`: resource server, URL rules (public / platform SUPER_ADMIN / authenticated), role hierarchy, BCrypt(12).
+- `CurrentUser` + `CurrentUserProvider`; JPA auditing now fills `created_by` / `updated_by` from the JWT.
+- `SuperAdminBootstrap` (env-driven, idempotent). `AuthProperties` validated at startup. `Clock` bean.
+- New env vars in `.env.example`: `JWT_SECRET`, `OPSPILOT_BOOTSTRAP_SUPER_ADMIN_EMAIL/PASSWORD`.
+
+**Verified**
+- `./mvnw test`: 39 tests, 0 failures (15 new auth integration tests, 4 new Mockito unit tests).
+  First run surfaced two test bugs, both fixed: Flyway test hard-coded version "2" (now asserts nothing pending), and
+  `Jwt.getIssuer()` converts `iss` to a URL (test now reads the claim as a string).
+- Manual run against Docker PostgreSQL: Flyway migrated to v3, bootstrap logged "Created initial super admin",
+  platform login 200 with `Set-Cookie ... Secure; HttpOnly; SameSite=Strict; Path=/api/v1/auth`, `/me` 200,
+  wrong password 401 Problem Details, refresh 200, logout 204, refresh after logout 401.
+
+**Pending**
+- Login rate limiting / account lockout (planned with Redis).
+- Scheduled cleanup of expired refresh tokens.
+- Frontend login screen and token handling.

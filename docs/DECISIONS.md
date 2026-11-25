@@ -22,6 +22,9 @@ implementation. A decision is never silently changed: a new entry supersedes an 
 | D-015 | 2026-11-25 | Plain success bodies + RFC 9457 Problem Details for errors (no envelope) | **Approved by Sarvesh**, implemented |
 | D-017 | 2026-11-25 | Identity schema (DATABASE_DESIGN.md) and auth + tenant API contracts (API_DOCUMENTATION.md) | **Approved by Sarvesh** |
 | D-018 | 2026-11-25 | Tenant-owned entities store `tenantId` as a plain UUID column, not a `@ManyToOne Tenant` | Accepted |
+| D-019 | 2026-11-25 | JWT via Spring Security OAuth2 Resource Server (Nimbus), HS256 shared secret | Accepted |
+| D-020 | 2026-11-25 | First SUPER_ADMIN created on startup from env variables (idempotent) | Accepted |
+| D-021 | 2026-11-25 | Refresh reuse detection revokes the whole family, accepting rare logouts on parallel refresh | Accepted |
 | D-016 | 2026-11-25 | Access token in body/memory, refresh token in HttpOnly cookie with rotation | **Approved by Sarvesh** |
 
 ---
@@ -114,3 +117,20 @@ standard that tools and other developers recognise. Security errors (401/403) ar
 cookie-only access token brings CSRF risk to every endpoint. Keeping the refresh token in an `HttpOnly`,
 `SameSite=Strict` cookie scoped to `/api/v1/auth` limits exposure to the refresh endpoint, and rotation with
 reuse detection limits damage if one is stolen.
+
+### D-019 JWT implementation
+**Options:** hand-written filter with the jjwt library / Spring Security OAuth2 Resource Server.
+**Decision:** Resource Server. Spring's own `BearerTokenAuthenticationFilter` reads the header, `NimbusJwtDecoder`
+verifies signature, expiry and issuer, and errors flow through our entry point. Less custom security code = fewer bugs.
+**Signing:** HS256 with a ≥256-bit secret from `JWT_SECRET`, because one application both issues and verifies. If another
+service ever needs to verify our tokens, we switch to RS256 (private key signs, public key verifies) without changing callers.
+
+### D-020 SUPER_ADMIN bootstrap
+**Options:** SQL insert in a Flyway migration / manual DB insert / startup runner reading env variables.
+**Decision:** startup runner. A migration would put a password hash in git; a manual insert is undocumented and error-prone.
+The runner is idempotent and does nothing unless both `OPSPILOT_BOOTSTRAP_SUPER_ADMIN_*` variables are set.
+
+### D-021 Strict refresh-token reuse detection
+If two browser tabs refresh with the same token at the same instant, the second request sees a revoked token and the
+family is revoked, logging the user out. We accept this rare case for strong theft detection. The frontend will route
+all refreshes through one shared promise so a single tab never sends two at once (Milestone 2 frontend work).

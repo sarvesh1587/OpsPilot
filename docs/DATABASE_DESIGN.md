@@ -1,7 +1,7 @@
 # Database Design
 
 _Status: identity core **approved and implemented** (2026-11-25) as `V2__create_tenants_and_users.sql`.
-`refresh_tokens` is designed here and will be created in Milestone 2._
+`refresh_tokens` created in Milestone 2 as `V3__create_refresh_tokens.sql`._
 
 ## 1. What exists today
 
@@ -10,6 +10,7 @@ _Status: identity core **approved and implemented** (2026-11-25) as `V2__create_
 | `flyway_schema_history` | Flyway | Records which migrations have run |
 | `V1__baseline.sql` | us | Baseline marker, creates nothing |
 | `tenants`, `users` | `V2__create_tenants_and_users.sql` | Identity core (section 3) |
+| `refresh_tokens` | `V3__create_refresh_tokens.sql` | Login sessions (section 3.3) |
 
 ## 2. Global conventions (apply to EVERY table)
 
@@ -89,7 +90,7 @@ erDiagram
   with a composite FK and the DB guarantees the user belongs to the same tenant.
 - Statuses `INVITED` (customer invitations) and lockout columns are added in the milestones that need them.
 
-### 3.3 `refresh_tokens` (designed now, created in Milestone 2)
+### 3.3 `refresh_tokens` (V3, Milestone 2)
 
 Stores a **SHA-256 hash** of each refresh token, never the token itself (a DB leak must not give working sessions).
 Every refresh rotates the token; `family_id` links the chain so that if an old, already-used token is presented again
@@ -148,7 +149,7 @@ CREATE UNIQUE INDEX uq_users_platform_email ON users (email)            WHERE te
 CREATE INDEX ix_users_tenant_role ON users (tenant_id, role);
 ```
 
-Planned for Milestone 2:
+Created in V3 (Milestone 2):
 
 ```sql
 CREATE TABLE refresh_tokens (

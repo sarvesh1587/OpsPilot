@@ -1,0 +1,4 @@
+# Test profile. The values below are NOT secrets: they only sign tokens inside throwaway test runs.
+opspilot:
+  auth:
+    jwt-secret: test-only-signing-key-not-used-anywhere-else-0123456789

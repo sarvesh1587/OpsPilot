@@ -48,15 +48,22 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 |--------|------|------|-------|
 | GET | `/api/v1/system/ping` | Public | `{ "service", "status", "timestamp" }` |
 | GET | `/actuator/health` (`/liveness`, `/readiness`) | Public | DB details visible only in `local` profile |
-| any | anything else | - | `401 UNAUTHENTICATED` until auth exists |
+| POST | `/api/v1/auth/login` | Public | Section 3 |
+| POST | `/api/v1/platform/auth/login` | Public | Section 3 |
+| POST | `/api/v1/auth/refresh` | Refresh cookie | Section 3 |
+| POST | `/api/v1/auth/logout` | Refresh cookie (optional) | Section 3 |
+| GET | `/api/v1/auth/me` | Bearer token | Section 3 |
+| any | `/api/v1/platform/**` | Bearer, SUPER_ADMIN | `403 ACCESS_DENIED` for other roles |
+| any | other `/api/v1/**` | Bearer token | `401 UNAUTHENTICATED` without a valid token |
+| any | anything else | - | denied |
 
-## 3. Draft: Authentication (Milestone 2)
+## 3. Authentication (Live since Milestone 2)
 
 Tokens: short-lived **access token** (JWT, 15 min) in the response body, kept in memory by React and sent as
 `Authorization: Bearer <token>`. Long-lived **refresh token** (7 days) in an `HttpOnly; Secure; SameSite=Strict`
 cookie limited to `Path=/api/v1/auth`, so JavaScript (and therefore an XSS attack) can never read it. See D-016.
 
-JWT claims: `sub` (user id), `tid` (tenant id, absent for SUPER_ADMIN), `role`, `iat`, `exp`.
+JWT claims: `iss` (`opspilot`), `sub` (user id), `tid` (tenant id, absent for SUPER_ADMIN), `role`, `jti`, `iat`, `exp`. Signed HS256.
 **The tenant used for every data query comes only from `tid` in a verified token.**
 
 ### `POST /api/v1/auth/login` (tenant users: ADMIN, MANAGER, TECHNICIAN, CUSTOMER)
@@ -82,7 +89,7 @@ wrong password, disabled user or suspended tenant (so attackers can't discover w
 
 ### `POST /api/v1/platform/auth/login` (SUPER_ADMIN only)
 
-Same as above without `organizationCode`; `user.tenant` is `null`. A separate URL keeps platform login easy to
+Same as above without `organizationCode`; `user.tenant` is `null`. Failure message: `Invalid email or password`. A separate URL keeps platform login easy to
 rate-limit or IP-restrict on its own later.
 
 ### `POST /api/v1/auth/refresh`

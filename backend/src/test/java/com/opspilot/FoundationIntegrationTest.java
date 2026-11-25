@@ -39,8 +39,9 @@ class FoundationIntegrationTest {
 
     @Test
     void flywayAppliedAllMigrations() {
+        // Every migration file in db/migration has been applied; none is left pending.
         assertThat(flyway.info().current()).isNotNull();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
+        assertThat(flyway.info().pending()).isEmpty();
     }
 
     @Test

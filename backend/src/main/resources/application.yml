@@ -30,6 +30,20 @@ spring:
 server:
   port: ${SERVER_PORT:8080}
 
+opspilot:
+  auth:
+    # REQUIRED. At least 32 characters. Generate one with:  openssl rand -base64 48
+    jwt-secret: ${JWT_SECRET}
+    issuer: opspilot
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    refresh-cookie-secure: true
+  bootstrap:
+    # Optional: creates the first SUPER_ADMIN on startup if it doesn't exist (see SuperAdminBootstrap)
+    super-admin:
+      email: ${OPSPILOT_BOOTSTRAP_SUPER_ADMIN_EMAIL:}
+      password: ${OPSPILOT_BOOTSTRAP_SUPER_ADMIN_PASSWORD:}
+
 management:
   endpoints:
     web:

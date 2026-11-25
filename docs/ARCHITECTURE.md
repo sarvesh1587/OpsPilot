@@ -1,6 +1,6 @@
 # OpsPilot Architecture
 
-_Last updated: 2026-11-25 (Milestone 1)_
+_Last updated: 2026-11-25 (Milestone 2)_
 
 ## 1. High-level view
 
@@ -28,8 +28,10 @@ technical layer. Each module owns its controllers, services, repositories, entit
 ```
 com.opspilot
 ├── OpsPilotApplication        entry point
+├── auth/                      login, platform login, refresh, logout, me; JWT issuing; refresh tokens; SUPER_ADMIN bootstrap
 ├── common/                    cross-cutting code shared by all modules
-│   ├── config/SecurityConfig  security baseline (deny by default, errors via GlobalExceptionHandler)
+│   ├── config/SecurityConfig  JWT resource server, URL rules, role hierarchy, BCrypt
+│   ├── security/              CurrentUser (from JWT) + CurrentUserProvider
 │   ├── exception/             ErrorCode, OpsPilotException family, GlobalExceptionHandler (RFC 9457)
 │   └── persistence/           BaseEntity (UUIDv7 id, audit columns, version), JpaAuditingConfig
 ├── system/                    technical endpoints (ping)
@@ -37,7 +39,7 @@ com.opspilot
 ├── user/                      User entity, UserRole, UserStatus, UserRepository (no API yet)
 │
 │   planned modules (not created yet):
-├── auth/  customer/  asset/  servicerequest/  workorder/
+├── customer/  asset/  servicerequest/  workorder/
 ├── technician/  scheduling/  inventory/  billing/  notification/  reporting/
 ```
 
@@ -59,13 +61,23 @@ reaching into its repositories. This keeps a clean path to splitting a module ou
 - Database constraints (composite foreign keys including `tenant_id`) will block cross-tenant references.
 - Automated tests will prove that tenant A cannot read or modify tenant B's data.
 
-## 4. Security baseline (Milestone 0)
+## 4. Security (Milestone 2)
 
-- Stateless (`SessionCreationPolicy.STATELESS`), no form login, no HTTP basic.
-- CSRF disabled because the API will use bearer tokens, not cookies.
-- **Deny by default**: only `/actuator/health/**` and `/api/v1/system/ping` are public. Every other
-  URL returns 403 until authentication is built.
-- Spring Boot's auto-generated in-memory user is disabled.
+```
+Browser --Authorization: Bearer <JWT>--> BearerTokenAuthenticationFilter
+          verify HS256 signature, exp, iss  -> JwtAuthenticationToken (ROLE_<role>)
+          URL rules: public | /api/v1/platform/** SUPER_ADMIN | /api/v1/** authenticated | rest denied
+          -> Controller -> Service (CurrentUserProvider gives userId, tenantId, role)
+```
+
+- Stateless, no form login, no HTTP basic, no server sessions.
+- Access token: JWT, 15 min, in memory on the client. Refresh token: random 256-bit value, 7 days, HttpOnly +
+  Secure + SameSite=Strict cookie on `/api/v1/auth`, stored server-side only as SHA-256; rotated on every refresh,
+  reuse revokes the whole family.
+- **Tenant identity comes only from the `tid` claim** via `CurrentUserProvider`.
+- Role hierarchy `ADMIN > MANAGER`. `@EnableMethodSecurity` for fine-grained `@PreAuthorize` rules.
+- Passwords: BCrypt cost 12. Login failures return one identical message; unknown users still run a BCrypt check.
+- 401/403 from the filter chain are rendered by `GlobalExceptionHandler` (same Problem Details format).
 
 ## 5. Configuration and secrets
 
