@@ -59,6 +59,8 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | POST/GET/PUT | `/api/v1/users...` | Bearer, ADMIN (reads: MANAGER too) | Section 6 |
 | POST/GET/PUT | `/api/v1/customers...` | Bearer, ADMIN or MANAGER | Section 7 |
 | GET | `/api/v1/portal/customer` | Bearer, CUSTOMER | Section 7 |
+| POST/GET/PUT | `/api/v1/assets...` | Bearer, ADMIN or MANAGER | Section 8 |
+| GET | `/api/v1/portal/assets...` | Bearer, CUSTOMER | Section 8 |
 | any | `/api/v1/platform/**` | Bearer, SUPER_ADMIN | `403 ACCESS_DENIED` for other roles |
 | any | other `/api/v1/**` | Bearer token | `401 UNAUTHENTICATED` without a valid token |
 | any | anything else | - | denied |
@@ -275,3 +277,40 @@ this organization (employees included, D-012). Customer logins never appear in `
 
 ### `GET /api/v1/portal/customer` (CUSTOMER)
 The caller's own customer, worked out from the token (no id in the URL). Internal `notes` and audit fields are not included.
+
+## 8. Assets (Live since Milestone 6)
+
+Equipment at a customer. Staff endpoints: `ADMIN` and `MANAGER` (same as customers, D-027).
+
+| Method | Path | Result |
+|--------|------|--------|
+| POST | `/api/v1/assets` | `201` asset |
+| GET | `/api/v1/assets?customerId=&status=&category=&q=&page=&size=&sort=` | `PageResponse<Asset>` |
+| GET | `/api/v1/assets/{id}` | `200` asset |
+| PUT | `/api/v1/assets/{id}` | `200` asset (may move it to another customer) |
+| POST | `/api/v1/assets/{id}/retire` | `200` |
+| POST | `/api/v1/assets/{id}/reactivate` | `200` |
+| GET | `/api/v1/portal/assets` | CUSTOMER: own customer's assets (array, sorted by name) |
+| GET | `/api/v1/portal/assets/{id}` | CUSTOMER: one of own assets |
+
+### Asset
+
+```json
+{ "id": "0193...", "customer": { "id": "0193...", "name": "Hotel Taj" },
+  "name": "Lobby AC 1", "category": "HVAC", "manufacturer": "Daikin", "model": "FTKF50", "serialNumber": "SN-100",
+  "installedOn": "2025-01-10", "warrantyExpiresOn": "2027-01-09", "location": "Ground floor", "notes": "Internal",
+  "status": "ACTIVE", "createdAt": "...", "updatedAt": "...", "version": 0 }
+```
+Create body: `customerId`, `name`, `category` (required) and the optional fields above. `PUT` adds `version` (full replacement).
+Dates are `YYYY-MM-DD`.
+
+- `customerId` must be a customer of **your** organization: another organization's customer id gives `404 RESOURCE_NOT_FOUND`
+  (no asset is created). The customer must be ACTIVE to add an asset to it, move one to it or reactivate one (`422`).
+- `serialNumber` is unique inside the organization, ignoring case (`409`).
+- `warrantyExpiresOn` before `installedOn` is `400`.
+- `q` searches name, model and serial number (case-insensitive, `%`/`_` literal). `category` filter is an exact,
+  case-insensitive match. Sortable: `name` (default), `category`, `status`, `installedOn`, `warrantyExpiresOn`, `createdAt`.
+- Retire / reactivate take `{ "version": n }`. Retired assets stay visible (filter `status=ACTIVE` to hide them).
+
+### Portal
+Same fields without `customer`, `notes` and audit fields. An asset of another customer, even in the same organization, is `404`.

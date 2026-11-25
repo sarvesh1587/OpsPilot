@@ -167,3 +167,26 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - Customer self-service edits (later, with the portal UI); invitation emails; frontend screens.
+
+## 2026-11-25: Milestone 6, assets (backend)
+
+**Done**
+- `V6__create_assets.sql`: `assets` with composite FK to customers, partial unique index on `(tenant_id, lower(serial_number))`,
+  warranty-after-install CHECK, `UNIQUE (tenant_id, id)`.
+- `asset` module: `Asset`, `AssetRepository` (bare `Repository`), `AssetService`, `AssetController` (`/api/v1/assets`),
+  `AssetPortalController` (`/api/v1/portal/assets`).
+- `customer` module public read API: `CustomerDirectory` + `CustomerRef`.
+- `common/web/LikePatterns` (shared escaped "contains" search; customer search refactored onto it).
+
+**Verified**
+- `./mvnw test`: 93 tests, 0 failures. New: 12 `AssetIntegrationTest`: register/list/filter/search/sort whitelist, serial
+  unique per organization (case-insensitive) but allowed in another organization, date + required-field validation,
+  TECHNICIAN 403, move to another customer + stale version 409, retire/reactivate + status filter, no assets for inactive
+  customers, **foreign customer id in the body is 404 with nothing created, another organization's asset is 404 for
+  get/update/retire and unchanged in the DB, moving an asset to a foreign customer is 404, raw-SQL cross-tenant asset rejected
+  by `fk_assets_customer`**, portal shows only the caller's own customer's assets (same-organization other customer 404).
+- Bug found by the tests: `lower(:category)` with a NULL parameter fails in PostgreSQL (`lower(bytea)`); the service now
+  lower-cases the filter in Java.
+
+**Pending**
+- Asset photos/documents (needs file storage), warranty-expiry reminders (notifications milestone), frontend screens.

@@ -39,10 +39,11 @@ com.opspilot
 ├── system/                    technical endpoints (ping)
 ├── tenant/                    Tenant entity + SUPER_ADMIN API: create (with admin invitation), list, get, status
 ├── user/                      User entity, invitations, employee management, CustomerLoginService (public API)
-├── customer/                  customers, customer_users link, staff API, customer portal
+├── customer/                  customers, customer_users link, staff API, customer portal, CustomerDirectory (public API)
+├── asset/                     equipment at customers, staff API, portal assets
 │
 │   planned modules (not created yet):
-├── asset/  servicerequest/  workorder/
+├── servicerequest/  workorder/
 ├── technician/  scheduling/  inventory/  billing/  notification/  reporting/
 ```
 

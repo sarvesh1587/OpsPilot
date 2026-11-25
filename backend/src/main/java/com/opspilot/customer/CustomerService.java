@@ -2,7 +2,6 @@ package com.opspilot.customer;
 
 import java.time.Clock;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -17,6 +16,7 @@ import com.opspilot.common.exception.ResourceNotFoundException;
 import com.opspilot.common.security.CurrentUser;
 import com.opspilot.common.security.CurrentUserProvider;
 import com.opspilot.common.web.PageResponse;
+import com.opspilot.common.web.LikePatterns;
 import com.opspilot.common.web.Pageables;
 import com.opspilot.customer.dto.CustomerLoginInvitationResponse;
 import com.opspilot.customer.dto.CustomerRequest;
@@ -68,7 +68,7 @@ public class CustomerService {
     public PageResponse<CustomerResponse> list(String q, CustomerType type, CustomerStatus status,
                                                Pageable requested) {
         Pageable pageable = Pageables.restrict(requested, SORTABLE, DEFAULT_SORT);
-        return PageResponse.of(customers.search(tenantId(), type, status, namePattern(q), pageable),
+        return PageResponse.of(customers.search(tenantId(), type, status, LikePatterns.contains(q), pageable),
                 CustomerResponse::from);
     }
 
@@ -198,16 +198,6 @@ public class CustomerService {
         if (!Objects.equals(actual, expected)) {
             throw new ConflictException("This customer was modified by someone else. Reload and try again.");
         }
-    }
-
-    /** "  Sharma " -> "%sharma%". Escapes LIKE wildcards so a search for "50%" means the text "50%". */
-    static String namePattern(String q) {
-        if (q == null || q.isBlank()) {
-            return null;
-        }
-        String escaped = q.trim().toLowerCase(Locale.ROOT)
-                .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-        return "%" + escaped + "%";
     }
 
     private static CustomerLoginInvitationResponse withInvitation(LoginAccount login, InvitationResult result) {

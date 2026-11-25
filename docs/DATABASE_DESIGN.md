@@ -13,6 +13,7 @@ _Status: identity core **approved and implemented** (2026-11-25) as `V2__create_
 | `refresh_tokens` | `V3__create_refresh_tokens.sql` | Login sessions (section 3.3) |
 | `user_invitations`, `users.status = INVITED` | `V4__create_user_invitations.sql` | Invitation onboarding (section 3.4) |
 | `customers`, `customer_users` | `V5__create_customers.sql` | Customers and their logins (section 3.5) |
+| `assets` | `V6__create_assets.sql` | Equipment at customers (section 3.6) |
 
 ## 2. Global conventions (apply to EVERY table)
 
@@ -130,7 +131,22 @@ audit columns, `version`.
   a link between a login of one organization and a customer of another (tested with raw SQL).
 - The link lives in the customer module, so the `users` table knows nothing about customers.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5)
+### 3.6 `assets` (V6, Milestone 6)
+
+Equipment the organization services at a customer. Columns: `id`, `tenant_id`, `customer_id`, `name`, `category` (free text,
+e.g. "HVAC", "Lift"), `manufacturer`, `model`, `serial_number`, `installed_on` and `warranty_expires_on` (`DATE`: a calendar
+day, no time zone), `location` (where at the customer, e.g. "Block B, 3rd floor"), `notes` (internal), `status`
+(`ACTIVE` | `RETIRED`), audit columns, `version`.
+
+- `fk_assets_customer (tenant_id, customer_id) -> customers (tenant_id, id)`: the example from section 5, now real and tested.
+- `UNIQUE (tenant_id, lower(serial_number)) WHERE serial_number IS NOT NULL`: the same unit can't be registered twice in one
+  organization; another organization may register it (units change service provider). Partial, because many small
+  units have no serial on record.
+- CHECK `warranty_expires_on >= installed_on` when both are set.
+- `UNIQUE (tenant_id, id)` for service requests and work orders (Milestones 7-8).
+- Never deleted; `RETIRED` keeps the history. Moving a unit to another customer is an update of `customer_id`.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6)
 
 ```sql
 CREATE TABLE tenants (

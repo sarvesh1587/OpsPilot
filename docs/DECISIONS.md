@@ -32,6 +32,7 @@ implementation. A decision is never silently changed: a new entry supersedes an 
 | D-026 | 2026-11-25 | Cross-module reactions via synchronous Spring application events in the same transaction | Accepted |
 | D-027 | 2026-11-25 | ADMIN and MANAGER both manage customers and customer logins | **Approved by Sarvesh** |
 | D-028 | 2026-11-25 | Customer model: `customers` + `customer_users` link (one login, one customer); deactivating a customer locks out its logins | Accepted |
+| D-029 | 2026-11-25 | Assets: free-text category, serial unique per organization, never deleted (RETIRED), read-only in the customer portal | Accepted |
 | D-016 | 2026-11-25 | Access token in body/memory, refresh token in HttpOnly cookie with rotation | **Approved by Sarvesh** |
 
 ---
@@ -197,3 +198,18 @@ technicians will see the customer details of the work orders assigned to them (M
   module stays independent of the customer module. Activating does not re-enable logins automatically: someone may have left
   the customer company in the meantime.
 - The customer's own id for the portal comes from the link table using the user id in the JWT, not from a URL parameter.
+
+### D-029 Asset rules
+- **Category is free text** for now (validated length, filter is case-insensitive). A managed category list per organization
+  is more work for every new customer and the brief doesn't need reporting by category yet; it can become a table later
+  without changing the API shape much.
+- **Serial number unique per organization**, ignoring case. Registering one unit twice would split its service history.
+  Not unique across organizations: a unit can move to a different service company. Trade-off: two manufacturers could in
+  theory use the same serial string; we accept that rare `409` (staff can add a prefix).
+- **Never deleted**: `RETIRED` keeps the service history that work orders (Milestone 8) will point at.
+- **Moving between customers** is allowed by updating `customerId` (units get sold with a building). The new customer must be
+  active and in the same organization (service check + composite FK).
+- **Portal is read-only**: customers see their equipment but can't edit it; staff own the data. Raising a service request
+  for an asset is Milestone 7.
+- The asset module reaches customers only through `customer.CustomerDirectory` (public, read-only, `MANDATORY`), which
+  returns `CustomerRef` records.

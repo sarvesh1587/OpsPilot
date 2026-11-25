@@ -1,5 +1,7 @@
 package com.opspilot.customer;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,6 +17,8 @@ interface CustomerRepository extends Repository<Customer, UUID> {
     Customer saveAndFlush(Customer customer);
 
     Optional<Customer> findByIdAndTenantId(UUID id, UUID tenantId);
+
+    List<Customer> findByTenantIdAndIdIn(UUID tenantId, Collection<UUID> ids);
 
     /**
      * Optional filters. q matches part of the name, case-insensitive; the caller has already lower-cased it and

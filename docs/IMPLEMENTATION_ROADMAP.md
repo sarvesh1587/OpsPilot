@@ -12,8 +12,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 3 | Tenant management (SUPER_ADMIN) + initial Admin creation + cross-tenant tests | **Done** (backend, 2026-11-25) |
 | 4 | User / employee management (ADMIN): invite MANAGER/TECHNICIAN, list, disable, resend invitation | **Done** (backend, 2026-11-25) |
 | 5 | Customers and customer login users (invitation-based registration) | **Done** (backend, 2026-11-25) |
-| 6 | Assets | Next |
-| 7 | Service requests (raise, approve, reject) | Pending |
+| 6 | Assets | **Done** (backend, 2026-11-25) |
+| 7 | Service requests (raise, approve, reject) | Next |
 | 8 | Work orders + multi-technician assignment, accept/reject | Pending |
 | 9 | Scheduling | Pending |
 | 10 | Inventory: warehouses, stock, auditable movements, concurrency-safe deduction | Pending |
