@@ -51,8 +51,11 @@ class FoundationIntegrationTest {
     }
 
     @Test
-    void unknownEndpointsAreDeniedByDefault() throws Exception {
+    void unknownEndpointsRequireAuthenticationWithProblemDetail() throws Exception {
+        // Anonymous caller -> 401 (not logged in), in the same JSON error format as every other error
         mockMvc.perform(get("/api/v1/customers"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"))
+                .andExpect(jsonPath("$.instance").value("/api/v1/customers"));
     }
 }

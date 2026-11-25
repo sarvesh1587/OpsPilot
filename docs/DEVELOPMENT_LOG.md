@@ -28,3 +28,25 @@
 - React Hook Form installed but unused until the first form (login).
 - No GitHub remote yet; code is stored in the project files.
 - Frontend JS bundle ~490 kB (155 kB gzipped); code splitting per layout later.
+
+## 2026-11-25: Milestone 1, core schema design + API foundations
+
+**Done**
+- `common/exception`: `ErrorCode`, `OpsPilotException` and three subclasses
+  (`ResourceNotFoundException` 404, `ConflictException` 409, `BusinessRuleViolationException` 422),
+  `GlobalExceptionHandler` producing RFC 9457 Problem Details with `code`, `timestamp`, `errors`.
+- `SecurityConfig`: 401/403 from the filter chain now go through the same handler; anonymous requests to
+  protected URLs return `401 UNAUTHENTICATED` (previously an empty `403`).
+- Decision D-012 approved by Sarvesh: email unique per organization.
+- Drafted identity schema (tenants, users, refresh_tokens) in DATABASE_DESIGN.md and auth + tenant API contracts
+  in API_DOCUMENTATION.md. Proposed D-013, D-014, D-016 for review.
+
+**Verified**
+- `./mvnw test`: 11 tests, 0 failures (7 new `GlobalExceptionHandlerTest` slice tests + 4 integration tests).
+- Draft DDL executed on PostgreSQL 17 in a throwaway database: tables created; constraint checks behaved as designed
+  (same email in two tenants allowed; duplicate email in one tenant, duplicate super-admin email, ADMIN without tenant,
+  SUPER_ADMIN inside a tenant, upper-case email, invalid organization code and unknown role all rejected).
+  Throwaway database dropped afterwards.
+
+**Pending**
+- Review of DATABASE_DESIGN.md and API contracts, then `V2__create_tenants_and_users.sql` + JPA entities.

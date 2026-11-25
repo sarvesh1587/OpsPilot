@@ -7,7 +7,7 @@ The next milestone starts only when the current one works and has been reviewed.
 | # | Milestone | Status |
 |---|-----------|--------|
 | 0 | Project foundation (monorepo, Spring Boot, React, PostgreSQL, Flyway, health) | **Done** (2026-11-25) |
-| 1 | Core schema design: tenants, users, roles; DATABASE_DESIGN.md; common API response + global exception handling | Next |
+| 1 | Core schema design: tenants, users, roles; DATABASE_DESIGN.md; API contracts; global exception handling | **In review**: error handling done, schema + contracts drafted |
 | 2 | Authentication: JWT access + refresh tokens, BCrypt, tenant context from token | Pending |
 | 3 | Tenant management (SUPER_ADMIN) + initial Admin creation + cross-tenant tests | Pending |
 | 4 | User / employee management (ADMIN) | Pending |

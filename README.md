@@ -3,8 +3,8 @@
 Multi-tenant **Field Service Management SaaS** platform for service organizations
 (AC maintenance, elevator maintenance, industrial machinery repair, ...).
 
-> Status: **Milestone 0 (project foundation) complete.** No authentication or business
-> modules exist yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
+> Status: **Milestone 0 complete; Milestone 1 in review** (error handling built, identity schema and
+> API contracts drafted). No authentication or business modules exist yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Repository layout
 
@@ -91,3 +91,4 @@ cd frontend && npm run lint      # oxlint
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decision log |
 | [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) | What was done, when, and what was verified |
 | [docs/learning/milestone-0.md](docs/learning/milestone-0.md) | Learning walkthrough + practice task for Milestone 0 |
+| [docs/learning/milestone-1.md](docs/learning/milestone-1.md) | Error handling + schema design walkthrough, practice tasks |
