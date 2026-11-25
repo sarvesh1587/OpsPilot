@@ -57,6 +57,8 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | POST | `/api/v1/invitations/accept` | Public (token in body) | Section 5 |
 | POST/GET/PATCH | `/api/v1/platform/tenants...` | Bearer, SUPER_ADMIN | Section 4 |
 | POST/GET/PUT | `/api/v1/users...` | Bearer, ADMIN (reads: MANAGER too) | Section 6 |
+| POST/GET/PUT | `/api/v1/customers...` | Bearer, ADMIN or MANAGER | Section 7 |
+| GET | `/api/v1/portal/customer` | Bearer, CUSTOMER | Section 7 |
 | any | `/api/v1/platform/**` | Bearer, SUPER_ADMIN | `403 ACCESS_DENIED` for other roles |
 | any | other `/api/v1/**` | Bearer token | `401 UNAUTHENTICATED` without a valid token |
 | any | anything else | - | denied |
@@ -220,3 +222,56 @@ an access token already issued stays valid until it expires (max 15 minutes).
 - You can't disable yourself or change your own role (no accidental self-lockout).
 - An organization must keep **at least one ACTIVE ADMIN**: demoting or disabling the last one is refused.
 - Resend invitation only works while the user is still `INVITED`.
+
+## 7. Customers and customer logins (Live since Milestone 5)
+
+Staff endpoints are for `ADMIN` and `MANAGER` (D-027). The organization always comes from the token; another
+organization's customer is `404`. A login is reached only through its own customer, so
+`/customers/{A}/logins/{login of B}` is also `404`.
+
+| Method | Path | Result |
+|--------|------|--------|
+| POST | `/api/v1/customers` | `201` customer |
+| GET | `/api/v1/customers?q=&type=&status=&page=&size=&sort=` | `PageResponse<Customer>` |
+| GET | `/api/v1/customers/{id}` | `200` customer |
+| PUT | `/api/v1/customers/{id}` | `200` customer |
+| POST | `/api/v1/customers/{id}/deactivate` | `200`, all its logins locked out |
+| POST | `/api/v1/customers/{id}/activate` | `200` (logins stay as they are) |
+| GET | `/api/v1/customers/{id}/logins` | `200` list of logins |
+| POST | `/api/v1/customers/{id}/logins` | `201` login (INVITED) + one-time setup link |
+| POST | `/api/v1/customers/{id}/logins/{userId}/disable` | `200`, sessions revoked |
+| POST | `/api/v1/customers/{id}/logins/{userId}/enable` | `200` |
+| POST | `/api/v1/customers/{id}/logins/{userId}/invitation` | `200` new setup link |
+| GET | `/api/v1/portal/customer` | CUSTOMER only: their own customer |
+
+### Customer
+
+```json
+{ "id": "0193...", "type": "BUSINESS", "name": "Hotel Taj", "email": "ops@hoteltaj.in", "phone": "+91-9811111111",
+  "addressLine1": "1 MG Road", "addressLine2": null, "city": "Pune", "state": "MH", "postalCode": "411001",
+  "countryCode": "IN", "notes": "Gate code 1234", "status": "ACTIVE",
+  "createdAt": "...", "updatedAt": "...", "version": 0 }
+```
+Create (`POST`) takes the same fields without `id`, `status`, audit fields and `version`; only `type` and `name` are required.
+`PUT` takes all editable fields plus `version` (full replacement; omitted fields become empty). `email` is lower-cased,
+`countryCode` is a 2-letter ISO code (upper-cased). `q` searches inside the name, case-insensitive, and `%`/`_` are matched
+literally. Sortable: `name` (default), `type`, `status`, `createdAt`.
+
+### Deactivate / activate
+Body `{ "version": 3 }`. Deactivating keeps the customer and its history, disables every ACTIVE login (refresh tokens
+revoked in the same transaction) and invalidates open invitation links. Activating does **not** re-enable logins: staff
+enable the ones they still trust. While a customer is INACTIVE, inviting, enabling and resending are refused (`422`).
+
+### Customer logins
+`POST /logins` body `{ "fullName": "...", "email": "gm@hoteltaj.in", "phone": null }`; role is always CUSTOMER.
+Response (`Cache-Control: no-store`):
+```json
+{ "login": { "id": "...", "fullName": "General Manager", "email": "gm@hoteltaj.in", "phone": null,
+             "status": "INVITED", "lastLoginAt": null, "createdAt": "...", "version": 0 },
+  "invitation": { "setupUrl": "http://localhost:5173/accept-invitation#token=<one-time>", "expiresAt": "..." } }
+```
+The person accepts via section 5 and logs in with the normal `POST /api/v1/auth/login`. `409` if the email already exists in
+this organization (employees included, D-012). Customer logins never appear in `/api/v1/users`.
+
+### `GET /api/v1/portal/customer` (CUSTOMER)
+The caller's own customer, worked out from the token (no id in the URL). Internal `notes` and audit fields are not included.

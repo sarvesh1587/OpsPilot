@@ -30,6 +30,8 @@ implementation. A decision is never silently changed: a new entry supersedes an 
 | D-024 | 2026-11-25 | List endpoints: `PageResponse` shape, sort-field whitelist, page size capped at 100 | Accepted |
 | D-025 | 2026-11-25 | No self-disable / own-role change; every organization keeps at least one ACTIVE ADMIN (row-locked check) | Accepted |
 | D-026 | 2026-11-25 | Cross-module reactions via synchronous Spring application events in the same transaction | Accepted |
+| D-027 | 2026-11-25 | ADMIN and MANAGER both manage customers and customer logins | **Approved by Sarvesh** |
+| D-028 | 2026-11-25 | Customer model: `customers` + `customer_users` link (one login, one customer); deactivating a customer locks out its logins | Accepted |
 | D-016 | 2026-11-25 | Access token in body/memory, refresh token in HttpOnly cookie with rotation | **Approved by Sarvesh** |
 
 ---
@@ -177,3 +179,21 @@ needed yet (Milestone 12/14 only if justified).
 ### D-023 status update
 Still awaiting Sarvesh's confirmation; work continues on the recommended option (A). Milestone 4 applies it to employee
 management through `TenantUserRepository` (no `findById`, every method takes `tenantId`).
+
+### D-027 Who manages customers (approved 2026-11-25)
+**Options:** ADMIN and MANAGER / only ADMIN. **Decision:** ADMIN and MANAGER, chosen by Sarvesh. Managers handle customers and
+service requests day to day; ADMIN stays responsible for staff (Milestone 4). TECHNICIAN has no access to the customer list;
+technicians will see the customer details of the work orders assigned to them (Milestone 8).
+
+### D-028 Customer model and lockout
+- `customers` (business record) is separate from login users. `customer_users(user_id PK, tenant_id, customer_id)` links a
+  CUSTOMER-role user to exactly one customer, with composite FKs to both sides.
+  Alternative considered: a `customer_id` column on `users`. Rejected because it would make the identity table depend on a
+  business module and add a column that is NULL for every employee.
+- One login, one customer. A person who works for two customers of the same organization would need two emails; rare, and
+  it keeps "which customer's data can I see?" a single lookup. Can be relaxed later by changing the primary key.
+- Deactivating a customer disables its ACTIVE logins (sessions revoked via `UserDeactivatedEvent`, D-026) and revokes open
+  invitations of INVITED logins. We disable the logins instead of checking customer status at every login so that the auth
+  module stays independent of the customer module. Activating does not re-enable logins automatically: someone may have left
+  the customer company in the meantime.
+- The customer's own id for the portal comes from the link table using the user id in the JWT, not from a URL parameter.

@@ -38,10 +38,11 @@ com.opspilot
 │   └── persistence/           BaseEntity (UUIDv7 id, audit columns, version), JpaAuditingConfig
 ├── system/                    technical endpoints (ping)
 ├── tenant/                    Tenant entity + SUPER_ADMIN API: create (with admin invitation), list, get, status
-├── user/                      User entity, invitations, employee management (EmployeeService, TenantUserRepository)
+├── user/                      User entity, invitations, employee management, CustomerLoginService (public API)
+├── customer/                  customers, customer_users link, staff API, customer portal
 │
 │   planned modules (not created yet):
-├── customer/  asset/  servicerequest/  workorder/
+├── asset/  servicerequest/  workorder/
 ├── technician/  scheduling/  inventory/  billing/  notification/  reporting/
 ```
 
@@ -59,6 +60,11 @@ When a module must **react** to something another module did, the publisher rais
 instead of calling the other module (D-026). Example: `user` publishes `UserDeactivatedEvent`; `auth` listens and revokes
 that user's refresh tokens. The listener is synchronous and runs in the publisher's transaction, so both changes commit
 or roll back together. The `user` module doesn't even know refresh tokens exist.
+
+Calls between modules use **public services with `MANDATORY` propagation** when they must be part of the caller's unit
+of work. Example: `customer.CustomerService.inviteLogin` calls `user.CustomerLoginService.invite` (creates the CUSTOMER
+user + invitation) and then saves the `customer_users` link, all in one transaction. The customer module gets a read-only
+`LoginAccount` record back, never the `User` entity.
 
 ## 3. Multi-tenancy
 

@@ -12,6 +12,7 @@ _Status: identity core **approved and implemented** (2026-11-25) as `V2__create_
 | `tenants`, `users` | `V2__create_tenants_and_users.sql` | Identity core (section 3) |
 | `refresh_tokens` | `V3__create_refresh_tokens.sql` | Login sessions (section 3.3) |
 | `user_invitations`, `users.status = INVITED` | `V4__create_user_invitations.sql` | Invitation onboarding (section 3.4) |
+| `customers`, `customer_users` | `V5__create_customers.sql` | Customers and their logins (section 3.5) |
 
 ## 2. Global conventions (apply to EVERY table)
 
@@ -108,7 +109,28 @@ One-time "set your password" links (D-022). Columns: `id`, `tenant_id`, `user_id
   `ck_users_password_unless_invited` (`status = 'INVITED' OR password_hash IS NOT NULL`) keeps every non-invited user
   with a password.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4)
+### 3.5 `customers` and `customer_users` (V5, Milestone 5)
+
+**`customers`**: the business or household the organization serves. Tenant-owned. Columns: `id`, `tenant_id`,
+`type` (`BUSINESS` | `INDIVIDUAL`), `name`, `email`, `phone`, one postal address (`address_line1`, `address_line2`, `city`,
+`state`, `postal_code`, `country_code`), `notes` (internal, never shown to the customer), `status` (`ACTIVE` | `INACTIVE`),
+audit columns, `version`.
+
+- `UNIQUE (tenant_id, id)`: assets, service requests, work orders and invoices will reference customers with composite FKs.
+- Names and emails are **not** unique: two households can both be "Rahul Sharma".
+- Never deleted (invoices will point at it); `INACTIVE` instead.
+- Index `(tenant_id, lower(name))` for the list sorted and searched by name. Searching *inside* names (`%sharma%`) can't
+  use a B-tree index; if lists get big we add the `pg_trgm` extension and a trigram index.
+- One address per customer for now. Equipment locations (a hotel with three buildings) arrive with assets in Milestone 6.
+
+**`customer_users`**: `user_id` (PK), `tenant_id`, `customer_id`, `created_at`, `created_by`.
+
+- `user_id` as primary key = a login belongs to exactly **one** customer; a customer can have many logins.
+- Two composite FKs: `(tenant_id, customer_id) -> customers` and `(tenant_id, user_id) -> users`. The database refuses
+  a link between a login of one organization and a customer of another (tested with raw SQL).
+- The link lives in the customer module, so the `users` table knows nothing about customers.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5)
 
 ```sql
 CREATE TABLE tenants (

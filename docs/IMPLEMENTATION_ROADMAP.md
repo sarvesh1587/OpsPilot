@@ -11,8 +11,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 2 | Authentication: JWT access + refresh tokens, BCrypt, tenant context from token | **Done** (backend, 2026-11-25); frontend login screen pending |
 | 3 | Tenant management (SUPER_ADMIN) + initial Admin creation + cross-tenant tests | **Done** (backend, 2026-11-25) |
 | 4 | User / employee management (ADMIN): invite MANAGER/TECHNICIAN, list, disable, resend invitation | **Done** (backend, 2026-11-25) |
-| 5 | Customers and customer login users (invitation-based registration) | Next |
-| 6 | Assets | Pending |
+| 5 | Customers and customer login users (invitation-based registration) | **Done** (backend, 2026-11-25) |
+| 6 | Assets | Next |
 | 7 | Service requests (raise, approve, reject) | Pending |
 | 8 | Work orders + multi-technician assignment, accept/reject | Pending |
 | 9 | Scheduling | Pending |

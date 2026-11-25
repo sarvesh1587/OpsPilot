@@ -142,3 +142,28 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - Invitation emails (Spring Mail); frontend screens; login rate limiting; refresh-token cleanup job.
+
+## 2026-11-25: Milestone 5, customers and customer logins (backend)
+
+**Done**
+- `V5__create_customers.sql`: `customers` (tenant-owned, `UNIQUE (tenant_id, id)`), `customer_users` link with composite
+  FKs to customers and users.
+- `customer` module: `Customer`, `CustomerUser`, tenant-scoped repositories (bare `Repository`), `CustomerService`,
+  `CustomerController` (`/api/v1/customers`, ADMIN + MANAGER per D-027), `CustomerPortalController` (`/api/v1/portal/customer`).
+- `user` module public API for other modules: `CustomerLoginService` (`MANDATORY` propagation, CUSTOMER role only) and the
+  read-only `LoginAccount` record.
+- Name search escapes `%` and `_` (`like ... escape '\'`).
+
+**Verified**
+- `./mvnw test`: 81 tests, 0 failures. New: 11 `CustomerManagementIntegrationTest`: create/list/search/filter/sort whitelist,
+  field validation errors, TECHNICIAN and CUSTOMER 403, optimistic locking, **another organization's customer is 404 for
+  get/update/deactivate/logins and unchanged in the DB**, raw-SQL cross-tenant link rejected by the composite FK, invite +
+  accept + login + portal shows only own customer, login of customer A unreachable through customer B (and employees
+  unreachable as customer logins), duplicate email 409 with no half-created link, disable/enable login, deactivating a
+  customer locks out active and invited logins and activation doesn't re-enable them.
+- Fixes found while testing: `CHAR(2)` vs Hibernate's expected `VARCHAR` failed schema validation (column is now `VARCHAR(2)`
+  + CHECK); the "literal %" test first failed because MockMvc re-encoded `%25`, and searching "50%" couldn't tell escaped
+  from unescaped anyway, so it now searches "%" alone (unescaped, that would match every customer).
+
+**Pending**
+- Customer self-service edits (later, with the portal UI); invitation emails; frontend screens.
