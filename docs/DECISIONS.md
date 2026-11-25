@@ -37,6 +37,7 @@ implementation. A decision is never silently changed: a new entry supersedes an 
 | D-031 | 2026-11-25 | Service request lifecycle SUBMITTED -> APPROVED / REJECTED / CANCELLED, rules inside the entity | Accepted |
 | D-032 | 2026-11-25 | Work order = aggregate (job + assignments), job status separate from per-technician assignment status, row lock on every change | Accepted |
 | D-033 | 2026-11-25 | Technicians see only jobs they are on (else 404) incl. customer contact; customers see progress and accepted technicians' names | Accepted |
+| D-034 | 2026-11-25 | Scheduling: one visit window per work order; no double booking enforced by a PostgreSQL exclusion constraint | Accepted |
 | D-016 | 2026-11-25 | Access token in body/memory, refresh token in HttpOnly cookie with rotation | **Approved by Sarvesh** |
 
 ---
@@ -260,3 +261,19 @@ the number is for humans.
 - After declining or being removed, the job disappears for that technician.
 - Customers: their own customer's work orders, the status, completion notes and the names of technicians who accepted. No
   internal user ids, no decline reasons.
+
+### D-034 Scheduling and double booking
+- **One window per work order** (`scheduled_start`, `scheduled_end`). Alternative: a `visits` table for multi-day/multi-visit
+  jobs. Not needed yet; a second visit can be a rescheduled window or a follow-up work order. Can be added later.
+- **No double booking** options: (A) check in Java only; (B) lock technician rows / advisory locks while checking;
+  (C) PostgreSQL exclusion constraint on a per-assignment copy of the window. **Chosen: C + a friendly Java pre-check.** A alone
+  races (two managers both see "free"). B works, but every code path must remember to lock. C is enforced by the database
+  for every path, including concurrent ones; the pre-check only exists to give a readable message
+  ("Tara is already booked on WO-000001"). If the race happens, the constraint turns the second booking into a `409`.
+- The window is copied onto assignments (`busy_start`/`busy_end`) because an exclusion constraint sees one table; the copy is
+  maintained in one aggregate method after every change.
+- `'[)'` ranges: back-to-back visits are allowed.
+- **Times** are stored as `TIMESTAMPTZ` (an instant). The API accepts any offset and returns UTC; the UI shows them in the
+  organization's time zone. Working hours, travel time and technician leave are not modelled yet.
+- Bug found while building this: a page lookup returned `Map.of()` for "no ids", and `Map.of().get(null)` throws. Directories
+  now return `Collections.emptyMap()`; a regression test covers service request lists without assets.

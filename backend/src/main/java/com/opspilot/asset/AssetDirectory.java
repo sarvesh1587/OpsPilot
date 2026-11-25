@@ -1,6 +1,7 @@
 package com.opspilot.asset;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -31,7 +32,7 @@ public class AssetDirectory {
 
     public Map<UUID, AssetRef> findAll(UUID tenantId, Collection<UUID> assetIds) {
         if (assetIds.isEmpty()) {
-            return Map.of();
+            return Collections.emptyMap(); // not Map.of(): its get(null) throws, and callers look up optional ids
         }
         return assets.findByTenantIdAndIdIn(tenantId, assetIds).stream()
                 .map(AssetRef::from)

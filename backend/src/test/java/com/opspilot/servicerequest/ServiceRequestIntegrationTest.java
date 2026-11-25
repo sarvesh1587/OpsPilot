@@ -260,6 +260,17 @@ class ServiceRequestIntegrationTest {
                 .hasMessageContaining("ck_service_requests_rejection_reason");
     }
 
+    /** Regression (found in Milestone 9): a page where no request has an asset used to fail with a 500. */
+    @Test
+    void listsWorkWhenNoRequestHasAnAsset() throws Exception {
+        mockMvc.perform(raise(gm, null, "General checkup", "LOW")).andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/service-requests").header("Authorization", manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].asset").isEmpty());
+        mockMvc.perform(get("/api/v1/portal/service-requests").header("Authorization", gm))
+                .andExpect(status().isOk());
+    }
+
     // ---------------- numbering under concurrency ----------------
 
     @Test

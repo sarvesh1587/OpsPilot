@@ -16,6 +16,7 @@ _Status: identity core **approved and implemented** (2026-11-25) as `V2__create_
 | `assets` | `V6__create_assets.sql` | Equipment at customers (section 3.6) |
 | `tenant_counters`, `service_requests` | `V7__create_service_requests.sql` | Reference numbers, service requests (sections 3.7, 3.8) |
 | `work_orders`, `work_order_assignments` | `V8__create_work_orders.sql` | Jobs and technician assignments (section 3.9) |
+| `btree_gist`, schedule columns, `ex_wo_assignments_no_double_booking` | `V9__scheduling.sql` | Scheduling (section 3.10) |
 
 ## 2. Global conventions (apply to EVERY table)
 
@@ -195,7 +196,24 @@ Columns: `id`, `tenant_id`, `request_number`, `customer_id`, `asset_id` (optiona
 - Index `(tenant_id, technician_id, status)` for "my jobs".
 - "The technician has role TECHNICIAN" can't be a FK (role lives in `users`); the service checks it.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9)
+### 3.10 Scheduling (V9, Milestone 9)
+
+- `work_orders.scheduled_start` / `scheduled_end` (`TIMESTAMPTZ`, both or neither, end after start): the planned visit.
+- `work_order_assignments.busy_start` / `busy_end`: a copy of the job's window on each assignment that **blocks** the
+  technician (assignment PENDING/ACCEPTED, job scheduled and not finished); NULL otherwise. The copy is maintained in one
+  method (`WorkOrder.syncBlockedTime`) after every change. CHECK: only on-job assignments may block time.
+- **Exclusion constraint** (needs the `btree_gist` extension):
+  ```sql
+  EXCLUDE USING gist (tenant_id WITH =, technician_id WITH =, tstzrange(busy_start, busy_end, '[)') WITH &&)
+      WHERE (busy_start IS NOT NULL)
+  ```
+  "No two blocking rows of the same technician may overlap." `'[)'` = end excluded, so back-to-back visits are allowed.
+  PostgreSQL checks it across concurrent transactions too (tested: two managers booking Tara at once, one gets `409`).
+- Why the copy instead of a constraint on `work_orders`? The rule is per technician, and technicians live on the assignment
+  rows; an exclusion constraint can only look at one table.
+- Partial index `(tenant_id, scheduled_start) WHERE scheduled_start IS NOT NULL` for the calendar.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10)
 
 ```sql
 CREATE TABLE tenants (

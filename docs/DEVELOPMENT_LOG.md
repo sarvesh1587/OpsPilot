@@ -241,3 +241,27 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - Scheduling (Milestone 9), parts used (10), notifications to technicians (12), frontend screens.
+
+## 2026-11-25: Milestone 9, scheduling (backend)
+
+**Done**
+- `V9__scheduling.sql`: `btree_gist`, `work_orders.scheduled_start/end`, `work_order_assignments.busy_start/end`, CHECKs, exclusion
+  constraint `ex_wo_assignments_no_double_booking`, calendar index.
+- `WorkOrder.schedule/unschedule` + `syncBlockedTime` (called after assign/unassign/decline/cancel/complete/schedule).
+- `SchedulingGuard` (friendly pre-check, query with flush mode COMMIT), `AssignmentRepository`, `ScheduleService`,
+  `ScheduleController` (schedule, unschedule, calendar, available technicians, technician calendar).
+- `EmployeeDirectory.activeTechnicians`. Schedule fields added to staff, technician and portal views.
+
+**Verified**
+- `./mvnw test`: 125 tests, 0 failures. New: 9 `SchedulingIntegrationTest` (offset input stored as UTC, visible to technician
+  and calendar; overlap refused with a clear message, back-to-back allowed, assigning into a clash refused; decline and cancel
+  free time; available technicians; validation of window length/order, stale version, finished job; unschedule clears all
+  blocked time; **organizations don't see or block each other**; DB rejects overlapping rows directly; **two managers booking
+  the same technician at once: one 200, one 409**, and the log shows the exclusion constraint did the rejecting) + 1 regression
+  test in `ServiceRequestIntegrationTest`.
+- **Real bug found**: creating a work order without an asset returned 500 (`Map.of().get(null)` NPE in the response mapping).
+  Milestone 8 tests always used an asset, so it slipped through. Service request lists with only asset-less requests had the
+  same bug. Fixed at the source (directories return `Collections.emptyMap()`) plus a null guard.
+
+**Pending**
+- Working hours, technician leave and travel buffers; recurring maintenance schedules; frontend calendar.

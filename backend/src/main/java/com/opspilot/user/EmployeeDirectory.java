@@ -1,6 +1,8 @@
 package com.opspilot.user;
 
 import java.util.Collection;
+import java.util.List;
+import java.util.Collections;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -24,10 +26,16 @@ public class EmployeeDirectory {
     /** id -> employee, for the ids that are employees of this organization. Unknown/foreign ids are simply absent. */
     public Map<UUID, EmployeeRef> findAll(UUID tenantId, Collection<UUID> userIds) {
         if (userIds.isEmpty()) {
-            return Map.of();
+            return Collections.emptyMap(); // not Map.of(): its get(null) throws, and callers look up optional ids
         }
         return users.findByTenantIdAndRoleInAndIdIn(tenantId, EmployeeService.EMPLOYEE_ROLES, userIds).stream()
                 .map(EmployeeRef::from)
                 .collect(Collectors.toMap(EmployeeRef::id, Function.identity()));
+    }
+
+    /** Everyone who can be sent on a job right now, sorted by name. */
+    public List<EmployeeRef> activeTechnicians(UUID tenantId) {
+        return users.findByTenantIdAndRoleAndStatusOrderByFullNameAsc(tenantId, UserRole.TECHNICIAN, UserStatus.ACTIVE)
+                .stream().map(EmployeeRef::from).toList();
     }
 }

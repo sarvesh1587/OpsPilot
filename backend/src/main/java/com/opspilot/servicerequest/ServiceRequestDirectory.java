@@ -1,6 +1,7 @@
 package com.opspilot.servicerequest;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -37,7 +38,7 @@ public class ServiceRequestDirectory {
     /** id -> "SR-000042" for list screens. */
     public Map<UUID, String> references(UUID tenantId, Collection<UUID> ids) {
         if (ids.isEmpty()) {
-            return Map.of();
+            return Collections.emptyMap(); // not Map.of(): its get(null) throws, and callers look up optional ids
         }
         return requests.findByTenantIdAndIdIn(tenantId, ids).stream()
                 .collect(Collectors.toMap(ServiceRequest::getId, ServiceRequest::reference));

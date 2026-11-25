@@ -73,6 +73,12 @@ public class WorkOrder extends BaseEntity {
     @Column(name = "cancellation_reason", length = 1000)
     private String cancellationReason;
 
+    @Column(name = "scheduled_start")
+    private Instant scheduledStart;
+
+    @Column(name = "scheduled_end")
+    private Instant scheduledEnd;
+
     @OneToMany(mappedBy = "workOrder", cascade = CascadeType.ALL)
     @OrderBy("assignedAt")
     @Getter(AccessLevel.NONE)
@@ -129,6 +135,7 @@ public class WorkOrder extends BaseEntity {
         } else {
             assignments.add(new WorkOrderAssignment(this, technicianId, by, at));
         }
+        syncBlockedTime();
     }
 
     public void unassign(UUID technicianId) {
@@ -142,12 +149,36 @@ public class WorkOrder extends BaseEntity {
                     "Can't remove the only technician from a job in progress. Assign someone else first, or cancel it.");
         }
         assignment.remove();
+        syncBlockedTime();
     }
 
     public void cancel(String reason) {
         requireNotFinished("cancelled");
         this.status = WorkOrderStatus.CANCELLED;
         this.cancellationReason = reason.trim();
+        syncBlockedTime();
+    }
+
+    /** Plan (or move) the visit. Every technician on the job is blocked for exactly this window. */
+    public void schedule(Instant start, Instant end) {
+        requireNotFinished("scheduled");
+        if (!end.isAfter(start)) {
+            throw new IllegalArgumentException("end must be after start");
+        }
+        this.scheduledStart = start;
+        this.scheduledEnd = end;
+        syncBlockedTime();
+    }
+
+    public void unschedule() {
+        requireNotFinished("changed");
+        this.scheduledStart = null;
+        this.scheduledEnd = null;
+        syncBlockedTime();
+    }
+
+    public boolean isScheduled() {
+        return scheduledStart != null;
     }
 
     // ---------------- technician ----------------
@@ -163,6 +194,7 @@ public class WorkOrder extends BaseEntity {
                     + " is " + status);
         }
         onJob(technicianId).decline(reason, at);
+        syncBlockedTime();
     }
 
     public void start(UUID technicianId, Instant at) {
@@ -183,9 +215,25 @@ public class WorkOrder extends BaseEntity {
         this.status = WorkOrderStatus.COMPLETED;
         this.completedAt = at;
         this.completionNotes = notes.trim();
+        syncBlockedTime();
     }
 
     // ---------------- helpers ----------------
+
+    /**
+     * The single place that decides whether a technician's time is blocked: on the job (PENDING/ACCEPTED), job
+     * scheduled, job not finished. Called after every change, so the copy can't drift from the job.
+     */
+    private void syncBlockedTime() {
+        boolean blocking = isScheduled() && !status.isFinished();
+        for (WorkOrderAssignment a : assignments) {
+            if (blocking && a.getStatus().isOnJob()) {
+                a.blockTime(scheduledStart, scheduledEnd);
+            } else {
+                a.blockTime(null, null);
+            }
+        }
+    }
 
     private WorkOrderAssignment onJob(UUID technicianId) {
         return assignmentOf(technicianId)

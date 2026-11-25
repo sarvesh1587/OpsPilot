@@ -1,5 +1,7 @@
 package com.opspilot.workorder;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -49,4 +51,20 @@ interface WorkOrderRepository extends Repository<WorkOrder, UUID> {
                            @Param("pattern") String pattern,
                            @Param("number") long number,
                            Pageable pageable);
+
+    /** Calendar: scheduled jobs overlapping [from, to), optionally only those a technician is on. */
+    @Query("""
+            select w from WorkOrder w
+            where w.tenantId = :tenantId
+              and w.scheduledStart < :to and w.scheduledEnd > :from
+              and w.status <> com.opspilot.workorder.WorkOrderStatus.CANCELLED
+              and (:technicianId is null or exists (
+                    select 1 from WorkOrderAssignment a
+                    where a.workOrder = w and a.technicianId = :technicianId
+                      and a.status in (com.opspilot.workorder.AssignmentStatus.PENDING,
+                                       com.opspilot.workorder.AssignmentStatus.ACCEPTED)))
+            order by w.scheduledStart
+            """)
+    List<WorkOrder> calendar(@Param("tenantId") UUID tenantId, @Param("from") Instant from, @Param("to") Instant to,
+                             @Param("technicianId") UUID technicianId);
 }

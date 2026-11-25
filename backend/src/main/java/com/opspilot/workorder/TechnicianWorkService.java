@@ -61,7 +61,8 @@ public class TechnicianWorkService {
         return PageResponse.of(page, w -> new TechnicianJobSummary(w.getId(), w.reference(),
                 nameOf(customerRefs.get(w.getCustomerId())),
                 w.getAssetId() == null || assetRefs.get(w.getAssetId()) == null ? null : assetRefs.get(w.getAssetId()).name(),
-                w.getTitle(), w.getPriority(), w.getStatus(), myStatus(w, me.userId())));
+                w.getTitle(), w.getPriority(), w.getStatus(), w.getScheduledStart(), w.getScheduledEnd(),
+                myStatus(w, me.userId())));
     }
 
     @Transactional(readOnly = true)
@@ -120,7 +121,7 @@ public class TechnicianWorkService {
         AssetRef asset = w.getAssetId() == null ? null : assets.require(tenantId, w.getAssetId());
         return new TechnicianJob(w.getId(), w.reference(), customers.contact(tenantId, w.getCustomerId()),
                 WorkOrderService.assetInfo(w.getAssetId(), asset), w.getTitle(), w.getDescription(), w.getPriority(),
-                w.getStatus(), myStatus(w, me),
+                w.getStatus(), w.getScheduledStart(), w.getScheduledEnd(), myStatus(w, me),
                 teammateIds.stream().map(t -> new Ref(t, teammates.containsKey(t) ? teammates.get(t).fullName() : null))
                         .toList(),
                 w.getStartedAt(), w.getCompletedAt(), w.getCompletionNotes());

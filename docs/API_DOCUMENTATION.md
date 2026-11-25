@@ -66,6 +66,8 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | POST/GET/PUT/DELETE | `/api/v1/work-orders...` | Bearer, ADMIN or MANAGER | Section 10 |
 | GET/POST | `/api/v1/technician/work-orders...` | Bearer, TECHNICIAN | Section 10 |
 | GET | `/api/v1/portal/work-orders...` | Bearer, CUSTOMER | Section 10 |
+| PUT/POST/GET | `/api/v1/work-orders/{id}/schedule`, `/api/v1/schedule...` | Bearer, ADMIN or MANAGER | Section 11 |
+| GET | `/api/v1/technician/schedule` | Bearer, TECHNICIAN | Section 11 |
 | any | `/api/v1/platform/**` | Bearer, SUPER_ADMIN | `403 ACCESS_DENIED` for other roles |
 | any | other `/api/v1/**` | Bearer token | `401 UNAUTHENTICATED` without a valid token |
 | any | anything else | - | denied |
@@ -425,3 +427,29 @@ A job is visible only while the caller's assignment is PENDING or ACCEPTED; othe
 `GET /api/v1/portal/work-orders?status=` and `GET /api/v1/portal/work-orders/{id}`: `reference`, `serviceRequestReference`,
 `asset`, `title`, `status`, `technicians` (names of those who accepted), `startedAt`, `completedAt`, `completionNotes`,
 `createdAt`. Only the caller's own customer's work orders.
+
+## 11. Scheduling (Live since Milestone 9)
+
+Times are ISO-8601. Requests may use any offset (`2026-12-01T10:00:00+05:30`); responses are UTC (`...Z`). The UI converts
+with the organization's `timeZone`.
+
+| Method | Path | Body / params | Result |
+|--------|------|---------------|--------|
+| PUT | `/api/v1/work-orders/{id}/schedule` | `{ "start", "end", "version" }` | `200` work order (`scheduledStart`, `scheduledEnd`) |
+| POST | `/api/v1/work-orders/{id}/unschedule` | `{ "version" }` | `200` |
+| GET | `/api/v1/schedule?from=&to=&technicianId=` | range max 31 days | calendar entries, by start time |
+| GET | `/api/v1/schedule/available-technicians?start=&end=` | window max 7 days | `[ { "id", "name" } ]` active technicians free for the whole window |
+| GET | `/api/v1/technician/schedule?from=&to=` | TECHNICIAN | own calendar entries |
+
+Calendar entry:
+```json
+{ "workOrderId": "...", "reference": "WO-000001", "title": "Service visit", "priority": "MEDIUM", "status": "OPEN",
+  "customer": { "id": "...", "name": "Hotel Taj" }, "start": "2026-12-01T04:30:00Z", "end": "2026-12-01T06:30:00Z",
+  "technicians": [ { "id": "...", "name": "Tara" } ] }
+```
+Rules:
+- A visit is at most 7 days; end after start (`400`). Finished jobs can't be scheduled (`422`). Stale `version` `409`.
+- **No double booking**: a technician on the job (PENDING or ACCEPTED) can't have another job overlapping in time. Scheduling
+  or assigning that would overlap is `409` with e.g. `"Tara is already booked on WO-000001 at that time"`. Back-to-back is fine.
+- Declining, being removed, cancelling or completing frees the technician's time.
+- Cancelled jobs don't appear in calendars. `scheduledStart`/`scheduledEnd` also appear in the technician and portal views.

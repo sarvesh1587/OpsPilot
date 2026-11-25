@@ -1,6 +1,7 @@
 package com.opspilot.customer;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,7 +40,7 @@ public class CustomerDirectory {
     /** For list screens: id -> customer, one query for the whole page. */
     public Map<UUID, CustomerRef> findAll(UUID tenantId, Collection<UUID> customerIds) {
         if (customerIds.isEmpty()) {
-            return Map.of();
+            return Collections.emptyMap(); // not Map.of(): its get(null) throws, and callers look up optional ids
         }
         return customers.findByTenantIdAndIdIn(tenantId, customerIds).stream()
                 .map(CustomerRef::from)

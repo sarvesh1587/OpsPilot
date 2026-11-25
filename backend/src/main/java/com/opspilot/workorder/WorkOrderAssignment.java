@@ -59,6 +59,13 @@ public class WorkOrderAssignment {
     @Column(name = "responded_at")
     private Instant respondedAt;
 
+    /** Copy of the job's window while this technician is blocked by it (ex_wo_assignments_no_double_booking). */
+    @Column(name = "busy_start")
+    private Instant busyStart;
+
+    @Column(name = "busy_end")
+    private Instant busyEnd;
+
     WorkOrderAssignment(WorkOrder workOrder, UUID technicianId, UUID assignedBy, Instant at) {
         this.tenantId = workOrder.getTenantId();
         this.workOrder = workOrder;
@@ -91,6 +98,11 @@ public class WorkOrderAssignment {
         this.status = AssignmentStatus.DECLINED;
         this.declineReason = reason.trim();
         this.respondedAt = at;
+    }
+
+    void blockTime(Instant start, Instant end) {
+        this.busyStart = start;
+        this.busyEnd = end;
     }
 
     void remove() {

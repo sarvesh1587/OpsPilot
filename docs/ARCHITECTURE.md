@@ -42,10 +42,10 @@ com.opspilot
 ├── customer/                  customers, customer_users link, staff API, customer portal, CustomerDirectory (public API)
 ├── asset/                     equipment at customers, staff API, portal assets, AssetDirectory (public API)
 ├── servicerequest/            service requests: portal raise/cancel, staff log/review, ServiceRequestDirectory (public API)
-├── workorder/                 work orders + assignments (aggregate), staff / technician / portal APIs
+├── workorder/                 work orders + assignments (aggregate), staff / technician / portal APIs, scheduling
 │
 │   planned modules (not created yet):
-├── technician/  scheduling/  inventory/  billing/  notification/  reporting/
+├── inventory/  billing/  notification/  reporting/
 ```
 
 Inside a module the flow is **Controller → Service → Repository → Database**:

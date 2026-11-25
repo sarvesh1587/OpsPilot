@@ -53,18 +53,21 @@ public class WorkOrderService {
     private final ServiceRequestDirectory serviceRequests;
     private final EmployeeDirectory employees;
     private final TenantCounters counters;
+    private final SchedulingGuard schedulingGuard;
     private final CurrentUserProvider currentUserProvider;
     private final Clock clock;
 
     public WorkOrderService(WorkOrderRepository workOrders, CustomerDirectory customers, AssetDirectory assets,
                             ServiceRequestDirectory serviceRequests, EmployeeDirectory employees,
-                            TenantCounters counters, CurrentUserProvider currentUserProvider, Clock clock) {
+                            TenantCounters counters, SchedulingGuard schedulingGuard,
+                            CurrentUserProvider currentUserProvider, Clock clock) {
         this.workOrders = workOrders;
         this.customers = customers;
         this.assets = assets;
         this.serviceRequests = serviceRequests;
         this.employees = employees;
         this.counters = counters;
+        this.schedulingGuard = schedulingGuard;
         this.currentUserProvider = currentUserProvider;
         this.clock = clock;
     }
@@ -137,6 +140,7 @@ public class WorkOrderService {
         UUID tenantId = caller.requireTenantId();
         WorkOrder workOrder = lock(tenantId, id);
         assignAll(tenantId, workOrder, technicianIds, caller.userId());
+        schedulingGuard.requireTechniciansFree(workOrder); // a scheduled job blocks the new technicians' time too
         return view(tenantId, workOrders.saveAndFlush(workOrder));
     }
 
@@ -197,12 +201,12 @@ public class WorkOrderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Work order", id));
     }
 
-    private WorkOrder lock(UUID tenantId, UUID id) {
+    WorkOrder lock(UUID tenantId, UUID id) {
         return workOrders.findForUpdate(id, tenantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Work order", id));
     }
 
-    private static void checkVersion(WorkOrder workOrder, long expected) {
+    static void checkVersion(WorkOrder workOrder, long expected) {
         if (!Objects.equals(workOrder.getVersion(), expected)) {
             throw new ConflictException("This work order was modified by someone else. Reload and try again.");
         }
@@ -225,7 +229,7 @@ public class WorkOrderService {
                 serviceRequests.references(tenantId, requestIds), employees.findAll(tenantId, technicianIds));
     }
 
-    private WorkOrderResponse view(UUID tenantId, WorkOrder workOrder) {
+    WorkOrderResponse view(UUID tenantId, WorkOrder workOrder) {
         return view(workOrder, lookups(tenantId, List.of(workOrder)));
     }
 
@@ -241,8 +245,9 @@ public class WorkOrderService {
                 w.getServiceRequestId() == null ? null
                         : new Ref(w.getServiceRequestId(), l.requests().get(w.getServiceRequestId())),
                 new Ref(w.getCustomerId(), customer == null ? null : customer.name()),
-                assetInfo(w.getAssetId(), l.assets().get(w.getAssetId())),
-                w.getTitle(), w.getDescription(), w.getPriority(), w.getStatus(), assignments, w.getStartedAt(),
+                assetInfo(w.getAssetId(), w.getAssetId() == null ? null : l.assets().get(w.getAssetId())),
+                w.getTitle(), w.getDescription(), w.getPriority(), w.getStatus(), w.getScheduledStart(),
+                w.getScheduledEnd(), assignments, w.getStartedAt(),
                 w.getCompletedAt(), w.getCompletionNotes(), w.getCancellationReason(), w.getCreatedAt(),
                 w.getUpdatedAt(), w.getVersion());
     }

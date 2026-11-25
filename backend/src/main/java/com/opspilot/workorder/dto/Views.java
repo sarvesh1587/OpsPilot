@@ -31,27 +31,36 @@ public final class Views {
     /** Staff (ADMIN, MANAGER). */
     public record WorkOrderResponse(UUID id, String reference, Ref serviceRequest, Ref customer, AssetInfo asset,
                                     String title, String description, WorkOrderPriority priority,
-                                    WorkOrderStatus status, List<AssignmentView> assignments, Instant startedAt,
+                                    WorkOrderStatus status, Instant scheduledStart, Instant scheduledEnd,
+                                    List<AssignmentView> assignments, Instant startedAt,
                                     Instant completedAt, String completionNotes, String cancellationReason,
                                     Instant createdAt, Instant updatedAt, long version) {
     }
 
     /** Technician list row. */
     public record TechnicianJobSummary(UUID id, String reference, String customerName, String assetName, String title,
-                                       WorkOrderPriority priority, WorkOrderStatus status,
-                                       AssignmentStatus myAssignment) {
+                                       WorkOrderPriority priority, WorkOrderStatus status, Instant scheduledStart,
+                                       Instant scheduledEnd, AssignmentStatus myAssignment) {
     }
 
     /** Technician detail: where to go, who to call, who else is on the job. */
     public record TechnicianJob(UUID id, String reference, CustomerContact customer, AssetInfo asset, String title,
                                 String description, WorkOrderPriority priority, WorkOrderStatus status,
-                                AssignmentStatus myAssignment, List<Ref> teammates, Instant startedAt,
+                                Instant scheduledStart, Instant scheduledEnd, AssignmentStatus myAssignment,
+                                List<Ref> teammates, Instant startedAt,
                                 Instant completedAt, String completionNotes) {
     }
 
     /** Customer portal. */
     public record PortalWorkOrder(UUID id, String reference, String serviceRequestReference, Ref asset, String title,
-                                  WorkOrderStatus status, List<String> technicians, Instant startedAt,
+                                  WorkOrderStatus status, Instant scheduledStart, Instant scheduledEnd,
+                                  List<String> technicians, Instant startedAt,
                                   Instant completedAt, String completionNotes, Instant createdAt) {
+    }
+
+    /** One block on the calendar. */
+    public record CalendarEntry(UUID workOrderId, String reference, String title, WorkOrderPriority priority,
+                                WorkOrderStatus status, Ref customer, Instant start, Instant end,
+                                List<Ref> technicians) {
     }
 }

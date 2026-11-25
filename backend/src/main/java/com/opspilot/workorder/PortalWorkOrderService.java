@@ -73,7 +73,7 @@ public class PortalWorkOrderService {
                 : new Ref(w.getAssetId(), assets.get(w.getAssetId()) == null ? null : assets.get(w.getAssetId()).name());
         return new PortalWorkOrder(w.getId(), w.reference(),
                 w.getServiceRequestId() == null ? null : l.requests().get(w.getServiceRequestId()), asset, w.getTitle(),
-                w.getStatus(), technicians, w.getStartedAt(), w.getCompletedAt(), w.getCompletionNotes(),
+                w.getStatus(), w.getScheduledStart(), w.getScheduledEnd(), technicians, w.getStartedAt(), w.getCompletedAt(), w.getCompletionNotes(),
                 w.getCreatedAt());
     }
 }
