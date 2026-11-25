@@ -63,6 +63,9 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | GET | `/api/v1/portal/assets...` | Bearer, CUSTOMER | Section 8 |
 | POST/GET | `/api/v1/service-requests...` | Bearer, ADMIN or MANAGER | Section 9 |
 | POST/GET | `/api/v1/portal/service-requests...` | Bearer, CUSTOMER | Section 9 |
+| POST/GET/PUT/DELETE | `/api/v1/work-orders...` | Bearer, ADMIN or MANAGER | Section 10 |
+| GET/POST | `/api/v1/technician/work-orders...` | Bearer, TECHNICIAN | Section 10 |
+| GET | `/api/v1/portal/work-orders...` | Bearer, CUSTOMER | Section 10 |
 | any | `/api/v1/platform/**` | Bearer, SUPER_ADMIN | `403 ACCESS_DENIED` for other roles |
 | any | other `/api/v1/**` | Bearer token | `401 UNAUTHENTICATED` without a valid token |
 | any | anything else | - | denied |
@@ -363,3 +366,62 @@ organization's asset is `404`, a retired one `422`.
 Staff response adds `customer { id, name }`, `raisedBy`, `reviewedBy`, `updatedAt`. `q` matches the title (contains) or a
 reference (`SR-000042`, `sr-42` or `42`). Sortable: `createdAt` (default, descending), `priority`, `status`, `requestNumber`,
 `preferredDate`. Logging for an inactive customer is `422`.
+
+## 10. Work orders (Live since Milestone 8)
+
+```
+Work order:  OPEN --start--> IN_PROGRESS --complete--> COMPLETED      OPEN | IN_PROGRESS --cancel--> CANCELLED
+Assignment:  PENDING --accept--> ACCEPTED      PENDING | ACCEPTED --decline (before start)--> DECLINED
+             any --remove (staff)--> REMOVED   DECLINED | REMOVED --assign again--> PENDING
+```
+Invalid moves are `422`. Finished (COMPLETED/CANCELLED) work orders can't be edited, assigned or cancelled.
+
+### Staff (ADMIN, MANAGER)
+
+| Method | Path | Body / result |
+|--------|------|---------------|
+| POST | `/api/v1/work-orders/from-service-request` | `{ "serviceRequestId": "...", "technicianIds": [...] }` -> `201` |
+| POST | `/api/v1/work-orders` | planned job: `{ "customerId", "assetId", "title", "description", "priority", "technicianIds" }` -> `201` |
+| GET | `/api/v1/work-orders?customerId=&status=&technicianId=&q=&page=&size=&sort=` | `PageResponse`, newest first |
+| GET | `/api/v1/work-orders/{id}` | `200` |
+| PUT | `/api/v1/work-orders/{id}` | `{ "title", "description", "priority", "version" }` |
+| POST | `/api/v1/work-orders/{id}/assignments` | `{ "technicianIds": [...] }` (adds) |
+| DELETE | `/api/v1/work-orders/{id}/assignments/{technicianId}` | assignment -> REMOVED (history kept), `200` work order |
+| POST | `/api/v1/work-orders/{id}/cancel` | `{ "version", "reason" }` |
+
+```json
+{ "id": "...", "reference": "WO-000001", "serviceRequest": { "id": "...", "name": "SR-000001" },
+  "customer": { "id": "...", "name": "Hotel Taj" },
+  "asset": { "id": "...", "name": "Lobby AC 1", "model": null, "serialNumber": null, "location": "Lobby" },
+  "title": "AC leaking", "description": "...", "priority": "HIGH", "status": "OPEN",
+  "assignments": [ { "technician": { "id": "...", "name": "Tara" }, "status": "PENDING", "declineReason": null,
+                     "assignedAt": "...", "respondedAt": null } ],
+  "startedAt": null, "completedAt": null, "completionNotes": null, "cancellationReason": null,
+  "createdAt": "...", "updatedAt": "...", "version": 0 }
+```
+- From a request: it must be APPROVED (`422` otherwise) and can have only one work order (`409`). Customer, asset, title,
+  description and priority are copied.
+- `technicianIds` (max 10) must be ACTIVE TECHNICIANs of your organization: unknown/foreign ids `404`, a non-technician or
+  disabled employee `422`, someone already on the job `422`.
+- The only ACCEPTED technician of a job IN_PROGRESS can't be removed (`422`).
+- `q` matches the title or a reference (`WO-000001`, `wo-1`, `1`). Sortable: `createdAt` (default, desc), `priority`,
+  `status`, `workOrderNumber`.
+
+### Technician (TECHNICIAN; "my" = the caller)
+
+| Method | Path | Body |
+|--------|------|------|
+| GET | `/api/v1/technician/work-orders?status=` | list rows: `id, reference, customerName, assetName, title, priority, status, myAssignment` |
+| GET | `/api/v1/technician/work-orders/{id}` | detail incl. customer contact (name, phone, email, address), asset, teammates |
+| POST | `/api/v1/technician/work-orders/{id}/accept` | - |
+| POST | `/api/v1/technician/work-orders/{id}/decline` | `{ "reason": "..." }` |
+| POST | `/api/v1/technician/work-orders/{id}/start` | - (must have accepted) |
+| POST | `/api/v1/technician/work-orders/{id}/complete` | `{ "notes": "what was done" }` |
+
+A job is visible only while the caller's assignment is PENDING or ACCEPTED; otherwise `404`. Technician actions need no
+`version`: the server locks the work order row, so two technicians pressing "start" together get one `200` and one `422`.
+
+### Customer portal (CUSTOMER)
+`GET /api/v1/portal/work-orders?status=` and `GET /api/v1/portal/work-orders/{id}`: `reference`, `serviceRequestReference`,
+`asset`, `title`, `status`, `technicians` (names of those who accepted), `startedAt`, `completedAt`, `completionNotes`,
+`createdAt`. Only the caller's own customer's work orders.

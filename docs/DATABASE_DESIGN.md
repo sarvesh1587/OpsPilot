@@ -15,6 +15,7 @@ _Status: identity core **approved and implemented** (2026-11-25) as `V2__create_
 | `customers`, `customer_users` | `V5__create_customers.sql` | Customers and their logins (section 3.5) |
 | `assets` | `V6__create_assets.sql` | Equipment at customers (section 3.6) |
 | `tenant_counters`, `service_requests` | `V7__create_service_requests.sql` | Reference numbers, service requests (sections 3.7, 3.8) |
+| `work_orders`, `work_order_assignments` | `V8__create_work_orders.sql` | Jobs and technician assignments (section 3.9) |
 
 ## 2. Global conventions (apply to EVERY table)
 
@@ -173,7 +174,28 @@ Columns: `id`, `tenant_id`, `request_number`, `customer_id`, `asset_id` (optiona
 - CHECKs: REJECTED if and only if `rejection_reason` is set; APPROVED/REJECTED always have `reviewed_by` and `reviewed_at`.
 - Indexes `(tenant_id, status, created_at)` for the review queue and `(tenant_id, customer_id, created_at)` for the portal.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8)
+### 3.9 `work_orders` and `work_order_assignments` (V8, Milestone 8)
+
+**`work_orders`**: `id`, `tenant_id`, `work_order_number` (`WO-000001`, counter `work_order`), `service_request_id`
+(optional: planned jobs have none), `customer_id`, `asset_id`, `title`, `description`, `priority`, `status`
+(`OPEN` | `IN_PROGRESS` | `COMPLETED` | `CANCELLED`), `started_at`, `completed_at`, `completion_notes`,
+`cancellation_reason`, audit columns, `version`.
+
+- Composite FKs to service request, customer and asset.
+- Partial unique index `(tenant_id, service_request_id) WHERE service_request_id IS NOT NULL`: one job per request.
+- CHECKs: started jobs have `started_at`; COMPLETED if and only if `completed_at` and `completion_notes` are set; CANCELLED if
+  and only if a `cancellation_reason` is set.
+
+**`work_order_assignments`**: `id`, `tenant_id`, `work_order_id`, `technician_id`, `status`
+(`PENDING` | `ACCEPTED` | `DECLINED` | `REMOVED`), `decline_reason`, `assigned_by`, `assigned_at`, `responded_at`.
+
+- Composite FKs to the work order, the technician and the assigning user (all same organization).
+- `UNIQUE (work_order_id, technician_id)`: one row per technician per job; assigning again after a decline reuses the row.
+- CHECK: DECLINED if and only if `decline_reason` is set.
+- Index `(tenant_id, technician_id, status)` for "my jobs".
+- "The technician has role TECHNICIAN" can't be a FK (role lives in `users`); the service checks it.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9)
 
 ```sql
 CREATE TABLE tenants (

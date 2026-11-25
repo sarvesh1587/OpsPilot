@@ -38,13 +38,13 @@ com.opspilot
 │   └── persistence/           BaseEntity (UUIDv7 id, audit columns, version), JpaAuditingConfig, TenantCounters
 ├── system/                    technical endpoints (ping)
 ├── tenant/                    Tenant entity + SUPER_ADMIN API: create (with admin invitation), list, get, status
-├── user/                      User entity, invitations, employee management, CustomerLoginService (public API)
+├── user/                      User entity, invitations, employee management, CustomerLoginService + EmployeeDirectory (public APIs)
 ├── customer/                  customers, customer_users link, staff API, customer portal, CustomerDirectory (public API)
 ├── asset/                     equipment at customers, staff API, portal assets, AssetDirectory (public API)
-├── servicerequest/            service requests: portal raise/cancel, staff log/review (state machine in the entity)
+├── servicerequest/            service requests: portal raise/cancel, staff log/review, ServiceRequestDirectory (public API)
+├── workorder/                 work orders + assignments (aggregate), staff / technician / portal APIs
 │
 │   planned modules (not created yet):
-├── workorder/
 ├── technician/  scheduling/  inventory/  billing/  notification/  reporting/
 ```
 

@@ -7,8 +7,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +24,7 @@ import com.opspilot.common.security.CurrentUserProvider;
 import com.opspilot.common.web.LikePatterns;
 import com.opspilot.common.web.PageResponse;
 import com.opspilot.common.web.Pageables;
+import com.opspilot.common.web.References;
 import com.opspilot.customer.CustomerDirectory;
 import com.opspilot.customer.CustomerRef;
 import com.opspilot.servicerequest.dto.LogServiceRequest;
@@ -45,7 +44,6 @@ public class ServiceRequestService {
     private static final Set<String> SORTABLE = Set.of("createdAt", "priority", "status", "requestNumber",
             "preferredDate");
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Direction.DESC, "createdAt");
-    private static final Pattern REFERENCE = Pattern.compile("^(?:SR-)?0*(\\d{1,12})$", Pattern.CASE_INSENSITIVE);
 
     private final ServiceRequestRepository requests;
     private final CustomerDirectory customers;
@@ -127,7 +125,7 @@ public class ServiceRequestService {
                                                      ServiceRequestPriority priority, String q, Pageable requested) {
         UUID tenantId = tenantId();
         Page<ServiceRequest> page = requests.search(tenantId, customerId, status, priority, LikePatterns.contains(q),
-                referenceNumber(q), Pageables.restrict(requested, SORTABLE, DEFAULT_SORT));
+                References.number(q, "SR"), Pageables.restrict(requested, SORTABLE, DEFAULT_SORT));
         Map<UUID, CustomerRef> customerRefs = customers.findAll(tenantId,
                 page.getContent().stream().map(ServiceRequest::getCustomerId).distinct().toList());
         Map<UUID, AssetRef> assetRefs = assetsOf(tenantId, page.getContent());
@@ -234,14 +232,5 @@ public class ServiceRequestService {
         if (!Objects.equals(request.getVersion(), expected)) {
             throw new ConflictException("This request was modified by someone else. Reload and try again.");
         }
-    }
-
-    /** "SR-000042", "sr-42" or "42" -> 42; anything else -> -1 (matches no request). */
-    static long referenceNumber(String q) {
-        if (q == null) {
-            return -1;
-        }
-        Matcher matcher = REFERENCE.matcher(q.trim());
-        return matcher.matches() ? Long.parseLong(matcher.group(1)) : -1;
     }
 }

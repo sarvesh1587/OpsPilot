@@ -46,6 +46,13 @@ public class CustomerDirectory {
                 .collect(Collectors.toMap(CustomerRef::id, Function.identity()));
     }
 
+    /** Name, phone and address: what a technician needs to reach the site. */
+    public CustomerContact contact(UUID tenantId, UUID customerId) {
+        return customers.findByIdAndTenantId(customerId, tenantId)
+                .map(CustomerContact::from)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", customerId));
+    }
+
     /** Which customer a CUSTOMER-role login belongs to (empty for employees). */
     public Optional<UUID> customerIdOfLogin(UUID tenantId, UUID userId) {
         return links.findByUserIdAndTenantId(userId, tenantId).map(CustomerUser::getCustomerId);

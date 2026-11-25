@@ -35,6 +35,8 @@ implementation. A decision is never silently changed: a new entry supersedes an 
 | D-029 | 2026-11-25 | Assets: free-text category, serial unique per organization, never deleted (RETIRED), read-only in the customer portal | Accepted |
 | D-030 | 2026-11-25 | Per-organization gap-free reference numbers via a `tenant_counters` row (atomic upsert) | Accepted |
 | D-031 | 2026-11-25 | Service request lifecycle SUBMITTED -> APPROVED / REJECTED / CANCELLED, rules inside the entity | Accepted |
+| D-032 | 2026-11-25 | Work order = aggregate (job + assignments), job status separate from per-technician assignment status, row lock on every change | Accepted |
+| D-033 | 2026-11-25 | Technicians see only jobs they are on (else 404) incl. customer contact; customers see progress and accepted technicians' names | Accepted |
 | D-016 | 2026-11-25 | Access token in body/memory, refresh token in HttpOnly cookie with rotation | **Approved by Sarvesh** |
 
 ---
@@ -237,3 +239,24 @@ the number is for humans.
 - Staff can change the priority while approving: customers tend to mark everything URGENT.
 - Staff can log requests for phone-in customers; `raised_by` records who typed it.
 - Notifications (email to the customer on approve/reject) wait for the notifications milestone.
+
+### D-032 Work order model
+- **Two state machines.** The job (`OPEN -> IN_PROGRESS -> COMPLETED`, or `CANCELLED`) and each technician's assignment
+  (`PENDING -> ACCEPTED`, `DECLINED`, `REMOVED`). Alternative: a single job status with `ASSIGNED`/`ACCEPTED` values. Rejected
+  because with several technicians "accepted" is per person (Tara accepted, Tom declined).
+- **Aggregate.** `WorkOrder` owns its `WorkOrderAssignment`s (real `@OneToMany` inside the module); all rules sit in
+  `WorkOrder`. Services never change an assignment directly.
+- **Locking.** Every change loads the work order with `SELECT ... FOR UPDATE`. Assignment changes don't bump the work order's
+  `@Version`, so optimistic locking alone wouldn't stop "manager removes Tom" racing with "Tom accepts". Staff edits/cancel
+  also take `version` to catch stale screens; technician actions don't (a phone in a basement shouldn't fail on version).
+- **One work order per service request** (partial unique index). A repeat visit is the same job; a new problem is a new request.
+- **Any accepted technician** can start and complete. A "lead technician" role can be added later if needed.
+- **Planned jobs** (maintenance contracts) are work orders without a service request.
+- Scheduling (when) is Milestone 9; parts used is Milestone 10; billing on completion is Milestone 11.
+
+### D-033 Who sees what on a work order
+- Technicians: only jobs where their assignment is PENDING or ACCEPTED; everything else is `404` (same as not existing). They
+  see the customer's contact details and address (needed on site, D-027) but not internal customer or asset notes.
+- After declining or being removed, the job disappears for that technician.
+- Customers: their own customer's work orders, the status, completion notes and the names of technicians who accepted. No
+  internal user ids, no decline reasons.

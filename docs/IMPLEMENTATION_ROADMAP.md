@@ -14,8 +14,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 5 | Customers and customer login users (invitation-based registration) | **Done** (backend, 2026-11-25) |
 | 6 | Assets | **Done** (backend, 2026-11-25) |
 | 7 | Service requests (raise, approve, reject) | **Done** (backend, 2026-11-25) |
-| 8 | Work orders + multi-technician assignment, accept/reject | Next |
-| 9 | Scheduling | Pending |
+| 8 | Work orders + multi-technician assignment, accept/reject | **Done** (backend, 2026-11-25) |
+| 9 | Scheduling | Next |
 | 10 | Inventory: warehouses, stock, auditable movements, concurrency-safe deduction | Pending |
 | 11 | Billing: manual invoices after review, partial payments (BigDecimal) | Pending |
 | 12 | Notifications (Spring Mail; Kafka + outbox when justified) | Pending |

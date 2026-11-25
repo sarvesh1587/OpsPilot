@@ -1,5 +1,7 @@
 package com.opspilot.servicerequest;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -15,6 +17,8 @@ interface ServiceRequestRepository extends Repository<ServiceRequest, UUID> {
     ServiceRequest saveAndFlush(ServiceRequest request);
 
     Optional<ServiceRequest> findByIdAndTenantId(UUID id, UUID tenantId);
+
+    List<ServiceRequest> findByTenantIdAndIdIn(UUID tenantId, Collection<UUID> ids);
 
     /** Portal: must also belong to the caller's customer. */
     Optional<ServiceRequest> findByIdAndTenantIdAndCustomerId(UUID id, UUID tenantId, UUID customerId);

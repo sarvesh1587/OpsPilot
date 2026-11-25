@@ -214,3 +214,30 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - Email notifications on approve/reject; attachments (photos of the fault); frontend screens.
+
+## 2026-11-25: Milestone 8, work orders (backend)
+
+**Done**
+- `V8__create_work_orders.sql`: `work_orders` (composite FKs, one-per-request partial unique index, state CHECKs) and
+  `work_order_assignments` (composite FKs to job, technician and assigner; one row per technician per job).
+- Public read APIs used: `EmployeeDirectory` (new, user module), `CustomerDirectory.contact` (new), `AssetRef` now carries
+  model/serial/location, `ServiceRequestDirectory` (new).
+- `workorder` module: `WorkOrder` aggregate + `WorkOrderAssignment`, `WorkOrderRepository` (tenant-scoped, `findForUpdate`
+  row lock), `WorkOrderService` (staff), `TechnicianWorkService`, `PortalWorkOrderService`, three controllers.
+- `common/web/References` (parse "WO-000001" / "SR-42" / "42"; service request search refactored onto it).
+
+**Verified**
+- `./mvnw test`: 115 tests, 0 failures. New: 11 `WorkOrderIntegrationTest`: convert approved request (copied fields, WO
+  numbering, two technicians PENDING), second conversion 409, SUBMITTED request 422, other organization's request 404;
+  technician checks (other-org technician 404, manager 422, customer login 404, other customer's asset 404) with no numbers
+  used up; full technician flow (must accept before start, decline hides the job, can't decline after start, complete needs
+  IN_PROGRESS, notes and decline reason visible to the manager, customer portal shows progress and accepted technician);
+  add/remove/re-add technicians, last accepted technician of a running job can't be removed; cancelled job frozen; role
+  separation; **LiftCo can't list/get/assign/cancel and its technician can't accept CoolAir's job, nothing changed in the DB**;
+  customer can't see another customer's job; DB rejects an assignment to another organization's user; **two technicians
+  starting at the same moment: exactly one 200 and one 422**.
+- One test was wrong, not the code: it re-sent `version: 0` after a cancel had bumped it to 1 and got `409` (correct); fixed
+  the test to send the current version so it checks the "already cancelled" rule.
+
+**Pending**
+- Scheduling (Milestone 9), parts used (10), notifications to technicians (12), frontend screens.
