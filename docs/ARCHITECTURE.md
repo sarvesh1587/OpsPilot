@@ -35,15 +35,16 @@ com.opspilot
 │   ├── validation/            custom Bean Validation annotations (@ValidTimeZone)
 │   ├── web/                   PageResponse, Pageables (sort whitelist, size cap)
 │   ├── exception/             ErrorCode, OpsPilotException family, GlobalExceptionHandler (RFC 9457)
-│   └── persistence/           BaseEntity (UUIDv7 id, audit columns, version), JpaAuditingConfig
+│   └── persistence/           BaseEntity (UUIDv7 id, audit columns, version), JpaAuditingConfig, TenantCounters
 ├── system/                    technical endpoints (ping)
 ├── tenant/                    Tenant entity + SUPER_ADMIN API: create (with admin invitation), list, get, status
 ├── user/                      User entity, invitations, employee management, CustomerLoginService (public API)
 ├── customer/                  customers, customer_users link, staff API, customer portal, CustomerDirectory (public API)
-├── asset/                     equipment at customers, staff API, portal assets
+├── asset/                     equipment at customers, staff API, portal assets, AssetDirectory (public API)
+├── servicerequest/            service requests: portal raise/cancel, staff log/review (state machine in the entity)
 │
 │   planned modules (not created yet):
-├── servicerequest/  workorder/
+├── workorder/
 ├── technician/  scheduling/  inventory/  billing/  notification/  reporting/
 ```
 

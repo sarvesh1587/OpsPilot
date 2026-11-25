@@ -14,6 +14,7 @@ _Status: identity core **approved and implemented** (2026-11-25) as `V2__create_
 | `user_invitations`, `users.status = INVITED` | `V4__create_user_invitations.sql` | Invitation onboarding (section 3.4) |
 | `customers`, `customer_users` | `V5__create_customers.sql` | Customers and their logins (section 3.5) |
 | `assets` | `V6__create_assets.sql` | Equipment at customers (section 3.6) |
+| `tenant_counters`, `service_requests` | `V7__create_service_requests.sql` | Reference numbers, service requests (sections 3.7, 3.8) |
 
 ## 2. Global conventions (apply to EVERY table)
 
@@ -146,7 +147,33 @@ day, no time zone), `location` (where at the customer, e.g. "Block B, 3rd floor"
 - `UNIQUE (tenant_id, id)` for service requests and work orders (Milestones 7-8).
 - Never deleted; `RETIRED` keeps the history. Moving a unit to another customer is an update of `customer_id`.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6)
+### 3.7 `tenant_counters` (V7, Milestone 7)
+
+`(tenant_id, name)` primary key, `last_value`. Gives each organization its own gap-free running numbers (`SR-000001`, later
+`WO-...`, `INV-...`), see D-030. Incremented with a single atomic statement:
+```sql
+INSERT INTO tenant_counters (tenant_id, name, last_value) VALUES (?, ?, 1)
+ON CONFLICT (tenant_id, name) DO UPDATE SET last_value = tenant_counters.last_value + 1
+RETURNING last_value;
+```
+The row stays locked until the transaction ends: parallel requests queue up (tested with 8 threads), and a rolled-back
+request gives its number back. Trade-off: one hot row per organization; fine for request-per-second volumes of a service
+company, revisit only if numbering becomes a bottleneck.
+
+### 3.8 `service_requests` (V7, Milestone 7)
+
+Columns: `id`, `tenant_id`, `request_number`, `customer_id`, `asset_id` (optional), `title`, `description`, `priority`
+(`LOW` | `MEDIUM` | `HIGH` | `URGENT`), `status` (`SUBMITTED` | `APPROVED` | `REJECTED` | `CANCELLED`), `preferred_date`,
+`raised_by` (user), `reviewed_by`, `reviewed_at`, `rejection_reason`, audit columns, `version`.
+
+- Four composite FKs: customer, asset, raised_by and reviewed_by all must be in the same organization.
+- "The asset belongs to the request's customer" is checked in the service, not with a 3-column FK, because assets may move
+  to another customer (D-029) and old requests must keep pointing at the asset.
+- `UNIQUE (tenant_id, request_number)`, `UNIQUE (tenant_id, id)` for work orders.
+- CHECKs: REJECTED if and only if `rejection_reason` is set; APPROVED/REJECTED always have `reviewed_by` and `reviewed_at`.
+- Indexes `(tenant_id, status, created_at)` for the review queue and `(tenant_id, customer_id, created_at)` for the portal.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8)
 
 ```sql
 CREATE TABLE tenants (

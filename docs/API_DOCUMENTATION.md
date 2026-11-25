@@ -61,6 +61,8 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | GET | `/api/v1/portal/customer` | Bearer, CUSTOMER | Section 7 |
 | POST/GET/PUT | `/api/v1/assets...` | Bearer, ADMIN or MANAGER | Section 8 |
 | GET | `/api/v1/portal/assets...` | Bearer, CUSTOMER | Section 8 |
+| POST/GET | `/api/v1/service-requests...` | Bearer, ADMIN or MANAGER | Section 9 |
+| POST/GET | `/api/v1/portal/service-requests...` | Bearer, CUSTOMER | Section 9 |
 | any | `/api/v1/platform/**` | Bearer, SUPER_ADMIN | `403 ACCESS_DENIED` for other roles |
 | any | other `/api/v1/**` | Bearer token | `401 UNAUTHENTICATED` without a valid token |
 | any | anything else | - | denied |
@@ -314,3 +316,50 @@ Dates are `YYYY-MM-DD`.
 
 ### Portal
 Same fields without `customer`, `notes` and audit fields. An asset of another customer, even in the same organization, is `404`.
+
+## 9. Service requests (Live since Milestone 7)
+
+```
+SUBMITTED --approve--> APPROVED   (becomes a work order in Milestone 8)
+SUBMITTED --reject---> REJECTED   (reason required, shown to the customer)
+SUBMITTED --cancel---> CANCELLED  (customer or staff)
+```
+Any other transition is `422 BUSINESS_RULE_VIOLATION`. Every change takes the current `version` (`409` if stale).
+`reference` (`SR-000042`) is numbered per organization, without gaps.
+
+### Customer portal (CUSTOMER)
+
+| Method | Path | Result |
+|--------|------|--------|
+| POST | `/api/v1/portal/service-requests` | `201` request |
+| GET | `/api/v1/portal/service-requests?status=&page=&size=&sort=` | `PageResponse`, newest first |
+| GET | `/api/v1/portal/service-requests/{id}` | `200` |
+| POST | `/api/v1/portal/service-requests/{id}/cancel` | `200`, body `{ "version": n }` |
+
+```json
+{ "assetId": "0193... or null", "title": "AC leaking", "description": "Water dripping since morning",
+  "priority": "HIGH", "preferredDate": "2026-12-01" }
+```
+Response:
+```json
+{ "id": "...", "reference": "SR-000001", "asset": { "id": "...", "name": "Lobby AC 1" }, "title": "AC leaking",
+  "description": "...", "priority": "HIGH", "status": "SUBMITTED", "preferredDate": "2026-12-01",
+  "reviewedAt": null, "rejectionReason": null, "createdAt": "...", "version": 0 }
+```
+The customer comes from the login. `assetId` must be an ACTIVE asset of **that** customer: another customer's or
+organization's asset is `404`, a retired one `422`.
+
+### Staff (ADMIN, MANAGER)
+
+| Method | Path | Result |
+|--------|------|--------|
+| POST | `/api/v1/service-requests` | `201`: log a request for a customer (phone call); body adds `customerId` |
+| GET | `/api/v1/service-requests?customerId=&status=&priority=&q=&page=&size=&sort=` | `PageResponse`, newest first |
+| GET | `/api/v1/service-requests/{id}` | `200` |
+| POST | `/api/v1/service-requests/{id}/approve` | `{ "version": 0, "priority": "HIGH" }` (priority optional) |
+| POST | `/api/v1/service-requests/{id}/reject` | `{ "version": 0, "reason": "..." }` |
+| POST | `/api/v1/service-requests/{id}/cancel` | `{ "version": 0 }` |
+
+Staff response adds `customer { id, name }`, `raisedBy`, `reviewedBy`, `updatedAt`. `q` matches the title (contains) or a
+reference (`SR-000042`, `sr-42` or `42`). Sortable: `createdAt` (default, descending), `priority`, `status`, `requestNumber`,
+`preferredDate`. Logging for an inactive customer is `422`.

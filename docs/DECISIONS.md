@@ -33,6 +33,8 @@ implementation. A decision is never silently changed: a new entry supersedes an 
 | D-027 | 2026-11-25 | ADMIN and MANAGER both manage customers and customer logins | **Approved by Sarvesh** |
 | D-028 | 2026-11-25 | Customer model: `customers` + `customer_users` link (one login, one customer); deactivating a customer locks out its logins | Accepted |
 | D-029 | 2026-11-25 | Assets: free-text category, serial unique per organization, never deleted (RETIRED), read-only in the customer portal | Accepted |
+| D-030 | 2026-11-25 | Per-organization gap-free reference numbers via a `tenant_counters` row (atomic upsert) | Accepted |
+| D-031 | 2026-11-25 | Service request lifecycle SUBMITTED -> APPROVED / REJECTED / CANCELLED, rules inside the entity | Accepted |
 | D-016 | 2026-11-25 | Access token in body/memory, refresh token in HttpOnly cookie with rotation | **Approved by Sarvesh** |
 
 ---
@@ -213,3 +215,25 @@ technicians will see the customer details of the work orders assigned to them (M
   for an asset is Milestone 7.
 - The asset module reaches customers only through `customer.CustomerDirectory` (public, read-only, `MANDATORY`), which
   returns `CustomerRef` records.
+
+> From 2026-11-25 (after Milestone 6) Sarvesh asked Claude to take all further decisions itself and continue without
+> stopping between milestones. Decisions below are Claude's, each with options and reasons, open to change on request.
+
+### D-030 Reference numbers
+**Options:** (A) a `tenant_counters` table incremented by one atomic upsert; (B) one PostgreSQL `SEQUENCE` per organization;
+(C) `max(request_number) + 1`.
+**Decision:** A. B needs DDL every time an organization is created and sequences skip numbers on rollback (customers ask
+"where is SR-17?"). C races: two parallel inserts read the same max (the unique index would turn that into random 409s).
+A is atomic, gap-free and works for any document type (`service_request`, later `work_order`, `invoice`). Cost: requests of
+one organization take turns on one row while the transaction runs, which is fine at this scale. UUIDs stay the real keys;
+the number is for humans.
+
+### D-031 Service request lifecycle
+- States: SUBMITTED -> APPROVED | REJECTED | CANCELLED; no way back. A rejected or cancelled problem is raised again as a new
+  request, so history stays honest.
+- Transition methods (`approve`, `reject`, `cancel`) live on the entity and throw `422` for invalid moves; services can't set
+  `status` directly. DB CHECKs back up the two important invariants (reason on rejection, reviewer on decisions).
+- Customers can cancel only while SUBMITTED; after approval, staff handle it (work order cancellation is Milestone 8).
+- Staff can change the priority while approving: customers tend to mark everything URGENT.
+- Staff can log requests for phone-in customers; `raised_by` records who typed it.
+- Notifications (email to the customer on approve/reject) wait for the notifications milestone.

@@ -1,5 +1,6 @@
 package com.opspilot.asset;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,6 +17,8 @@ interface AssetRepository extends Repository<Asset, UUID> {
     Asset saveAndFlush(Asset asset);
 
     Optional<Asset> findByIdAndTenantId(UUID id, UUID tenantId);
+
+    List<Asset> findByTenantIdAndIdIn(UUID tenantId, Collection<UUID> ids);
 
     /** Portal: the asset must ALSO belong to the caller's customer. */
     Optional<Asset> findByIdAndTenantIdAndCustomerId(UUID id, UUID tenantId, UUID customerId);

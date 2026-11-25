@@ -190,3 +190,27 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - Asset photos/documents (needs file storage), warranty-expiry reminders (notifications milestone), frontend screens.
+
+## 2026-11-25: Milestone 7, service requests (backend)
+
+**Done**
+- `V7__create_service_requests.sql`: `tenant_counters`; `service_requests` with four composite FKs, state CHECKs, queue and
+  portal indexes.
+- `common/persistence/TenantCounters` (atomic upsert numbering, `MANDATORY`).
+- `asset` public read API: `AssetDirectory` + `AssetRef`.
+- `servicerequest` module: entity with the state machine, tenant-scoped repository, service, staff controller
+  (`/api/v1/service-requests`) and portal controller (`/api/v1/portal/service-requests`).
+
+**Verified**
+- `./mvnw test`: 104 tests, 0 failures. New: 11 `ServiceRequestIntegrationTest`: per-organization numbering (SR-000001 in
+  both CoolAir and LiftCo), only own active assets (other customer's / organization's asset 404, retired 422) and failed
+  attempts don't consume numbers, customers see and cancel only their own requests, cancel only while SUBMITTED, review queue
+  (status filter, newest first, search by reference and title), approve with priority change, double approve 422, reject
+  needs a reason that the customer sees, stale version 409, staff phone-in logging incl. cross-customer/cross-tenant 404,
+  role checks, **LiftCo can't list/get/approve/reject CoolAir's request and it stays SUBMITTED**, DB rejects a cross-tenant
+  asset and a rejection without reason, **8 parallel requests get exactly SR-000001..SR-000008**.
+- All passed on the first run after fixing two compile errors in the test itself (a helper named `post` hid the static
+  import; a parameter named `org` hid the `org.springframework` package).
+
+**Pending**
+- Email notifications on approve/reject; attachments (photos of the fault); frontend screens.
