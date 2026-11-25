@@ -265,3 +265,28 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - Working hours, technician leave and travel buffers; recurring maintenance schedules; frontend calendar.
+
+## 2026-11-25: Milestone 10, inventory (backend)
+
+**Done**
+- `V10__create_inventory.sql`: `inventory_items`, `warehouses` (incl. vans), `stock_levels` (`CHECK quantity >= 0`),
+  append-only `stock_movements` (type/sign/link CHECKs, trigger refusing UPDATE/DELETE).
+- `inventory` module: entities, tenant-scoped repositories, `StockLedger` (the only writer of stock: atomic conditional UPDATE /
+  upsert + ledger row, MANDATORY transaction), `InventoryService` (catalog, warehouses, receipts, adjustments, transfers in a
+  fixed row order, stock list with low-stock filter, movement history), `TechnicianPartsService` (use/return parts on own
+  running job), `InventoryController`, `TechnicianPartsController`.
+- `workorder` public API: `WorkOrderDirectory` + `WorkOrderRef` (lock the job for parts use, technician visibility rule).
+- Decisions D-035, D-036; API section 12; DATABASE_DESIGN 3.11; learning notes milestone-10.
+
+**Verified**
+- `./mvnw test`: 133 tests, 0 failures. New: 8 `InventoryIntegrationTest` (catalog/warehouse rules incl. case-insensitive SKU,
+  validation, stale version, technician read-only; receive/transfer/adjust with balances, readable "not enough stock" message,
+  low-stock filter, ledger sum equals stock; **8 parallel deductions on stock 5: exactly 5 succeed, 3 get 422, final 0**; UPDATE
+  and DELETE on the ledger rejected by the trigger, negative stock rejected by the CHECK; technician uses and returns parts,
+  can't return more than used, job cost total, parts frozen after completion; only the accepted technician on a running job
+  with active items; warehouse with stock can't be deactivated; **cross-organization ids are 404 in every endpoint**).
+- The deadlock-avoidance order for opposite transfers is by design and documented; there is no dedicated concurrency test
+  for it yet.
+
+**Pending**
+- Purchase orders/suppliers, serial tracking, stock valuation, reservations for scheduled jobs; frontend screens.

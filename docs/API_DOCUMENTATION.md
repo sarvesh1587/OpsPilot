@@ -453,3 +453,57 @@ Rules:
   or assigning that would overlap is `409` with e.g. `"Tara is already booked on WO-000001 at that time"`. Back-to-back is fine.
 - Declining, being removed, cancelling or completing frees the technician's time.
 - Cancelled jobs don't appear in calendars. `scheduledStart`/`scheduledEnd` also appear in the technician and portal views.
+
+## 12. Inventory (Live since Milestone 10)
+
+Quantities: positive numbers with at most 3 decimals, max 1,000,000 (adjustments are signed). Prices: 2 decimals.
+
+### Staff (ADMIN, MANAGER; rows marked "+T" are also readable by TECHNICIAN)
+
+| Method | Path | Body / params | Result |
+|--------|------|---------------|--------|
+| POST | `/api/v1/inventory/items` | `{ "sku", "name", "unit", "unitPrice", "reorderLevel"? }` | `201` item. SKU unique per organization ignoring case (`409`) |
+| GET | `/api/v1/inventory/items?status=&q=` (+T) | paged; sort `sku,name,unitPrice,status,createdAt` | items |
+| GET | `/api/v1/inventory/items/{id}` (+T) | | item |
+| PUT | `/api/v1/inventory/items/{id}` | all fields + `status` + `version` | `200`; stale version `409` |
+| POST | `/api/v1/inventory/warehouses` | `{ "code", "name", "type": "WAREHOUSE"\|"VAN", "address"? }` | `201`; code unique per organization (`409`) |
+| GET | `/api/v1/inventory/warehouses` (+T) | | all warehouses, by name |
+| GET | `/api/v1/inventory/warehouses/{id}` (+T) | | warehouse |
+| PUT | `/api/v1/inventory/warehouses/{id}` | all fields + `status` + `version` | `200`; deactivating with stock left `422` |
+| GET | `/api/v1/inventory/stock?warehouseId=&itemId=&lowStock=` (+T) | paged, by warehouse code then SKU | stock levels |
+| POST | `/api/v1/inventory/receipts` | `{ "warehouseId", "itemId", "quantity", "note"? }` | `201` `{ "movements": [...] }` |
+| POST | `/api/v1/inventory/adjustments` | `{ "warehouseId", "itemId", "quantityChange", "reason" }` | `201`; reason required |
+| POST | `/api/v1/inventory/transfers` | `{ "fromWarehouseId", "toWarehouseId", "itemId", "quantity", "note"? }` | `201` two movements sharing a `transferId` |
+| GET | `/api/v1/inventory/movements?itemId=&warehouseId=&workOrderId=&type=` | paged, newest first | ledger rows |
+| GET | `/api/v1/work-orders/{id}/parts` | | parts used on the job (below) |
+
+Stock level:
+```json
+{ "warehouse": { "id": "...", "code": "MAIN", "name": "Main store" }, "item": { "id": "...", "code": "FLT-200", "name": "Filter" },
+  "unit": "pcs", "quantity": 1.000, "reorderLevel": 2.000, "lowStock": true, "updatedAt": "..." }
+```
+Movement: `{ "id", "type", "warehouse", "item", "quantityChange", "balanceAfter", "workOrderId", "transferId", "note",
+"createdBy", "createdAt" }`. Types: RECEIPT, ADJUSTMENT, TRANSFER_OUT, TRANSFER_IN, ISSUE_TO_WORK_ORDER, RETURN_FROM_WORK_ORDER.
+
+### Technician (TECHNICIAN, own job only)
+
+| Method | Path | Body | Result |
+|--------|------|------|--------|
+| GET | `/api/v1/technician/work-orders/{id}/parts` | | parts on the job |
+| POST | `/api/v1/technician/work-orders/{id}/parts` | `{ "warehouseId", "itemId", "quantity", "note"? }` | `200` parts on the job |
+| POST | `/api/v1/technician/work-orders/{id}/parts/returns` | same | `200`; can't return more than was used (`422`) |
+
+Parts on a job (net = issued minus returned):
+```json
+{ "workOrderId": "...", "reference": "WO-000001",
+  "parts": [ { "item": { "id": "...", "code": "FLT-200", "name": "Filter" }, "unit": "pcs", "quantity": 2.000,
+               "unitPrice": 350.50, "lineTotal": 701.00 } ],
+  "total": 701.00 }
+```
+Rules:
+- **Not enough stock** is `422` with e.g. `"Not enough stock: 3 available, 9 requested"`. Stock can never go below zero, also
+  under concurrent requests.
+- Parts can be recorded only by a technician whose assignment is ACCEPTED while the job is IN_PROGRESS (`422` otherwise);
+  a technician not on the job gets `404`.
+- INACTIVE items or warehouses: receipts, issues and transfers `422`.
+- Any id from another organization (item, warehouse, work order) is `404`.

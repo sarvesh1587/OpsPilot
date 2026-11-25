@@ -16,8 +16,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 7 | Service requests (raise, approve, reject) | **Done** (backend, 2026-11-25) |
 | 8 | Work orders + multi-technician assignment, accept/reject | **Done** (backend, 2026-11-25) |
 | 9 | Scheduling | **Done** (backend, 2026-11-25) |
-| 10 | Inventory: warehouses, stock, auditable movements, concurrency-safe deduction | Next |
-| 11 | Billing: manual invoices after review, partial payments (BigDecimal) | Pending |
+| 10 | Inventory: warehouses, stock, auditable movements, concurrency-safe deduction | **Done** (backend, 2026-11-25) |
+| 11 | Billing: manual invoices after review, partial payments (BigDecimal) | Next |
 | 12 | Notifications (Spring Mail; Kafka + outbox when justified) | Pending |
 | 13 | Reporting | Pending |
 | 14 | Redis / Kafka / DLQ hardening where justified | Pending |

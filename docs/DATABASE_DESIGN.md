@@ -213,7 +213,24 @@ Columns: `id`, `tenant_id`, `request_number`, `customer_id`, `asset_id` (optiona
   rows; an exclusion constraint can only look at one table.
 - Partial index `(tenant_id, scheduled_start) WHERE scheduled_start IS NOT NULL` for the calendar.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10)
+### 3.11 Inventory (V10, Milestone 10)
+
+- `inventory_items`: catalog (`sku` unique per tenant on `lower(sku)`, `unit`, `unit_price NUMERIC(12,2)`, `reorder_level
+  NUMERIC(14,3)`, `status` ACTIVE/INACTIVE, `version`).
+- `warehouses`: `code` unique per tenant on `lower(code)`, `type` WAREHOUSE/VAN, `status`, `version`.
+- `stock_levels` PK `(warehouse_id, item_id)`: current `quantity NUMERIC(14,3)` with `CHECK (quantity >= 0)`; composite FKs
+  `(tenant_id, warehouse_id)` and `(tenant_id, item_id)`. No `version`: it is only changed by single atomic statements
+  (`UPDATE ... SET quantity = quantity - ? WHERE quantity >= ?`, or `INSERT ... ON CONFLICT DO UPDATE` for additions).
+- `stock_movements`: the **append-only ledger** (one row per change of a stock level): `type`, signed `quantity_change`,
+  `balance_after`, optional `work_order_id` (composite FK to work orders), `transfer_id` (pairs TRANSFER_OUT/IN), `note`,
+  `created_by` (composite FK to users), `created_at`.
+  - CHECKs: sign matches type (RECEIPT/TRANSFER_IN/RETURN positive, TRANSFER_OUT/ISSUE negative, ADJUSTMENT either, never 0);
+    ISSUE/RETURN ⇔ work order; TRANSFER ⇔ transfer id; ADJUSTMENT needs a note; `balance_after >= 0`.
+  - Trigger `trg_stock_movements_append_only` raises on UPDATE/DELETE (tested).
+  - Indexes: `(tenant_id, created_at)`, `(tenant_id, item_id, created_at)`, partial `(tenant_id, work_order_id)`.
+- Invariant (tested): for each warehouse+item, `SUM(quantity_change) = stock_levels.quantity`. Decisions: D-035, D-036.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11)
 
 ```sql
 CREATE TABLE tenants (

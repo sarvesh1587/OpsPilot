@@ -277,3 +277,37 @@ the number is for humans.
   organization's time zone. Working hours, travel time and technician leave are not modelled yet.
 - Bug found while building this: a page lookup returned `Map.of()` for "no ids", and `Map.of().get(null)` throws. Directories
   now return `Collections.emptyMap()`; a regression test covers service request lists without assets.
+
+### D-035 Inventory: where stock lives and who changes it
+- **Warehouses and vans are the same thing** (`warehouses.type` = WAREHOUSE or VAN). A van is just a small warehouse that a
+  technician drives; transfers move stock between them. No separate "van stock" model.
+- **Quantities are NUMERIC(14,3)** (2.5 metres of cable, 0.75 litres of refrigerant); prices NUMERIC(12,2) and `BigDecimal`
+  in Java. Never `double` for money or stock.
+- **Roles:** ADMIN/MANAGER manage the catalog and warehouses and record receipts, adjustments and transfers. TECHNICIAN can
+  read items, warehouses and stock (to see what is in the van) and record parts used / returned **only on their own running
+  job** (assignment ACCEPTED, job IN_PROGRESS); after completion the parts list is frozen. CUSTOMER sees nothing yet; the
+  invoice (Milestone 11) is where a customer sees parts.
+- **INACTIVE items/warehouses** stay for history. They block receipts, issues and transfers (`422`); adjustments are still
+  allowed on inactive items (writing off old stock). A warehouse can be deactivated only when it holds no stock.
+- Not built (yet): purchase orders and suppliers, serial-number tracking per unit, batch/expiry, stock valuation (FIFO/average
+  cost), reservations for scheduled jobs. Each can be added on top of the ledger.
+
+### D-036 Stock ledger and concurrency-safe deduction
+- **Two tables:** `stock_levels` (current quantity per warehouse+item) and `stock_movements` (append-only history). Options
+  were (A) only a quantity column, (B) only movements and `SUM()` on every read, (C) both. **Chosen: C.** A has no audit
+  trail ("who took 5 filters?"). B is always correct but every stock check becomes an aggregate over a growing table, and
+  "is there enough?" under concurrency needs a lock anyway. C gives a fast current value plus full history; the risk (the
+  two disagree) is removed by changing both in **one transaction in one class** (`StockLedger`), and each movement stores
+  `balance_after`.
+- **Deduction is one SQL statement:** `UPDATE stock_levels SET quantity = quantity - ? WHERE ... AND quantity >= ?`.
+  Alternatives: read-modify-write with `@Version` (correct, but busy items get many `409` retries) or `SELECT ... FOR UPDATE`
+  (correct, two round trips). The conditional UPDATE is correct in READ COMMITTED: a second transaction waits for the row
+  lock, then re-checks the WHERE on the new value. **Tested:** stock 5, 8 parallel deductions of 1 → exactly 5 succeed, 3 get
+  `422`, final stock 0. `CHECK (quantity >= 0)` is the database safety net.
+- **Append-only ledger:** a trigger rejects UPDATE and DELETE on `stock_movements`; mistakes are corrected with a new
+  ADJUSTMENT (reason required). CHECK constraints tie each type to its sign and links (an ISSUE must have a work order, a
+  TRANSFER a transfer id, an ADJUSTMENT a note).
+- **Lock order** to avoid deadlocks: parts on a job lock the work order row first, then the stock row; transfers change their
+  two stock rows in a fixed order (smaller warehouse id first). Completing a job only takes the work order lock.
+- **Job cost** (`GET .../parts`) uses the item's current unit price. The invoice in Milestone 11 will copy prices onto invoice
+  lines at the time of invoicing, so later price changes don't rewrite old invoices.
