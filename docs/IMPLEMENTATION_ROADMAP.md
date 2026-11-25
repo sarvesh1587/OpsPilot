@@ -10,8 +10,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 1 | Core schema design: tenants, users, roles; DATABASE_DESIGN.md; API contracts; global exception handling | **Done** (2026-11-25): error handling, approved schema in V2, tenant/user entities + repositories |
 | 2 | Authentication: JWT access + refresh tokens, BCrypt, tenant context from token | **Done** (backend, 2026-11-25); frontend login screen pending |
 | 3 | Tenant management (SUPER_ADMIN) + initial Admin creation + cross-tenant tests | **Done** (backend, 2026-11-25) |
-| 4 | User / employee management (ADMIN): invite MANAGER/TECHNICIAN, list, disable, resend invitation | Next |
-| 5 | Customers and customer login users (invitation-based registration) | Pending |
+| 4 | User / employee management (ADMIN): invite MANAGER/TECHNICIAN, list, disable, resend invitation | **Done** (backend, 2026-11-25) |
+| 5 | Customers and customer login users (invitation-based registration) | Next |
 | 6 | Assets | Pending |
 | 7 | Service requests (raise, approve, reject) | Pending |
 | 8 | Work orders + multi-technician assignment, accept/reject | Pending |

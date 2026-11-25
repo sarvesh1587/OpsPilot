@@ -125,6 +125,14 @@ public class User extends BaseEntity {
         this.status = UserStatus.ACTIVE;
     }
 
+    /** Tenant users only move between tenant roles; nobody becomes SUPER_ADMIN through this. */
+    public void changeRole(UserRole newRole) {
+        if (newRole.isPlatformRole() || role.isPlatformRole()) {
+            throw new IllegalArgumentException("SUPER_ADMIN role cannot be assigned or removed here");
+        }
+        this.role = newRole;
+    }
+
     public void changePasswordHash(String newPasswordHash) {
         this.passwordHash = Objects.requireNonNull(newPasswordHash, "newPasswordHash");
     }

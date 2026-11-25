@@ -52,18 +52,34 @@ public class UserInvitationService {
             throw new ConflictException("A user with email '" + normalizedEmail + "' already exists in this organization");
         }
         User user = userRepository.save(User.createInvitedTenantUser(tenantId, normalizedEmail, fullName, role));
+        return issueLink(user);
+    }
 
+    /**
+     * New link for a user who is still INVITED (e.g. the first one expired). Older unused links are revoked,
+     * so only the newest link works. The caller has already loaded the user with a tenant-scoped query.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public InvitationResult reissue(User invitedUser) {
+        if (!invitedUser.isInvited()) {
+            throw new IllegalStateException("User is not in INVITED status");
+        }
+        invitationRepository.revokeOpenInvitations(invitedUser.getTenantId(), invitedUser.getId(), clock.instant());
+        return issueLink(invitedUser);
+    }
+
+    private InvitationResult issueLink(User user) {
         String rawToken = SecureTokens.generate();
         Instant now = clock.instant();
         Instant expiresAt = now.plus(properties.ttl());
         UUID invitedBy = currentUserProvider.current().map(CurrentUser::userId).orElse(null);
-        invitationRepository.save(new UserInvitation(tenantId, user.getId(), SecureTokens.sha256(rawToken),
+        invitationRepository.save(new UserInvitation(user.getTenantId(), user.getId(), SecureTokens.sha256(rawToken),
                 now, expiresAt, invitedBy));
 
         // Token goes in the URL FRAGMENT (#...): browsers never send the fragment to any server,
         // so it can't end up in server logs or Referer headers.
         String setupUrl = properties.acceptUrl() + "#token=" + rawToken;
-        return new InvitationResult(user.getId(), normalizedEmail, setupUrl, expiresAt);
+        return new InvitationResult(user.getId(), user.getEmail(), setupUrl, expiresAt);
     }
 
     /** Public: the invited person sets their password. Afterwards they log in normally. */

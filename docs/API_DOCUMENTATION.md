@@ -56,6 +56,7 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | GET | `/api/v1/auth/me` | Bearer token | Section 3 |
 | POST | `/api/v1/invitations/accept` | Public (token in body) | Section 5 |
 | POST/GET/PATCH | `/api/v1/platform/tenants...` | Bearer, SUPER_ADMIN | Section 4 |
+| POST/GET/PUT | `/api/v1/users...` | Bearer, ADMIN (reads: MANAGER too) | Section 6 |
 | any | `/api/v1/platform/**` | Bearer, SUPER_ADMIN | `403 ACCESS_DENIED` for other roles |
 | any | other `/api/v1/**` | Bearer token | `401 UNAUTHENTICATED` without a valid token |
 | any | anything else | - | denied |
@@ -162,3 +163,60 @@ Suspending blocks logins and refreshes immediately; already-issued access tokens
 ```
 `204 No Content`; the user becomes ACTIVE and can log in. Password: 12-128 characters.
 `400 INVITATION_INVALID` for unknown, used or expired links (same message for all). A link works once.
+
+## 6. Employees (Live since Milestone 4)
+
+Employees are the organization's own staff: `ADMIN`, `MANAGER`, `TECHNICIAN`. The organization is **always** the caller's
+(from the JWT, D-023); there is no `tenantId` parameter. A user id from another organization returns `404`, exactly like an
+id that doesn't exist. `SUPER_ADMIN` gets `403` here (platform operators don't browse tenant staff).
+
+| Method | Path | Role | Result |
+|--------|------|------|--------|
+| POST | `/api/v1/users` | ADMIN | `201` employee (INVITED) + one-time setup link |
+| GET | `/api/v1/users?role=&status=&page=&size=&sort=` | MANAGER, ADMIN | `PageResponse<Employee>` |
+| GET | `/api/v1/users/{id}` | MANAGER, ADMIN | `200` employee |
+| PUT | `/api/v1/users/{id}` | ADMIN | `200` employee (name, phone, role) |
+| POST | `/api/v1/users/{id}/disable` | ADMIN | `200` employee, sessions revoked |
+| POST | `/api/v1/users/{id}/enable` | ADMIN | `200` employee |
+| POST | `/api/v1/users/{id}/invitation` | ADMIN | `200` new setup link (old links stop working) |
+
+### Employee
+
+```json
+{ "id": "0193...", "fullName": "Tara Singh", "email": "tara@coolair.in", "phone": "+91-9000000000",
+  "role": "TECHNICIAN", "status": "ACTIVE", "lastLoginAt": "2026-11-25T09:10:00Z",
+  "createdAt": "2026-11-20T10:00:00Z", "version": 2 }
+```
+
+### `POST /api/v1/users`
+
+```json
+{ "fullName": "Sunil Verma", "email": "sunil@coolair.in", "phone": "+91-9000000000", "role": "TECHNICIAN" }
+```
+Response (`Cache-Control: no-store`, `Location: /api/v1/users/{id}`):
+```json
+{ "employee": { "...": "status INVITED" },
+  "invitation": { "setupUrl": "http://localhost:5173/accept-invitation#token=<one-time>", "expiresAt": "..." } }
+```
+The new employee sets a password through `POST /api/v1/invitations/accept` (section 5). Email is lower-cased.
+`409 CONFLICT` if the email already exists **in this organization** (the same address may exist in another one, D-012).
+`400` for role `CUSTOMER`/`SUPER_ADMIN`.
+
+### `GET /api/v1/users`
+Filters `role` and `status` are optional. Sortable: `fullName` (default), `email`, `role`, `status`, `createdAt`.
+
+### `PUT /api/v1/users/{id}`
+```json
+{ "fullName": "Tara Singh", "phone": null, "role": "MANAGER", "version": 0 }
+```
+Email can't be changed here (it is the login identity). `409` on a stale `version`.
+
+### `POST /api/v1/users/{id}/disable` and `/enable`
+Body `{ "version": 3 }`. Disable works on ACTIVE users, enable on DISABLED users.
+Disabling revokes every refresh token of that user in the same transaction, so login and refresh stop immediately;
+an access token already issued stays valid until it expires (max 15 minutes).
+
+### Business rules (`422 BUSINESS_RULE_VIOLATION`)
+- You can't disable yourself or change your own role (no accidental self-lockout).
+- An organization must keep **at least one ACTIVE ADMIN**: demoting or disabling the last one is refused.
+- Resend invitation only works while the user is still `INVITED`.

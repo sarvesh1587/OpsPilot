@@ -38,7 +38,7 @@ com.opspilot
 │   └── persistence/           BaseEntity (UUIDv7 id, audit columns, version), JpaAuditingConfig
 ├── system/                    technical endpoints (ping)
 ├── tenant/                    Tenant entity + SUPER_ADMIN API: create (with admin invitation), list, get, status
-├── user/                      User entity, invitations (UserInvitationService, accept endpoint)
+├── user/                      User entity, invitations, employee management (EmployeeService, TenantUserRepository)
 │
 │   planned modules (not created yet):
 ├── customer/  asset/  servicerequest/  workorder/
@@ -55,6 +55,11 @@ Inside a module the flow is **Controller → Service → Repository → Database
 Module rule: a module talks to another module through that module's **service API**, never by
 reaching into its repositories. This keeps a clean path to splitting a module out later if ever needed.
 
+When a module must **react** to something another module did, the publisher raises a Spring `ApplicationEvent`
+instead of calling the other module (D-026). Example: `user` publishes `UserDeactivatedEvent`; `auth` listens and revokes
+that user's refresh tokens. The listener is synchronous and runs in the publisher's transaction, so both changes commit
+or roll back together. The `user` module doesn't even know refresh tokens exist.
+
 ## 3. Multi-tenancy
 
 - Shared PostgreSQL database, shared schema, `tenant_id` column on every tenant-owned table.
@@ -65,7 +70,7 @@ reaching into its repositories. This keeps a clean path to splitting a module ou
 - **In code (D-023, proposed):** tenant-owned repositories extend Spring Data's bare `Repository` and declare only
   tenant-scoped methods (`findByIdAndTenantId`, ...), so an unscoped query does not compile. Services take the tenant
   from `CurrentUserProvider`, never from input. Platform data (`tenants`) and identity lookups for login are the
-  documented exceptions.
+  documented exceptions. Applied so far: `UserInvitationRepository`, `TenantUserRepository` (employee management).
 
 ## 4. Security (Milestone 2)
 

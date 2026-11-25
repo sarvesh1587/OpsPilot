@@ -121,3 +121,24 @@ answer; applied to invitations); D-024 pagination rules.
 - Resend/revoke invitation endpoint (Milestone 4, with employee invitations).
 - Sending invitation emails (Spring Mail milestone); for now the SUPER_ADMIN copies the link.
 - Frontend screens for platform admin and accept-invitation.
+
+## 2026-11-25: Milestone 4, employee management (backend)
+
+**Done**
+- `user`: `TenantUserRepository` (bare `Repository`, tenant-scoped search, `lockActiveAdmins` row lock), `EmployeeService`,
+  `EmployeeController` (`/api/v1/users`), DTOs, `UserDeactivatedEvent`; `User.changeRole`.
+- Invitations: `reissue` (revokes open links, issues a new one) for "resend invitation".
+- `auth`: `SessionRevocationListener` + `RefreshTokenRepository.revokeAllForUser`.
+- `CurrentUser.requireTenantId()` (a token without a tenant can't reach tenant code).
+- Responses use `saveAndFlush` so the returned `version` is the new one.
+
+**Verified**
+- `./mvnw test`: 70 tests, 0 failures. New: 13 `EmployeeManagementIntegrationTest`: invite + accept + login, CUSTOMER role and
+  duplicate email rejected, same email allowed in another organization, MANAGER read-only, TECHNICIAN and SUPER_ADMIN 403,
+  list only shows own organization + filters + sort whitelist, **another organization's user is 404 for get/update/disable and
+  unchanged in the DB**, update + stale version 409, no own-role change, disable revokes refresh + blocks login until enable,
+  no self-disable, last active ADMIN protected, resend invalidates the old link.
+- Bug found by the tests: login updates `lastLoginAt`, which bumps `@Version`; tests now read the real version.
+
+**Pending**
+- Invitation emails (Spring Mail); frontend screens; login rate limiting; refresh-token cleanup job.

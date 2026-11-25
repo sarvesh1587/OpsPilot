@@ -24,6 +24,17 @@ public record CurrentUser(UUID userId, UUID tenantId, UserRole role) {
                 UserRole.valueOf(jwt.getClaimAsString(ROLE_CLAIM)));
     }
 
+    /**
+     * The caller's tenant, for tenant-scoped features. A SUPER_ADMIN has none: tenant endpoints are protected
+     * by tenant roles (ADMIN, MANAGER, ...) so this should never throw in practice; it is a second safety net.
+     */
+    public UUID requireTenantId() {
+        if (tenantId == null) {
+            throw new org.springframework.security.access.AccessDeniedException("This action requires an organization user");
+        }
+        return tenantId;
+    }
+
     public boolean isSuperAdmin() {
         return role == UserRole.SUPER_ADMIN;
     }

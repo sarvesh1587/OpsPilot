@@ -26,8 +26,10 @@ implementation. A decision is never silently changed: a new entry supersedes an 
 | D-020 | 2026-11-25 | First SUPER_ADMIN created on startup from env variables (idempotent) | Accepted |
 | D-021 | 2026-11-25 | Refresh reuse detection revokes the whole family, accepting rare logouts on parallel refresh | Accepted |
 | D-022 | 2026-11-25 | First ADMIN (and later employees/customers) onboarded with a one-time 72h invitation link | **Approved by Sarvesh** |
-| D-023 | 2026-11-25 | Tenant isolation in code: explicit, compile-safe repositories (no inherited findById on tenant-owned data) | Proposed, awaiting Sarvesh; used for invitations |
+| D-023 | 2026-11-25 | Tenant isolation in code: explicit, compile-safe repositories (no inherited findById on tenant-owned data) | Proposed, awaiting Sarvesh; used for invitations and employees |
 | D-024 | 2026-11-25 | List endpoints: `PageResponse` shape, sort-field whitelist, page size capped at 100 | Accepted |
+| D-025 | 2026-11-25 | No self-disable / own-role change; every organization keeps at least one ACTIVE ADMIN (row-locked check) | Accepted |
+| D-026 | 2026-11-25 | Cross-module reactions via synchronous Spring application events in the same transaction | Accepted |
 | D-016 | 2026-11-25 | Access token in body/memory, refresh token in HttpOnly cookie with rotation | **Approved by Sarvesh** |
 
 ---
@@ -157,3 +159,21 @@ gets cross-tenant tests, and RLS can be layered on later. First applied to `User
 `PageResponse { content, page { number, size, totalElements, totalPages } }` instead of Spring's `Page` JSON (which can change
 between versions). Each list endpoint whitelists sortable fields (unknown or private fields such as `version` → 400) and
 page size is capped at 100 so one request can't load a whole table.
+
+### D-025 Employee management safety rules
+An ADMIN can't disable themselves or change their own role, and every organization must keep at least one ACTIVE ADMIN.
+Without these, one wrong click leaves an organization with nobody able to manage it, and only a SUPER_ADMIN database fix
+would recover it. The last-admin check locks the organization's active ADMIN rows (`SELECT ... FOR UPDATE`), so two ADMINs
+disabling each other at the same moment can't both succeed. Email is not editable (it is the login identity); a wrong
+email is fixed by disabling the user and inviting the right address.
+
+### D-026 Cross-module reactions via synchronous application events
+Disabling a user must revoke their sessions, which live in the `auth` module. Rather than have `user` depend on `auth`
+internals, `EmployeeService` publishes `UserDeactivatedEvent` and `auth.SessionRevocationListener` handles it with a plain
+`@EventListener`, inside the same transaction. We chose synchronous over `@TransactionalEventListener(AFTER_COMMIT)`
+because a failure after commit would leave a disabled user with working sessions. Async messaging (Kafka/outbox) is not
+needed yet (Milestone 12/14 only if justified).
+
+### D-023 status update
+Still awaiting Sarvesh's confirmation; work continues on the recommended option (A). Milestone 4 applies it to employee
+management through `TenantUserRepository` (no `findById`, every method takes `tenantId`).
