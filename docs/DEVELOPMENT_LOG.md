@@ -347,3 +347,24 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - Invitation emails (D-041), per-user preferences, push/SMS, frontend bell.
+
+## 2026-11-25: Milestone 13, reporting (backend)
+
+**Done**
+- `reporting` module: `ReportService` (plain SQL via JdbcTemplate, tenant-scoped, read-only), `ReportController`,
+  `ReportViews`. Five reports: operations, technicians, revenue, receivables aging, inventory. No migration needed (existing
+  indexes cover the filters at this size).
+- Decision D-043; API section 15; learning notes milestone-13.
+
+**Verified**
+- `./mvnw test`: 155 tests, 0 failures. New: 6 `ReportingIntegrationTest`. Durations are set to known values with SQL after
+  the API created the rows; bucket dates are relative to today in Asia/Kolkata, so the expectations don't depend on the run
+  date. Checked exact values: review 2.0 h, on-site 3.0 h average, created→completed 10.0 h, counts by status; technician
+  rows (completed, declined, active) and that an inactive-in-period technician is left out; **a job completed 20:00 UTC on
+  25 Nov counts for 26 Nov in Kolkata**; revenue per currency and month incl. a VOID and a draft excluded and a payment
+  counted in the month it arrived; aging buckets 100/200/180/400/500 with a fully paid invoice excluded; stock value per
+  warehouse incl. fractional quantities and net parts used; range validation and roles; **another organization sees only
+  zeros/empty lists in every report**.
+
+**Pending**
+- CSV export, caching for large tenants, charts in the frontend.

@@ -561,3 +561,18 @@ Any organization user (ADMIN, MANAGER, TECHNICIAN, CUSTOMER); always the caller'
 
 Types: JOB_ASSIGNED, JOB_SCHEDULED, SERVICE_REQUEST_APPROVED, SERVICE_REQUEST_REJECTED, JOB_COMPLETED, INVOICE_ISSUED,
 LOW_STOCK. Who gets which: D-042. `link` is a frontend route (always starts with `/`).
+
+## 15. Reports (Live since Milestone 13)
+
+ADMIN and MANAGER. `from`/`to` (required, `YYYY-MM-DD`, inclusive, at most 366 days) are days in the organization's time
+zone. Definitions of every number: D-043. Each response starts with `"period": { "from", "to", "timeZone" }`.
+
+| Method | Path | Content |
+|--------|------|---------|
+| GET | `/api/v1/reports/operations?from=&to=` | `serviceRequests { received, approved, rejected, avgHoursToReview }`, `workOrders { created, completed, cancelledNow, openNow, inProgressNow, avgHoursOnSite, avgHoursCreatedToCompleted }` |
+| GET | `/api/v1/reports/technicians?from=&to=` | `technicians [ { id, name, status, jobsCompleted, avgHoursOnSite, declined, activeJobsNow } ]`, most completed first; only technicians with activity |
+| GET | `/api/v1/reports/revenue?from=&to=` | `currencies [ { currency, invoicesIssued, invoiced, tax, collected, months [ { month: "2026-11", invoiced, collected } ] } ]` |
+| GET | `/api/v1/reports/receivables` | `{ asOf, timeZone, currencies [ { currency, invoices, outstanding, notDue, days1To30, days31To60, days61To90, over90 } ] }` |
+| GET | `/api/v1/reports/inventory?from=&to=` | `warehouses [ { id, code, name, stockValue } ]` (now), `mostUsedParts [ { itemId, sku, name, unit, quantityUsed, valueAtCurrentPrice } ]` (top 10 in the period) |
+
+Averages are `null` when there is nothing to average. Invalid or missing dates `400`; TECHNICIAN/CUSTOMER `403`.

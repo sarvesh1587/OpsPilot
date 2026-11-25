@@ -401,3 +401,26 @@ the number is for humans.
   forbids absolute URLs, so a notification can't become an open redirect).
 - Users see and mark only their own notifications (404 for anyone else's). Per-user email preferences, SMS/push and digest
   emails are not built yet.
+
+### D-043 Reporting: read-only SQL over the module tables
+- **Where reports come from:** options were (A) each module exposes report methods through its public API, (B) a separate
+  reporting/warehouse database fed by events (CQRS read model), (C) one `reporting` module that reads the tables directly
+  with plain SQL, read-only. **Chosen: C** for now. Reports need joins across modules (assignments × work orders × users,
+  payments × invoices); A would mean many small calls and in-memory joins, B is infrastructure we don't need at this size.
+  The module rule (D-018: no access to another module's repositories) is about **writes and business rules**; a reporting
+  query only reads. If reports ever slow down the live system, the same SQL can move to a read replica.
+- **Rules for every report query:** `WHERE tenant_id = ?` from the JWT, joins also match `tenant_id`, no writes. Tested
+  with a second organization that sees zeros.
+- **Days are the organization's days:** `from`/`to` are calendar dates in the tenant's `time_zone`, converted in Java to
+  `[start, end)` instants (index-friendly, no `AT TIME ZONE` per row). Tested: a job finished 20:00 UTC on 25 Nov counts
+  for 26 Nov in Asia/Kolkata. Invoice and payment dates are already plain dates. Maximum range 366 days.
+- **Definitions** (so numbers mean one thing):
+  - invoiced = invoices with `issue_date` in the period, VOID excluded, per currency (never summed across currencies);
+  - collected = payments with `received_on` in the period;
+  - receivables = ISSUED + PARTIALLY_PAID balance today, by days past due (not due, 1-30, 31-60, 61-90, 90+);
+  - on-site time = `completed_at - started_at`; review time = `reviewed_at - created_at`; averages rounded to 0.1 h;
+  - a technician's completed jobs = completed work orders where their assignment is ACCEPTED;
+  - "now" counts (open jobs, active jobs, stock value) are the current state, not the period;
+  - part usage = issued minus returned in the period, valued **at the current price** (labelled so).
+- No caching yet: every request computes from live rows (Redis only if this becomes slow, Milestone 14). No charts in the
+  backend; the frontend draws them.
