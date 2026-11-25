@@ -341,8 +341,9 @@ answer; applied to invitations); D-024 pagination rules.
   dead-letter list without bodies, manager 403, other organization sees nothing, next email SENT with `sent_via=LOG`;
   **two parallel workers over 30 emails send each exactly once**).
 - Emails in tests go to a fake sender; in local mode they are only logged. No real email was sent.
-- The scheduled trigger itself (`@Scheduled` every 10 s) is disabled in tests; tests call `dispatchDue()` directly. It has
-  not been watched running against a local database yet.
+- The scheduled trigger (`@Scheduled`) is disabled in tests; tests call `dispatchDue()` directly. Checked separately with
+  `./mvnw spring-boot:run` against the Compose database (interval 3 s): Flyway applied up to v12, the app started, the
+  worker's `FOR UPDATE SKIP LOCKED` query ran 4 times in ~12 s with no WARN/ERROR lines, health UP.
 
 **Pending**
-- Invitation emails (D-041), per-user preferences, push/SMS, frontend bell; watching the worker run in `local`.
+- Invitation emails (D-041), per-user preferences, push/SMS, frontend bell.
