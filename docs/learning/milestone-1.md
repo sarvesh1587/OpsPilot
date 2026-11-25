@@ -131,3 +131,90 @@ Read each error message and match it to the constraint name. Then `DROP DATABASE
 **Task 3 (review, most important):** Read DATABASE_DESIGN.md and API_DOCUMENTATION.md as if you were the
 team lead. Find one thing you would change or one question you'd ask. There's no wrong answer; this is how
 design reviews work in real companies.
+
+---
+
+## Part C: From design to code (after your approval)
+
+### `V2__create_tenants_and_users.sql`
+Exactly the approved DDL. Flyway runs it once and records it; from now on it is **frozen**. Any change = `V3__...`.
+
+### `common/persistence/BaseEntity.java`
+
+```java
+@MappedSuperclass
+@EntityListeners(AuditingEntityListener.class)
+public abstract class BaseEntity {
+    @Id
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    private UUID id;
+    @CreatedDate private Instant createdAt;
+    @LastModifiedDate private Instant updatedAt;
+    @CreatedBy private UUID createdBy;
+    @LastModifiedBy private UUID updatedBy;
+    @Version private Long version;
+```
+- `@MappedSuperclass`: fields copy ho jaate hain har child table mein. Koi `base_entity` table nahi banti.
+- `@UuidGenerator(VERSION_7)`: Hibernate saves se pehle UUIDv7 bana deta hai (D-013). Test checks `id.version() == 7`.
+- `@CreatedDate` etc. are filled by `AuditingEntityListener`, switched on by `JpaAuditingConfig`.
+  `createdBy` stays null until login exists; Milestone 2 plugs in the user id from the JWT.
+- `@Version`: optimistic locking. Hibernate runs `UPDATE ... WHERE id = ? AND version = 3`. If someone else already
+  made it 4, zero rows update and Hibernate throws. We'll map that to `409 CONFLICT`.
+
+**equals/hashCode (interview favourite):**
+```java
+return id != null && id.equals(that.id);   // equals: same DB row
+return Hibernate.getClass(this).hashCode(); // hashCode: constant per class
+```
+Why not Lombok `@Data`/`@EqualsAndHashCode` on entities? Because (1) they compare **all fields**, so a lazy
+collection gets loaded just to compare; (2) hashCode changes when `id` goes from null to a value on save, and an
+object put in a `HashSet` before saving becomes "unfindable". So we only use `@Getter` on entities.
+
+### `Tenant` and `User` entities: no public setters
+
+```java
+public static User createTenantUser(UUID tenantId, String email, String passwordHash, String fullName, UserRole role) {
+    Objects.requireNonNull(tenantId, "tenantId is required for tenant users");
+    if (role.isPlatformRole()) throw new IllegalArgumentException("SUPER_ADMIN cannot belong to a tenant");
+    return new User(tenantId, email, passwordHash, fullName, role);
+}
+```
+Setters hote toh koi bhi `user.setRole(SUPER_ADMIN)` kar deta on a tenant user. Factory methods + business methods
+(`disable()`, `suspend()`, `recordSuccessfulLogin()`) keep the rules in one place. The DB CHECK constraint is the
+second safety net: **defence in depth**.
+
+`@NoArgsConstructor(access = PROTECTED)`: JPA ko object banane ke liye no-arg constructor chahiye, but app code
+ke liye hidden hai.
+
+`@Enumerated(EnumType.STRING)`: DB mein `'MANAGER'` text store hota hai. Default `ORDINAL` stores 0,1,2...;
+enum order badla toh saara data galat ho jaayega.
+
+### Why `UUID tenantId` and not `@ManyToOne Tenant tenant` (D-018)
+Tenant ek security boundary hai, navigation nahi. We get tenantId from the token, so saving a record never needs
+to load the tenant row. The FK in the database still guarantees it's a real tenant.
+
+### `UserRepository`: derived queries
+```java
+Optional<User> findByIdAndTenantId(UUID id, UUID tenantId);
+```
+Spring Data reads the method name and writes `SELECT ... WHERE id = ? AND tenant_id = ?` for you. Test
+`userOfAnotherTenantIsInvisibleThroughTenantScopedLookup` is our **first cross-tenant isolation test**.
+Notice the warning comment: inherited `findById(id)` is NOT tenant-scoped. Milestone 3 decides how to make that
+mistake impossible, not just "remember not to do it".
+
+### `@DataJpaTest` with real PostgreSQL
+```java
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import({TestcontainersConfiguration.class, JpaAuditingConfig.class})
+```
+- Only JPA layer starts; each test is rolled back automatically.
+- `Replace.NONE`: "don't swap my DB for H2".
+- `saveAndFlush`: normal `save` may delay the INSERT until commit (which never happens: rollback!). Flush forces
+  the SQL now, so constraint violations show up inside the test.
+
+## Practice task for Part C
+
+Add `findAllByTenantIdAndRole(UUID tenantId, UserRole role, Pageable pageable)` returning `Page<User>` to
+`UserRepository` ("list technicians of my organization"), and write a test in `IdentityPersistenceTest` proving
+that technicians of `liftco` never appear when listing for `coolair`. Which existing index makes this query fast?

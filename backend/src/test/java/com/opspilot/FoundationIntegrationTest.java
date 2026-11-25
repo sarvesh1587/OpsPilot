@@ -38,9 +38,9 @@ class FoundationIntegrationTest {
     }
 
     @Test
-    void flywayAppliedBaselineMigration() {
+    void flywayAppliedAllMigrations() {
         assertThat(flyway.info().current()).isNotNull();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("1");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
     }
 
     @Test

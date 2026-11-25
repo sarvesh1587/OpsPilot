@@ -1,0 +1,113 @@
+package com.opspilot.user;
+
+import java.time.Instant;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.UUID;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import com.opspilot.common.persistence.BaseEntity;
+
+/**
+ * Anyone who can log in. A CUSTOMER-role user is a LOGIN of a customer business; the customer record
+ * itself lives in the customer module (Milestone 5).
+ *
+ * Invariant (also enforced by ck_users_tenant_matches_role in the DB):
+ *   role == SUPER_ADMIN  <=>  tenantId == null
+ * The two factory methods make it impossible to build a User that breaks it.
+ */
+@Getter
+@Entity
+@Table(name = "users")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class User extends BaseEntity {
+
+    /** Plain UUID, not @ManyToOne Tenant (D-018). Never changes after creation. */
+    @Column(name = "tenant_id", updatable = false)
+    private UUID tenantId;
+
+    @Column(nullable = false, length = 254)
+    private String email;
+
+    /** BCrypt hash. The raw password never reaches this class. */
+    @Column(name = "password_hash", nullable = false, length = 100)
+    private String passwordHash;
+
+    @Column(name = "full_name", nullable = false, length = 150)
+    private String fullName;
+
+    @Column(length = 30)
+    private String phone;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private UserRole role;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private UserStatus status;
+
+    @Column(name = "last_login_at")
+    private Instant lastLoginAt;
+
+    private User(UUID tenantId, String email, String passwordHash, String fullName, UserRole role) {
+        this.tenantId = tenantId;
+        this.email = normalizeEmail(email);
+        this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash");
+        this.fullName = fullName;
+        this.role = role;
+        this.status = UserStatus.ACTIVE;
+    }
+
+    /** ADMIN, MANAGER, TECHNICIAN or CUSTOMER inside one organization. */
+    public static User createTenantUser(UUID tenantId, String email, String passwordHash,
+                                        String fullName, UserRole role) {
+        Objects.requireNonNull(tenantId, "tenantId is required for tenant users");
+        if (role.isPlatformRole()) {
+            throw new IllegalArgumentException("SUPER_ADMIN cannot belong to a tenant");
+        }
+        return new User(tenantId, email, passwordHash, fullName, role);
+    }
+
+    /** Platform operator: no tenant. */
+    public static User createSuperAdmin(String email, String passwordHash, String fullName) {
+        return new User(null, email, passwordHash, fullName, UserRole.SUPER_ADMIN);
+    }
+
+    public boolean isActive() {
+        return status == UserStatus.ACTIVE;
+    }
+
+    public void disable() {
+        this.status = UserStatus.DISABLED;
+    }
+
+    public void enable() {
+        this.status = UserStatus.ACTIVE;
+    }
+
+    public void changePasswordHash(String newPasswordHash) {
+        this.passwordHash = Objects.requireNonNull(newPasswordHash, "newPasswordHash");
+    }
+
+    public void recordSuccessfulLogin(Instant at) {
+        this.lastLoginAt = at;
+    }
+
+    public void updateProfile(String fullName, String phone) {
+        this.fullName = fullName;
+        this.phone = phone;
+    }
+
+    /** Emails are stored lower-case (ck_users_email_lower). Use this for lookups too. */
+    public static String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
+    }
+}

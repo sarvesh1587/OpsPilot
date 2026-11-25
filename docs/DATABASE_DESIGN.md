@@ -1,7 +1,7 @@
 # Database Design
 
-_Status: **identity core DRAFT for review** (Milestone 1, 2026-11-25). Nothing below is migrated yet.
-After approval it becomes `V2__create_tenants_and_users.sql`._
+_Status: identity core **approved and implemented** (2026-11-25) as `V2__create_tenants_and_users.sql`.
+`refresh_tokens` is designed here and will be created in Milestone 2._
 
 ## 1. What exists today
 
@@ -9,6 +9,7 @@ After approval it becomes `V2__create_tenants_and_users.sql`._
 |--------|-----------|---------|
 | `flyway_schema_history` | Flyway | Records which migrations have run |
 | `V1__baseline.sql` | us | Baseline marker, creates nothing |
+| `tenants`, `users` | `V2__create_tenants_and_users.sql` | Identity core (section 3) |
 
 ## 2. Global conventions (apply to EVERY table)
 
@@ -94,7 +95,7 @@ Stores a **SHA-256 hash** of each refresh token, never the token itself (a DB le
 Every refresh rotates the token; `family_id` links the chain so that if an old, already-used token is presented again
 (token theft), the whole family is revoked.
 
-## 4. Draft DDL (validated against PostgreSQL 17 on 2026-11-25; will become V2)
+## 4. DDL (as migrated in V2)
 
 ```sql
 CREATE TABLE tenants (

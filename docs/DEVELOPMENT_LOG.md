@@ -48,5 +48,25 @@
   SUPER_ADMIN inside a tenant, upper-case email, invalid organization code and unknown role all rejected).
   Throwaway database dropped afterwards.
 
+**Review:** Sarvesh replied "next", taken as approval of the schema, contracts, D-013, D-014, D-016.
+
+**Implementation after approval**
+- `V2__create_tenants_and_users.sql` (exactly the approved DDL).
+- `common/persistence`: `BaseEntity` (UUIDv7 id, audit columns, `@Version`, proxy-safe equals/hashCode),
+  `JpaAuditingConfig` (auditor empty until Milestone 2).
+- `tenant`: `Tenant`, `TenantStatus`, `TenantRepository`. `user`: `User`, `UserRole`, `UserStatus`, `UserRepository`.
+  Entities have no public setters; factories enforce "SUPER_ADMIN <=> no tenant" in Java as well as in the DB.
+- Added `spring-boot-starter-data-jpa-test` for repository slice tests.
+
+**Verified**
+- `./mvnw test`: 20 tests, 0 failures (4 integration, 7 error-handler slice, 9 new `IdentityPersistenceTest`
+  on Testcontainers PostgreSQL: UUIDv7 ids, audit columns, lower-casing, tenant code format, duplicate code,
+  same email in two tenants allowed, duplicate email in one tenant rejected, cross-tenant lookup returns empty,
+  super-admin uniqueness).
+- Hibernate `ddl-auto: validate` passed, so entities match the migrated schema.
+- Local run against Docker PostgreSQL: Flyway "Migrating schema to version 2 … Successfully applied 1 migration";
+  `\dt` shows `tenants`, `users`, `flyway_schema_history`.
+
 **Pending**
-- Review of DATABASE_DESIGN.md and API contracts, then `V2__create_tenants_and_users.sql` + JPA entities.
+- No API endpoints for tenants/users yet (Milestone 2 auth, Milestone 3 tenant management).
+- Tenant-scoping enforcement strategy (Milestone 3).

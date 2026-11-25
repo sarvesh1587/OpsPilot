@@ -1,6 +1,6 @@
 # OpsPilot Architecture
 
-_Last updated: 2026-11-25 (Milestone 0)_
+_Last updated: 2026-11-25 (Milestone 1)_
 
 ## 1. High-level view
 
@@ -29,11 +29,15 @@ technical layer. Each module owns its controllers, services, repositories, entit
 com.opspilot
 ├── OpsPilotApplication        entry point
 ├── common/                    cross-cutting code shared by all modules
-│   └── config/SecurityConfig  security baseline (deny by default)
+│   ├── config/SecurityConfig  security baseline (deny by default, errors via GlobalExceptionHandler)
+│   ├── exception/             ErrorCode, OpsPilotException family, GlobalExceptionHandler (RFC 9457)
+│   └── persistence/           BaseEntity (UUIDv7 id, audit columns, version), JpaAuditingConfig
 ├── system/                    technical endpoints (ping)
+├── tenant/                    Tenant entity, TenantStatus, TenantRepository (no API yet)
+├── user/                      User entity, UserRole, UserStatus, UserRepository (no API yet)
 │
 │   planned modules (not created yet):
-├── auth/  tenant/  user/  customer/  asset/  servicerequest/  workorder/
+├── auth/  customer/  asset/  servicerequest/  workorder/
 ├── technician/  scheduling/  inventory/  billing/  notification/  reporting/
 ```
 
