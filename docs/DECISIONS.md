@@ -351,3 +351,53 @@ the number is for humans.
   notes on payments, who recorded them or versions. No online payment gateway yet.
 - "Overdue" = ISSUED/PARTIALLY_PAID with due date before today's date in UTC. Using the organization's time zone is a
   known refinement.
+
+### D-040 Notifications: transactional outbox, no Kafka (yet)
+- **How a change becomes a notification:** modules publish small event records (`WorkOrderEvents.*`,
+  `ServiceRequestReviewedEvent`, `InvoiceIssuedEvent`, `LowStockEvent`) with Spring's `ApplicationEventPublisher`. The
+  notification module listens with plain `@EventListener`, i.e. **synchronously inside the publishing transaction**, and
+  writes `notifications` rows and `email_outbox` rows. Commit = change + notifications together; rollback = neither
+  (tested). This is the **transactional outbox** pattern.
+- Options considered: (A) send the email directly in the request (slow request, an SMTP outage breaks business actions, an
+  email for a change that later rolls back); (B) `@TransactionalEventListener(AFTER_COMMIT)` + async send (lost if the app
+  dies between commit and send); (C) outbox table + background worker; (D) Kafka. **Chosen: C.** D is not justified yet:
+  one application, one database, a few emails per job. The outbox already gives at-least-once delivery and retries; if
+  other services ever need these events, a relay can publish the outbox to Kafka without changing the business modules.
+- Dependency direction: business modules know nothing about notifications (they only publish facts); the notification
+  module depends on them. No cycles.
+- Trade-off accepted: if writing a notification fails, the business action fails too. It is a plain insert, so this is rare,
+  and it keeps "we promised to tell the customer" true.
+
+### D-041 Email delivery
+- `EmailDispatcher` runs every 10 s (`opspilot.mail.worker.*`), claims up to 20 due PENDING rows with
+  `FOR UPDATE SKIP LOCKED` (two app instances never take the same row; tested with two parallel workers and 30 emails: each
+  sent exactly once), sends, marks SENT.
+- **Retries:** exponential backoff 1, 2, 4, 8 minutes; after 5 attempts the row is FAILED (dead-letter state) and shown to
+  the organization's ADMIN at `GET /api/v1/email-outbox?status=FAILED`. The error text is stored (500 chars), never the
+  SMTP password.
+- **Modes:** `OPSPILOT_MAIL_MODE=log` (default; local and tests) only logs a masked address and the subject, and the row
+  says `sent_via = LOG`, so a logged email is never mistaken for a delivered one. `smtp` uses Spring Mail with
+  `SPRING_MAIL_*` environment variables. **No real email has been sent by this project so far**; switching a real
+  environment to `smtp` is a deployment decision for Sarvesh.
+- Delivery is **at-least-once**: if the app dies after the SMTP server accepted a mail but before the commit, that mail is
+  sent again. Acceptable for notifications.
+- **Invitation emails are not sent yet.** Invitation tokens are stored only as hashes (D-021), so the raw link exists only
+  in the API response; putting it in the outbox would store a usable secret in plain text. Options for later: encrypt the
+  outbox body, or create the token at send time. Until then the admin shares the link as before.
+- The worker's claim query is the only query that is not filtered by tenant; it is infrastructure, not a user request, and
+  every row it touches still carries its tenant id.
+
+### D-042 Who is notified about what
+| Event | Recipients | In-app link |
+|-------|-----------|-------------|
+| Technicians assigned to a job | those technicians | `/technician/jobs/{id}` |
+| Job scheduled | technicians on the job (PENDING/ACCEPTED) | `/technician/jobs/{id}` |
+| Service request approved / rejected (with reason) | all ACTIVE portal logins of that customer | `/portal/requests/{id}` |
+| Job completed | portal logins of the job's customer | `/portal/work-orders/{id}` |
+| Invoice issued (number, amount, due date) | portal logins of the invoice's customer | `/portal/invoices/{id}` |
+| Stock falls to/below the reorder level (once per crossing) | ACTIVE ADMINs and MANAGERs | `/inventory/stock?itemId=` |
+- Only ACTIVE users are notified (disabled or still-invited users never). Every notification also creates one email.
+- Texts contain no internal notes (completion notes, customer notes, decline reasons). Links are relative paths (a CHECK
+  forbids absolute URLs, so a notification can't become an open redirect).
+- Users see and mark only their own notifications (404 for anyone else's). Per-user email preferences, SMS/push and digest
+  emails are not built yet.

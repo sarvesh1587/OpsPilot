@@ -29,6 +29,10 @@ interface TenantUserRepository extends Repository<User, UUID> {
 
     Optional<User> findByIdAndTenantId(UUID id, UUID tenantId);
 
+    List<User> findByTenantIdAndStatusAndIdIn(UUID tenantId, UserStatus status, Collection<UUID> ids);
+
+    List<User> findByTenantIdAndStatusAndRoleIn(UUID tenantId, UserStatus status, Collection<UserRole> roles);
+
     /** Several users of one role at once (e.g. all logins of one customer). */
     List<User> findByTenantIdAndRoleAndIdIn(UUID tenantId, UserRole role, Collection<UUID> ids);
 

@@ -318,3 +318,31 @@ answer; applied to invitations); D-024 pagination rules.
 **Pending**
 - Credit notes, refunds/payment reversals, discounts, split taxes (CGST/SGST/IGST), PDF invoices, online payments,
   overdue by organization time zone; frontend screens.
+
+## 2026-11-25: Milestone 12, notifications (backend)
+
+**Done**
+- `V12__create_notifications.sql`: `notifications`, `email_outbox`.
+- Events published by workorder (assigned, scheduled, completed), servicerequest (reviewed), billing (invoice issued) and
+  inventory (`StockLedger` publishes `LowStockEvent` when a deduction crosses the reorder level).
+- `notification` module: `NotificationListeners` (same-transaction), `NotificationService` (MANDATORY), entities and
+  repositories, `NotificationController`, `EmailOutboxController` (ADMIN), `EmailDispatcher` (scheduled worker, SKIP LOCKED,
+  backoff, dead letter), `MailConfig` (log/smtp senders chosen by `OPSPILOT_MAIL_MODE`).
+- Public APIs: `ContactDirectory` (user module, ACTIVE users only), `CustomerDirectory.loginUserIds`.
+- Dependency `spring-boot-starter-mail`. `.env.example` documents the new variables (no values).
+- Decisions D-040 to D-042; API section 14; DATABASE_DESIGN 3.13; learning notes milestone-12.
+
+**Verified**
+- `./mvnw test`: 149 tests, 0 failures. New: 6 `NotificationIntegrationTest` (technicians get assignment + schedule
+  notifications, unread count, read/read-all, someone else's notification 404; customer logins get approved/completed/
+  invoice notifications with exact text and emails queued, another customer's login gets nothing, internal completion notes
+  not copied; low stock alerts admin + manager exactly once per crossing, technicians nothing; **a rolled-back transaction
+  leaves no notification or email** and a committed one does; retries with backoff until FAILED after 5 attempts, admin
+  dead-letter list without bodies, manager 403, other organization sees nothing, next email SENT with `sent_via=LOG`;
+  **two parallel workers over 30 emails send each exactly once**).
+- Emails in tests go to a fake sender; in local mode they are only logged. No real email was sent.
+- The scheduled trigger itself (`@Scheduled` every 10 s) is disabled in tests; tests call `dispatchDue()` directly. It has
+  not been watched running against a local database yet.
+
+**Pending**
+- Invitation emails (D-041), per-user preferences, push/SMS, frontend bell; watching the worker run in `local`.

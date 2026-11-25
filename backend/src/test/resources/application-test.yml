@@ -2,3 +2,8 @@
 opspilot:
   auth:
     jwt-secret: test-only-signing-key-not-used-anywhere-else-0123456789
+  mail:
+    mode: log
+    worker:
+      # tests call EmailDispatcher.dispatchDue() themselves, so no background thread races them
+      enabled: false

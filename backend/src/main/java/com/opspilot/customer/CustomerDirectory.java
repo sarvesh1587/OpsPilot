@@ -30,6 +30,11 @@ public class CustomerDirectory {
         this.links = links;
     }
 
+    /** User ids of the customer's portal logins (any status; the notification module keeps only ACTIVE ones). */
+    public java.util.List<UUID> loginUserIds(UUID tenantId, UUID customerId) {
+        return links.findByTenantIdAndCustomerId(tenantId, customerId).stream().map(CustomerUser::getUserId).toList();
+    }
+
     /** 404 when the customer doesn't exist in this organization (another organization's id looks the same). */
     public CustomerRef require(UUID tenantId, UUID customerId) {
         return customers.findByIdAndTenantId(customerId, tenantId)

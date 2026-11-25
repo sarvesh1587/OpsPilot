@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.opspilot.asset.AssetDirectory;
@@ -31,6 +32,7 @@ import com.opspilot.workorder.dto.Views.TechnicianJobSummary;
 @Service
 public class TechnicianWorkService {
 
+    private final ApplicationEventPublisher events;
     private final WorkOrderRepository workOrders;
     private final CustomerDirectory customers;
     private final AssetDirectory assets;
@@ -39,13 +41,14 @@ public class TechnicianWorkService {
     private final Clock clock;
 
     public TechnicianWorkService(WorkOrderRepository workOrders, CustomerDirectory customers, AssetDirectory assets,
-                                 EmployeeDirectory employees, CurrentUserProvider currentUserProvider, Clock clock) {
+                                 EmployeeDirectory employees, CurrentUserProvider currentUserProvider, Clock clock, ApplicationEventPublisher events) {
         this.workOrders = workOrders;
         this.customers = customers;
         this.assets = assets;
         this.employees = employees;
         this.currentUserProvider = currentUserProvider;
         this.clock = clock;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -90,7 +93,11 @@ public class TechnicianWorkService {
 
     @Transactional
     public TechnicianJob complete(UUID id, String notes) {
-        return change(id, (w, me) -> w.complete(me, notes, clock.instant()));
+        TechnicianJob job = change(id, (w, me) -> w.complete(me, notes, clock.instant()));
+        UUID tenantId = currentUserProvider.require().requireTenantId();
+        workOrders.findByIdAndTenantId(id, tenantId).ifPresent(w -> events.publishEvent(
+                new WorkOrderEvents.Completed(tenantId, w.getId(), w.reference(), w.getTitle(), w.getCustomerId())));
+        return job;
     }
 
     // ---------------- helpers ----------------

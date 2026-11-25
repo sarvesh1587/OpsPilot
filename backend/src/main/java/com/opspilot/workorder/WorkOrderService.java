@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.opspilot.asset.AssetDirectory;
@@ -47,6 +48,7 @@ public class WorkOrderService {
     static final Set<String> SORTABLE = Set.of("createdAt", "priority", "status", "workOrderNumber");
     static final Sort DEFAULT_SORT = Sort.by(Sort.Direction.DESC, "createdAt");
 
+    private final ApplicationEventPublisher events;
     private final WorkOrderRepository workOrders;
     private final CustomerDirectory customers;
     private final AssetDirectory assets;
@@ -60,7 +62,7 @@ public class WorkOrderService {
     public WorkOrderService(WorkOrderRepository workOrders, CustomerDirectory customers, AssetDirectory assets,
                             ServiceRequestDirectory serviceRequests, EmployeeDirectory employees,
                             TenantCounters counters, SchedulingGuard schedulingGuard,
-                            CurrentUserProvider currentUserProvider, Clock clock) {
+                            CurrentUserProvider currentUserProvider, Clock clock, ApplicationEventPublisher events) {
         this.workOrders = workOrders;
         this.customers = customers;
         this.assets = assets;
@@ -70,6 +72,7 @@ public class WorkOrderService {
         this.schedulingGuard = schedulingGuard;
         this.currentUserProvider = currentUserProvider;
         this.clock = clock;
+        this.events = events;
     }
 
     @Transactional
@@ -88,8 +91,8 @@ public class WorkOrderService {
         }
         WorkOrder workOrder = WorkOrder.open(tenantId, counters.next(tenantId, COUNTER), null, body.customerId(),
                 body.assetId(), body.title(), body.description(), body.priority());
-        assignAll(tenantId, workOrder, body.technicianIds(), caller.userId());
-        return view(tenantId, workOrders.saveAndFlush(workOrder));
+        List<UUID> assigned = assignAll(tenantId, workOrder, body.technicianIds(), caller.userId());
+        return view(tenantId, announceAssigned(workOrders.saveAndFlush(workOrder), assigned));
     }
 
     /** One work order per request: checked here for a clear 409, and by uq_work_orders_service_request in the DB. */
@@ -105,8 +108,8 @@ public class WorkOrderService {
         WorkOrder workOrder = WorkOrder.open(tenantId, counters.next(tenantId, COUNTER), request.id(),
                 request.customerId(), request.assetId(), request.title(), request.description(),
                 WorkOrderPriority.valueOf(request.priority()));
-        assignAll(tenantId, workOrder, technicianIds, caller.userId());
-        return view(tenantId, workOrders.saveAndFlush(workOrder));
+        List<UUID> assigned = assignAll(tenantId, workOrder, technicianIds, caller.userId());
+        return view(tenantId, announceAssigned(workOrders.saveAndFlush(workOrder), assigned));
     }
 
     @Transactional(readOnly = true)
@@ -139,9 +142,9 @@ public class WorkOrderService {
         CurrentUser caller = currentUserProvider.require();
         UUID tenantId = caller.requireTenantId();
         WorkOrder workOrder = lock(tenantId, id);
-        assignAll(tenantId, workOrder, technicianIds, caller.userId());
+        List<UUID> assigned = assignAll(tenantId, workOrder, technicianIds, caller.userId());
         schedulingGuard.requireTechniciansFree(workOrder); // a scheduled job blocks the new technicians' time too
-        return view(tenantId, workOrders.saveAndFlush(workOrder));
+        return view(tenantId, announceAssigned(workOrders.saveAndFlush(workOrder), assigned));
     }
 
     @Transactional
@@ -167,9 +170,9 @@ public class WorkOrderService {
      * Every id must be an ACTIVE TECHNICIAN of this organization. Unknown or other-organization ids are 404 (we don't
      * reveal which ids exist elsewhere); a known employee who isn't an active technician is 422.
      */
-    private void assignAll(UUID tenantId, WorkOrder workOrder, Collection<UUID> technicianIds, UUID by) {
+    private List<UUID> assignAll(UUID tenantId, WorkOrder workOrder, Collection<UUID> technicianIds, UUID by) {
         if (technicianIds == null || technicianIds.isEmpty()) {
-            return;
+            return List.of();
         }
         List<UUID> distinct = technicianIds.stream().distinct().toList();
         Map<UUID, EmployeeRef> found = employees.findAll(tenantId, distinct);
@@ -183,6 +186,16 @@ public class WorkOrderService {
             }
             workOrder.assign(technicianId, by, clock.instant());
         }
+        return distinct;
+    }
+
+    /** After the save (ids exist, constraints passed) and still inside the transaction. */
+    private WorkOrder announceAssigned(WorkOrder saved, List<UUID> technicianIds) {
+        if (!technicianIds.isEmpty()) {
+            events.publishEvent(new WorkOrderEvents.TechniciansAssigned(saved.getTenantId(), saved.getId(),
+                    saved.reference(), saved.getTitle(), technicianIds));
+        }
+        return saved;
     }
 
     private void requireActiveCustomer(UUID tenantId, UUID customerId) {

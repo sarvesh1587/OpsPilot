@@ -1,0 +1,70 @@
+package com.opspilot.notification;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Background worker: every few seconds, claims due PENDING emails and sends them. A failure only affects that one
+ * email (retried with backoff); the business change that created it committed long ago.
+ *
+ * Trade-off: the email is sent while the row lock is held, so a slow SMTP server holds a DB connection for the batch.
+ * Fine at this size (batch of 20); a bigger system would mark rows SENDING, commit, send, then update.
+ */
+@Component
+public class EmailDispatcher {
+
+    private static final Logger log = LoggerFactory.getLogger(EmailDispatcher.class);
+    static final int BATCH = 20;
+
+    private final OutboxEmailRepository outbox;
+    private final EmailSender sender;
+    private final Clock clock;
+
+    EmailDispatcher(OutboxEmailRepository outbox, EmailSender sender, Clock clock) {
+        this.outbox = outbox;
+        this.sender = sender;
+        this.clock = clock;
+    }
+
+    /** @return how many emails were attempted */
+    @Transactional
+    public int dispatchDue() {
+        Instant now = clock.instant();
+        List<OutboxEmail> due = outbox.claimDue(now, BATCH);
+        for (OutboxEmail email : due) {
+            try {
+                sender.send(email.getToAddress(), email.getSubject(), email.getBody());
+                email.markSent(sender.channel(), clock.instant());
+            } catch (RuntimeException ex) {
+                email.markFailed(ex.getClass().getSimpleName() + ": " + ex.getMessage(), clock.instant());
+                log.warn("Email {} attempt {} failed: {}", email.getId(), email.getAttempts(),
+                        ex.getClass().getSimpleName());
+            }
+        }
+        return due.size();
+    }
+
+    @Component
+    @ConditionalOnProperty(name = "opspilot.mail.worker.enabled", havingValue = "true", matchIfMissing = true)
+    static class Schedule {
+
+        private final EmailDispatcher dispatcher;
+
+        Schedule(EmailDispatcher dispatcher) {
+            this.dispatcher = dispatcher;
+        }
+
+        @Scheduled(fixedDelayString = "${opspilot.mail.worker.interval:10s}")
+        void run() {
+            dispatcher.dispatchDue();
+        }
+    }
+}

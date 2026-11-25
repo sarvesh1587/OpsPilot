@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -26,9 +27,11 @@ import com.opspilot.common.exception.BusinessRuleViolationException;
 class StockLedger {
 
     private final JdbcTemplate jdbc;
+    private final ApplicationEventPublisher events;
 
-    StockLedger(JdbcTemplate jdbc) {
+    StockLedger(JdbcTemplate jdbc, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
+        this.events = events;
     }
 
     record Entry(UUID tenantId, UUID warehouseId, UUID itemId, MovementType type, BigDecimal change, UUID workOrderId,
@@ -69,7 +72,24 @@ class StockLedger {
                     e.itemId()).stripTrailingZeros().toPlainString() + " available, "
                     + needed.stripTrailingZeros().toPlainString() + " requested");
         }
-        return updated.getFirst();
+        BigDecimal balance = updated.getFirst();
+        announceIfLow(e, balance, needed);
+        return balance;
+    }
+
+    /** Only when this deduction CROSSES the reorder level, so managers get one alert, not one per part used. */
+    private void announceIfLow(Entry e, BigDecimal balance, BigDecimal deducted) {
+        jdbc.query("""
+                SELECT i.reorder_level, i.sku, i.name, w.code FROM inventory_items i
+                JOIN warehouses w ON w.tenant_id = i.tenant_id AND w.id = ?
+                WHERE i.tenant_id = ? AND i.id = ?
+                """, rs -> {
+            BigDecimal reorder = rs.getBigDecimal("reorder_level");
+            if (balance.compareTo(reorder) <= 0 && balance.add(deducted).compareTo(reorder) > 0) {
+                events.publishEvent(new LowStockEvent(e.tenantId(), e.warehouseId(), rs.getString("code"), e.itemId(),
+                        rs.getString("sku"), rs.getString("name"), balance, reorder));
+            }
+        }, e.warehouseId(), e.tenantId(), e.itemId());
     }
 
     BigDecimal quantity(UUID tenantId, UUID warehouseId, UUID itemId) {

@@ -42,6 +42,15 @@ opspilot:
     ttl: 72h
     # Frontend page that shows "choose your password". The token is appended as #token=...
     accept-url: ${OPSPILOT_INVITATION_ACCEPT_URL:http://localhost:5173/accept-invitation}
+  # Public address of the frontend, used for links in emails (no trailing slash needed)
+  app-url: ${OPSPILOT_APP_URL:http://localhost:5173}
+  mail:
+    # log = emails are only logged (masked address + subject), nothing is sent. smtp = real sending via SPRING_MAIL_*.
+    mode: ${OPSPILOT_MAIL_MODE:log}
+    from: ${OPSPILOT_MAIL_FROM:no-reply@opspilot.local}
+    worker:
+      enabled: true
+      interval: 10s
   bootstrap:
     # Optional: creates the first SUPER_ADMIN on startup if it doesn't exist (see SuperAdminBootstrap)
     super-admin:

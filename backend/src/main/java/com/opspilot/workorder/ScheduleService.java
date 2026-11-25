@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.opspilot.common.exception.InvalidRequestException;
@@ -28,6 +29,7 @@ public class ScheduleService {
     static final Duration MAX_VISIT = Duration.ofDays(7);
     static final Duration MAX_CALENDAR_RANGE = Duration.ofDays(31);
 
+    private final ApplicationEventPublisher events;
     private final WorkOrderRepository workOrders;
     private final WorkOrderService workOrderService;
     private final AssignmentRepository assignments;
@@ -38,7 +40,7 @@ public class ScheduleService {
 
     public ScheduleService(WorkOrderRepository workOrders, WorkOrderService workOrderService,
                            AssignmentRepository assignments, SchedulingGuard guard, CustomerDirectory customers,
-                           EmployeeDirectory employees, CurrentUserProvider currentUserProvider) {
+                           EmployeeDirectory employees, CurrentUserProvider currentUserProvider, ApplicationEventPublisher events) {
         this.workOrders = workOrders;
         this.workOrderService = workOrderService;
         this.assignments = assignments;
@@ -46,6 +48,7 @@ public class ScheduleService {
         this.customers = customers;
         this.employees = employees;
         this.currentUserProvider = currentUserProvider;
+        this.events = events;
     }
 
     @Transactional
@@ -56,7 +59,14 @@ public class ScheduleService {
         WorkOrderService.checkVersion(workOrder, version);
         workOrder.schedule(start, end);
         guard.requireTechniciansFree(workOrder);
-        return workOrderService.view(tenantId, workOrders.saveAndFlush(workOrder));
+        WorkOrder saved = workOrders.saveAndFlush(workOrder);
+        List<UUID> onJob = saved.assignments().stream().filter(a -> a.getStatus().isOnJob())
+                .map(WorkOrderAssignment::getTechnicianId).toList();
+        if (!onJob.isEmpty()) {
+            events.publishEvent(new WorkOrderEvents.Scheduled(tenantId, saved.getId(), saved.reference(),
+                    saved.getTitle(), saved.getScheduledStart(), saved.getScheduledEnd(), onJob));
+        }
+        return workOrderService.view(tenantId, saved);
     }
 
     @Transactional

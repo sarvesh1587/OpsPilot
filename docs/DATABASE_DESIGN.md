@@ -247,7 +247,17 @@ Columns: `id`, `tenant_id`, `request_number`, `customer_id`, `asset_id` (optiona
   `invoices.amount_paid` = sum of payments, maintained in the same transaction under a row lock.
 - Decisions: D-037, D-038, D-039.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12)
+### 3.13 Notifications (V12, Milestone 12)
+
+- `notifications`: `recipient_id` (composite FK to users), `type`, `title`, `body`, `link` (CHECK: starts with `/`),
+  `created_at`, `read_at`. Indexes: `(tenant_id, recipient_id, created_at DESC)` for the list, partial
+  `(tenant_id, recipient_id) WHERE read_at IS NULL` for the unread count.
+- `email_outbox`: `to_address`, `subject`, `body`, `status` PENDING/SENT/FAILED, `attempts`, `next_attempt_at`, `last_error`,
+  `sent_via` SMTP/LOG, `sent_at`. CHECK: SENT ⇔ `sent_at` and `sent_via` set. Partial index `(next_attempt_at) WHERE status =
+  'PENDING'` for the worker's `FOR UPDATE SKIP LOCKED` claim query.
+- Both rows are written in the transaction of the business change (D-040). Decisions: D-040 to D-042.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13)
 
 ```sql
 CREATE TABLE tenants (

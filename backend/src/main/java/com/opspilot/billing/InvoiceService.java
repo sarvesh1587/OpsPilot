@@ -13,6 +13,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.opspilot.billing.dto.InvoiceRequests;
@@ -41,6 +42,7 @@ public class InvoiceService {
     static final String COUNTER = "INVOICE";
     private static final Set<String> SORTABLE = Set.of("createdAt", "issueDate", "dueDate", "number", "total", "status");
 
+    private final ApplicationEventPublisher events;
     private final InvoiceRepository invoices;
     private final InvoicePaymentRepository payments;
     private final CustomerDirectory customers;
@@ -52,7 +54,7 @@ public class InvoiceService {
 
     public InvoiceService(InvoiceRepository invoices, InvoicePaymentRepository payments, CustomerDirectory customers,
                           WorkOrderDirectory workOrders, PartsDirectory parts, TenantCounters counters,
-                          CurrentUserProvider currentUserProvider, Clock clock) {
+                          CurrentUserProvider currentUserProvider, Clock clock, ApplicationEventPublisher events) {
         this.invoices = invoices;
         this.payments = payments;
         this.customers = customers;
@@ -61,6 +63,7 @@ public class InvoiceService {
         this.counters = counters;
         this.currentUserProvider = currentUserProvider;
         this.clock = clock;
+        this.events = events;
     }
 
     @Transactional
@@ -152,7 +155,10 @@ public class InvoiceService {
             throw new InvalidRequestException("dueDate must not be before issueDate");
         }
         invoice.issue(counters.next(tenantId, COUNTER), r.issueDate(), r.dueDate(), me.userId(), clock.instant());
-        return detail(tenantId, invoices.saveAndFlush(invoice));
+        Invoice saved = invoices.saveAndFlush(invoice);
+        events.publishEvent(new InvoiceIssuedEvent(tenantId, saved.getId(), saved.reference(), saved.getCustomerId(),
+                saved.getCurrency(), saved.getTotal(), saved.getDueDate()));
+        return detail(tenantId, saved);
     }
 
     @Transactional

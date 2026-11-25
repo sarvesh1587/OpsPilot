@@ -546,3 +546,18 @@ Detail:
 |--------|------|--------|
 | GET | `/api/v1/portal/invoices?status=` | own customer's invoices except drafts: number, status, job reference, dates, total, paid, balance, overdue |
 | GET | `/api/v1/portal/invoices/{id}` | same + lines + payments (`amount`, `method`, `reference`, `receivedOn`); other customers' invoices and drafts `404` |
+
+## 14. Notifications (Live since Milestone 12)
+
+Any organization user (ADMIN, MANAGER, TECHNICIAN, CUSTOMER); always the caller's own notifications.
+
+| Method | Path | Result |
+|--------|------|--------|
+| GET | `/api/v1/notifications?unreadOnly=` | paged, newest first: `{ "id", "type", "title", "body", "link", "createdAt", "readAt" }` |
+| GET | `/api/v1/notifications/unread-count` | `{ "unread": 2 }` (for the bell icon) |
+| POST | `/api/v1/notifications/{id}/read` | `200` the notification with `readAt`; someone else's id `404` |
+| POST | `/api/v1/notifications/read-all` | `204` |
+| GET | `/api/v1/email-outbox?status=PENDING\|SENT\|FAILED` | ADMIN only, own organization: `{ "id", "recipientId", "toAddress", "subject", "status", "attempts", "nextAttemptAt", "lastError", "sentVia", "sentAt", "createdAt" }` (no body) |
+
+Types: JOB_ASSIGNED, JOB_SCHEDULED, SERVICE_REQUEST_APPROVED, SERVICE_REQUEST_REJECTED, JOB_COMPLETED, INVOICE_ISSUED,
+LOW_STOCK. Who gets which: D-042. `link` is a frontend route (always starts with `/`).

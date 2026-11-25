@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.opspilot.asset.AssetDirectory;
@@ -45,6 +46,7 @@ public class ServiceRequestService {
             "preferredDate");
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Direction.DESC, "createdAt");
 
+    private final ApplicationEventPublisher events;
     private final ServiceRequestRepository requests;
     private final CustomerDirectory customers;
     private final AssetDirectory assets;
@@ -53,13 +55,15 @@ public class ServiceRequestService {
     private final Clock clock;
 
     public ServiceRequestService(ServiceRequestRepository requests, CustomerDirectory customers, AssetDirectory assets,
-                                 TenantCounters counters, CurrentUserProvider currentUserProvider, Clock clock) {
+                                 TenantCounters counters, CurrentUserProvider currentUserProvider, Clock clock,
+                                 ApplicationEventPublisher events) {
         this.requests = requests;
         this.customers = customers;
         this.assets = assets;
         this.counters = counters;
         this.currentUserProvider = currentUserProvider;
         this.clock = clock;
+        this.events = events;
     }
 
     // ---------------- customer portal ----------------
@@ -146,7 +150,10 @@ public class ServiceRequestService {
         ServiceRequest request = load(tenantId, id);
         checkVersion(request, version);
         request.approve(caller.userId(), clock.instant(), priority);
-        return staffView(tenantId, requests.saveAndFlush(request));
+        ServiceRequest saved = requests.saveAndFlush(request);
+        events.publishEvent(new ServiceRequestReviewedEvent(tenantId, saved.getId(), saved.reference(), saved.getTitle(),
+                saved.getCustomerId(), true, null));
+        return staffView(tenantId, saved);
     }
 
     @Transactional
@@ -156,7 +163,10 @@ public class ServiceRequestService {
         ServiceRequest request = load(tenantId, id);
         checkVersion(request, version);
         request.reject(caller.userId(), clock.instant(), reason);
-        return staffView(tenantId, requests.saveAndFlush(request));
+        ServiceRequest saved = requests.saveAndFlush(request);
+        events.publishEvent(new ServiceRequestReviewedEvent(tenantId, saved.getId(), saved.reference(), saved.getTitle(),
+                saved.getCustomerId(), false, reason));
+        return staffView(tenantId, saved);
     }
 
     @Transactional

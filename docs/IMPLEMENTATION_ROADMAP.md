@@ -18,8 +18,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 9 | Scheduling | **Done** (backend, 2026-11-25) |
 | 10 | Inventory: warehouses, stock, auditable movements, concurrency-safe deduction | **Done** (backend, 2026-11-25) |
 | 11 | Billing: manual invoices after review, partial payments (BigDecimal) | **Done** (backend, 2026-11-25) |
-| 12 | Notifications (Spring Mail; Kafka + outbox when justified) | Next |
-| 13 | Reporting | Pending |
+| 12 | Notifications (Spring Mail; Kafka + outbox when justified) | **Done** (backend, 2026-11-25): outbox + worker; Kafka not justified yet (D-040) |
+| 13 | Reporting | Next |
 | 14 | Redis / Kafka / DLQ hardening where justified | Pending |
 | 15 | CI (GitHub Actions), containerisation, observability (Prometheus/Grafana) | Pending |
 | 16 | AWS deployment with Terraform | Pending |
