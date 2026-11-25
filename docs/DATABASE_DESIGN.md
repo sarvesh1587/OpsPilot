@@ -230,7 +230,24 @@ Columns: `id`, `tenant_id`, `request_number`, `customer_id`, `asset_id` (optiona
   - Indexes: `(tenant_id, created_at)`, `(tenant_id, item_id, created_at)`, partial `(tenant_id, work_order_id)`.
 - Invariant (tested): for each warehouse+item, `SUM(quantity_change) = stock_levels.quantity`. Decisions: D-035, D-036.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11)
+### 3.12 Billing (V11, Milestone 11)
+
+- `invoices`: `number BIGINT` (NULL for drafts, unique per tenant when set; shown as INV-000001), `customer_id` and optional
+  `work_order_id` (composite FKs), `status`, `currency` (`^[A-Z]{3}$`), `issue_date`, `due_date`, `subtotal`, `tax_total`,
+  `total`, `amount_paid` (all `NUMERIC(14,2)`), issue and void audit columns, `version`.
+  - CHECKs: `total = subtotal + tax_total`; `0 <= amount_paid <= total`; status agrees with money (PAID ⇔ fully paid,
+    PARTIALLY_PAID ⇔ in between, others 0); a number exists exactly for issued invoices (with issue date/by/at); VOID ⇔
+    void reason and time; due date not before issue date.
+  - Partial unique index `(tenant_id, work_order_id) WHERE work_order_id IS NOT NULL AND status <> 'VOID'`: one live
+    invoice per job.
+- `invoice_lines`: snapshot of each line (`kind`, optional `item_id` composite FK, `description`, `quantity NUMERIC(14,3)`,
+  `unit_price`, `tax_rate NUMERIC(5,2)`, computed `line_subtotal`, `line_tax`). FK to the invoice `ON DELETE CASCADE`.
+  PART lines must have an item.
+- `invoice_payments`: append-only (trigger), `amount > 0`, `method`, `reference`, `received_on`, `recorded_by` (composite FK).
+  `invoices.amount_paid` = sum of payments, maintained in the same transaction under a row lock.
+- Decisions: D-037, D-038, D-039.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12)
 
 ```sql
 CREATE TABLE tenants (

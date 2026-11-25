@@ -20,6 +20,8 @@ interface WorkOrderRepository extends Repository<WorkOrder, UUID> {
 
     Optional<WorkOrder> findByIdAndTenantId(UUID id, UUID tenantId);
 
+    List<WorkOrder> findByTenantIdAndIdIn(UUID tenantId, java.util.Collection<UUID> ids);
+
     /**
      * SELECT ... FOR UPDATE for every change: two technicians pressing "start" (or a manager removing a technician
      * while they accept) are handled one after the other, each seeing the other's result.

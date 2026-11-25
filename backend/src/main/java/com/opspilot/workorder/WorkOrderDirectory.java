@@ -1,6 +1,11 @@
 package com.opspilot.workorder;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -25,6 +30,16 @@ public class WorkOrderDirectory {
         return workOrders.findByIdAndTenantId(workOrderId, tenantId)
                 .map(WorkOrderRef::from)
                 .orElseThrow(() -> new ResourceNotFoundException("Work order", workOrderId));
+    }
+
+    /** Batch lookup for lists (no N+1). Unknown or foreign ids are simply absent. */
+    @Transactional(propagation = Propagation.MANDATORY, readOnly = true)
+    public Map<UUID, WorkOrderRef> findAll(UUID tenantId, Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        return workOrders.findByTenantIdAndIdIn(tenantId, ids).stream().map(WorkOrderRef::from)
+                .collect(Collectors.toMap(WorkOrderRef::id, Function.identity()));
     }
 
     /** Technician read access: only while they are on the job (same 404 rule as TechnicianWorkService, D-033). */

@@ -290,3 +290,31 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - Purchase orders/suppliers, serial tracking, stock valuation, reservations for scheduled jobs; frontend screens.
+
+## 2026-11-25: Milestone 11, billing (backend)
+
+**Done**
+- `V11__create_billing.sql`: `invoices` (money and status CHECKs, number only when issued, one live invoice per job),
+  `invoice_lines` (price snapshot), append-only `invoice_payments`.
+- `billing` module: `Invoice` aggregate (draft edit, issue, payment, void; totals from lines), `InvoiceLine`, `Money` (rounding
+  rules), `InvoicePayment`, repositories (incl. `findForUpdate`), `InvoiceService`, `PortalInvoiceService`, controllers.
+- Public APIs used: `PartsDirectory` (new, inventory: net parts on a job, item id checks), `WorkOrderDirectory.findAll` (new),
+  `CustomerDirectory`, `TenantCounters` ("INVOICE").
+- Decisions D-037 to D-039; API section 13; DATABASE_DESIGN 3.12; learning notes milestone-11.
+
+**Verified**
+- `./mvnw test`: 143 tests, 0 failures. New: 10 `BillingIntegrationTest` (invoice from a completed job copies parts and keeps
+  the price after a catalog change, one live invoice per job, unfinished job refused, technicians forbidden; per-line rounding
+  incl. 0.009 → 0.01 and validation of currency, money decimals, PART without item; numbers only on issue and gap-free even
+  after a failed issue, issued invoices final, stale version, bad dates, search by number; partial payments, overpayment
+  message, PAID, no void with payments, negative/future payments; **two parallel 600 payments on 1000: one 201, one 422**;
+  void keeps the number and frees the job, replacement gets the next number; database refuses edits of payments and money
+  states that don't add up; portal shows only own non-draft invoices without internal fields; overdue filter;
+  **cross-organization ids are 404 everywhere**).
+- Bug found while testing: a nullable `LocalDate` parameter in `(:p is null or ...)` failed in PostgreSQL ("could not
+  determine data type of parameter"), the same family as the M6 `lower(bytea)` bug. Replaced with a boolean flag plus an
+  always-set date.
+
+**Pending**
+- Credit notes, refunds/payment reversals, discounts, split taxes (CGST/SGST/IGST), PDF invoices, online payments,
+  overdue by organization time zone; frontend screens.

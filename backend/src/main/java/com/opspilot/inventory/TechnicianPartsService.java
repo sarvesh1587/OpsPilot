@@ -3,12 +3,8 @@ package com.opspilot.inventory;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,18 +26,18 @@ import com.opspilot.workorder.WorkOrderRef;
 public class TechnicianPartsService {
 
     private final InventoryService inventory;
-    private final InventoryItemRepository items;
+    private final PartsDirectory partsDirectory;
     private final StockMovementRepository movements;
     private final StockLedger ledger;
     private final WorkOrderDirectory workOrders;
     private final CurrentUserProvider currentUserProvider;
     private final Clock clock;
 
-    public TechnicianPartsService(InventoryService inventory, InventoryItemRepository items,
+    public TechnicianPartsService(InventoryService inventory, PartsDirectory partsDirectory,
                                   StockMovementRepository movements, StockLedger ledger, WorkOrderDirectory workOrders,
                                   CurrentUserProvider currentUserProvider, Clock clock) {
         this.inventory = inventory;
-        this.items = items;
+        this.partsDirectory = partsDirectory;
         this.movements = movements;
         this.ledger = ledger;
         this.workOrders = workOrders;
@@ -96,17 +92,9 @@ public class TechnicianPartsService {
     }
 
     private JobParts summary(UUID tenantId, WorkOrderRef job) {
-        List<StockMovementRepository.NetUse> net = movements.netUseByItem(tenantId, job.id()).stream()
-                .filter(u -> u.quantity().signum() > 0).toList();
-        Map<UUID, InventoryItem> byId = items.findByTenantIdAndIdIn(tenantId,
-                net.stream().map(StockMovementRepository.NetUse::itemId).toList()).stream()
-                .collect(Collectors.toMap(InventoryItem::getId, Function.identity()));
-        List<PartUsed> parts = net.stream().map(u -> {
-            InventoryItem i = byId.get(u.itemId());
-            BigDecimal line = u.quantity().multiply(i.getUnitPrice()).setScale(2, RoundingMode.HALF_UP);
-            return new PartUsed(new Ref(i.getId(), i.getSku(), i.getName()), i.getUnit(), u.quantity(),
-                    i.getUnitPrice(), line);
-        }).sorted(Comparator.comparing(p -> p.item().code())).toList();
+        List<PartUsed> parts = partsDirectory.usedOn(tenantId, job.id()).stream().map(p -> new PartUsed(
+                new Ref(p.itemId(), p.sku(), p.name()), p.unit(), p.quantity(), p.unitPrice(),
+                p.quantity().multiply(p.unitPrice()).setScale(2, RoundingMode.HALF_UP))).toList();
         BigDecimal total = parts.stream().map(PartUsed::lineTotal).reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
         return new JobParts(job.id(), job.reference(), parts, total);
     }

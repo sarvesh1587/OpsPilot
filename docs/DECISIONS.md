@@ -311,3 +311,43 @@ the number is for humans.
   two stock rows in a fixed order (smaller warehouse id first). Completing a job only takes the work order lock.
 - **Job cost** (`GET .../parts`) uses the item's current unit price. The invoice in Milestone 11 will copy prices onto invoice
   lines at the time of invoicing, so later price changes don't rewrite old invoices.
+
+### D-037 Invoice lifecycle and numbering
+- **States:** DRAFT → ISSUED → PARTIALLY_PAID → PAID; DRAFT or ISSUED (nothing paid) → VOID. A DRAFT is freely editable;
+  an ISSUED invoice is final: only payments or VOID change it. Corrections after issuing = void and re-issue (a credit note
+  flow can be added later).
+- **Numbers (INV-000001) are given at ISSUE, not at draft creation**, from `tenant_counters` inside the issuing
+  transaction. Options: number every draft (gaps when drafts are deleted, which tax rules such as India's GST discourage) or
+  number on issue. **Chosen: on issue**: issued invoices have no gaps, and a failed issue rolls the counter back. A voided
+  invoice keeps its number (visible as VOID), it is never reused.
+- **From a job:** only COMPLETED work orders, one live (non-VOID) invoice per job (partial unique index + friendly 409).
+  Parts used (net of returns, Milestone 10) become PART lines. **Prices are copied onto the line** at that moment, so a later
+  catalog price change never rewrites an old invoice. Labour and other lines are added by the manager.
+- Manual invoices (no job) are allowed for things like maintenance contracts.
+- **Currency** is per invoice (ISO 4217 code, required). No currency conversion; organizations bill in their currency.
+
+### D-038 Money and rounding
+- `NUMERIC(14,2)` in PostgreSQL, `BigDecimal` in Java, `compareTo` for comparisons. No `double` anywhere in money paths.
+- **Rounding:** line subtotal = round(quantity × unit price), line tax = round(subtotal × rate / 100), HALF_UP to 2 decimals,
+  **per line**; invoice totals are sums of the rounded lines. Alternative: round tax once on the invoice total (can differ by
+  a paisa from the lines). Per-line was chosen so every printed line adds up exactly to the printed total. Example (tested):
+  3 × 33.33 at 18% = 99.99 + 18.00; 0.05 at 18% → tax 0.01.
+- One tax rate per line (e.g. GST 18%). Split taxes (CGST/SGST/IGST), tax-inclusive prices and discounts are not modelled
+  yet.
+- The server computes every amount; clients never send totals.
+- The database repeats the rules: `total = subtotal + tax_total`, `0 <= amount_paid <= total`, and the status must agree
+  with the money (PAID ⇔ paid in full, PARTIALLY_PAID ⇔ in between).
+
+### D-039 Payments, roles and the customer view
+- **Partial payments**: any positive amount up to the balance due; the last one turns the invoice PAID. Overpayment and
+  payments on DRAFT/PAID/VOID invoices are `422`. Methods: CASH, BANK_TRANSFER, UPI, CARD, CHEQUE, OTHER, with an optional
+  reference (UTR, cheque number).
+- **Concurrency:** recording a payment locks the invoice row (`SELECT ... FOR UPDATE`), so two payments can't both fit in
+  the same balance. Tested: 1000 due, two parallel payments of 600 → one `201`, one `422`.
+- **Payments are append-only** (trigger, like the stock ledger). Refunds and reversing a wrongly recorded payment are not
+  built yet; the plan is a negative "reversal" row, never an edit.
+- **Roles:** ADMIN and MANAGER bill (same as customers, D-027). Technicians have no billing access. CUSTOMER logins see
+  their own customer's invoices except drafts, with lines and payments (amount, method, reference, date), but not internal
+  notes on payments, who recorded them or versions. No online payment gateway yet.
+- "Overdue" = ISSUED/PARTIALLY_PAID with due date before today's date in UTC. Using the organization's time zone is a
+  known refinement.

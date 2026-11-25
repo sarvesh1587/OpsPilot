@@ -507,3 +507,42 @@ Rules:
   a technician not on the job gets `404`.
 - INACTIVE items or warehouses: receipts, issues and transfers `422`.
 - Any id from another organization (item, warehouse, work order) is `404`.
+
+## 13. Billing (Live since Milestone 11)
+
+Money: 2 decimals, quantities up to 3. The server computes all amounts (D-038).
+
+### Staff (ADMIN, MANAGER)
+
+| Method | Path | Body / params | Result |
+|--------|------|---------------|--------|
+| POST | `/api/v1/invoices` | `{ "customerId", "currency", "notes"?, "lines"? }` | `201` DRAFT |
+| POST | `/api/v1/invoices/from-work-order` | `{ "workOrderId", "currency", "partsTaxRate"?, "notes"?, "lines"? }` | `201` DRAFT with the job's parts as PART lines + given lines. Job not COMPLETED `422`; job already invoiced `409` |
+| GET | `/api/v1/invoices?customerId=&status=&q=&overdue=` | `q` = invoice number (`INV-000002`, `inv-2`, `2`); paged, newest first; sort `createdAt,issueDate,dueDate,number,total,status` | summaries |
+| GET | `/api/v1/invoices/{id}` | | detail |
+| PUT | `/api/v1/invoices/{id}` | `{ "currency", "notes", "lines", "version" }` | `200`; only DRAFT (`422`), stale version `409` |
+| POST | `/api/v1/invoices/{id}/issue` | `{ "issueDate", "dueDate", "version" }` | `200` ISSUED with `number`. No lines or zero total `422`; due before issue `400` |
+| POST | `/api/v1/invoices/{id}/void` | `{ "reason", "version" }` | `200` VOID; invoices with payments `422` |
+| POST | `/api/v1/invoices/{id}/payments` | `{ "amount", "method", "reference"?, "receivedOn", "note"? }` | `201` detail. More than the balance `422`; future date `400` |
+
+Line (request): `{ "kind": "PART"|"LABOUR"|"OTHER", "itemId" (PART only, required), "description", "quantity", "unitPrice", "taxRate"? }`.
+
+Detail:
+```json
+{ "id": "...", "number": "INV-000001", "status": "PARTIALLY_PAID", "customer": { "id": "...", "name": "Hotel Taj" },
+  "workOrder": { "id": "...", "name": "WO-000001" }, "currency": "INR", "issueDate": "2026-11-25", "dueDate": "2026-12-10",
+  "subtotal": 1451.00, "taxTotal": 261.18, "total": 1712.18, "amountPaid": 500.00, "balanceDue": 1212.18, "overdue": false,
+  "notes": null,
+  "lines": [ { "position": 1, "kind": "PART", "itemId": "...", "description": "FLT-200 Filter", "quantity": 2.000,
+               "unitPrice": 350.50, "taxRate": 18.00, "lineSubtotal": 701.00, "lineTax": 126.18 } ],
+  "payments": [ { "id": "...", "amount": 500.00, "method": "UPI", "reference": "UTR123", "receivedOn": "2026-11-25",
+                  "note": null, "recordedAt": "...", "recordedBy": "..." } ],
+  "issuedAt": "...", "voidReason": null, "voidedAt": null, "createdAt": "...", "updatedAt": "...", "version": 2 }
+```
+
+### Customer portal (CUSTOMER)
+
+| Method | Path | Result |
+|--------|------|--------|
+| GET | `/api/v1/portal/invoices?status=` | own customer's invoices except drafts: number, status, job reference, dates, total, paid, balance, overdue |
+| GET | `/api/v1/portal/invoices/{id}` | same + lines + payments (`amount`, `method`, `reference`, `receivedOn`); other customers' invoices and drafts `404` |
