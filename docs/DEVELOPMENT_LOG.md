@@ -95,3 +95,29 @@
 - Login rate limiting / account lockout (planned with Redis).
 - Scheduled cleanup of expired refresh tokens.
 - Frontend login screen and token handling.
+
+## 2026-11-25: Milestone 3, tenant management (backend)
+
+**Decisions:** D-022 invitation link (approved by Sarvesh); D-023 compile-safe tenant repositories (proposed, awaiting
+answer; applied to invitations); D-024 pagination rules.
+
+**Done**
+- `V4__create_user_invitations.sql`: `INVITED` status, nullable password only while invited, `user_invitations` with
+  composite FK `(tenant_id, user_id)`.
+- `common/web` `PageResponse` + `Pageables`; `common/validation` `@ValidTimeZone`; `common/security` `SecureTokens`
+  (refresh tokens refactored onto it); `InvalidRequestException`; optimistic-lock failures → 409.
+- `tenant`: `TenantService`, `PlatformTenantController` (create, list, get, status), DTOs.
+- `user`: `UserInvitation`, `UserInvitationRepository` (bare `Repository`), `UserInvitationService`
+  (`MANDATORY` propagation for invite, accept with row lock), `InvitationController`, `InvitationProperties`.
+- `User`: `createInvitedTenantUser`, `acceptInvitation`; login treats INVITED users like wrong credentials.
+
+**Verified**
+- `./mvnw test`: 57 tests, 0 failures. New: 10 `PlatformTenantIntegrationTest` (list/sort/size cap/filter, get/404,
+  suspend blocks login, stale version 409, tenant ADMIN 403, anonymous 401) and 8 `TenantOnboardingIntegrationTest`
+  (create + invite, invited admin can't log in until accept, link single-use, expired/unknown link, short password,
+  duplicate code 409 with nothing half-created, field errors, tenant ADMIN 403, composite FK blocks cross-tenant row).
+
+**Pending**
+- Resend/revoke invitation endpoint (Milestone 4, with employee invitations).
+- Sending invitation emails (Spring Mail milestone); for now the SUPER_ADMIN copies the link.
+- Frontend screens for platform admin and accept-invitation.

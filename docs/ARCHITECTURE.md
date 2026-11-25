@@ -1,6 +1,6 @@
 # OpsPilot Architecture
 
-_Last updated: 2026-11-25 (Milestone 2)_
+_Last updated: 2026-11-25 (Milestone 3)_
 
 ## 1. High-level view
 
@@ -31,12 +31,14 @@ com.opspilot
 ├── auth/                      login, platform login, refresh, logout, me; JWT issuing; refresh tokens; SUPER_ADMIN bootstrap
 ├── common/                    cross-cutting code shared by all modules
 │   ├── config/SecurityConfig  JWT resource server, URL rules, role hierarchy, BCrypt
-│   ├── security/              CurrentUser (from JWT) + CurrentUserProvider
+│   ├── security/              CurrentUser (from JWT), CurrentUserProvider, SecureTokens
+│   ├── validation/            custom Bean Validation annotations (@ValidTimeZone)
+│   ├── web/                   PageResponse, Pageables (sort whitelist, size cap)
 │   ├── exception/             ErrorCode, OpsPilotException family, GlobalExceptionHandler (RFC 9457)
 │   └── persistence/           BaseEntity (UUIDv7 id, audit columns, version), JpaAuditingConfig
 ├── system/                    technical endpoints (ping)
-├── tenant/                    Tenant entity, TenantStatus, TenantRepository (no API yet)
-├── user/                      User entity, UserRole, UserStatus, UserRepository (no API yet)
+├── tenant/                    Tenant entity + SUPER_ADMIN API: create (with admin invitation), list, get, status
+├── user/                      User entity, invitations (UserInvitationService, accept endpoint)
 │
 │   planned modules (not created yet):
 ├── customer/  asset/  servicerequest/  workorder/
@@ -53,13 +55,17 @@ Inside a module the flow is **Controller → Service → Repository → Database
 Module rule: a module talks to another module through that module's **service API**, never by
 reaching into its repositories. This keeps a clean path to splitting a module out later if ever needed.
 
-## 3. Multi-tenancy (design intent, implementation in later milestones)
+## 3. Multi-tenancy
 
 - Shared PostgreSQL database, shared schema, `tenant_id` column on every tenant-owned table.
 - Tenant identity comes **only** from the authenticated principal (JWT), never from request bodies or query params.
 - `SUPER_ADMIN` works at platform level; all other roles are confined to their tenant.
 - Database constraints (composite foreign keys including `tenant_id`) will block cross-tenant references.
-- Automated tests will prove that tenant A cannot read or modify tenant B's data.
+- Automated tests prove that tenant A cannot read or modify tenant B's data.
+- **In code (D-023, proposed):** tenant-owned repositories extend Spring Data's bare `Repository` and declare only
+  tenant-scoped methods (`findByIdAndTenantId`, ...), so an unscoped query does not compile. Services take the tenant
+  from `CurrentUserProvider`, never from input. Platform data (`tenants`) and identity lookups for login are the
+  documented exceptions.
 
 ## 4. Security (Milestone 2)
 

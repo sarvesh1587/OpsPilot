@@ -51,15 +51,14 @@ class AuthIntegrationTest {
     @Autowired private PasswordEncoder passwordEncoder;
     @Autowired private JwtDecoder jwtDecoder;
     @Autowired private RoleHierarchy roleHierarchy;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     private Tenant coolAir;
     private User ravi;
 
     @BeforeEach
     void setUp() {
-        refreshTokenRepository.deleteAll();
-        userRepository.deleteAll();
-        tenantRepository.deleteAll();
+        jdbc.execute("TRUNCATE user_invitations, refresh_tokens, users, tenants CASCADE");
 
         coolAir = tenantRepository.save(Tenant.register("coolair", "Cool Air Services", "Asia/Kolkata", null, null));
         ravi = userRepository.save(User.createTenantUser(coolAir.getId(), "ravi@coolair.in",

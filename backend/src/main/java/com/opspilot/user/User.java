@@ -36,7 +36,7 @@ public class User extends BaseEntity {
     @Column(nullable = false, length = 254)
     private String email;
 
-    /** BCrypt hash. The raw password never reaches this class. */
+    /** BCrypt hash. The raw password never reaches this class. NULL only while status is INVITED. */
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
@@ -57,28 +57,57 @@ public class User extends BaseEntity {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
-    private User(UUID tenantId, String email, String passwordHash, String fullName, UserRole role) {
+    private User(UUID tenantId, String email, String passwordHash, String fullName, UserRole role,
+                 UserStatus status) {
         this.tenantId = tenantId;
         this.email = normalizeEmail(email);
-        this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash");
+        this.passwordHash = passwordHash;
         this.fullName = fullName;
         this.role = role;
-        this.status = UserStatus.ACTIVE;
+        this.status = status;
     }
 
     /** ADMIN, MANAGER, TECHNICIAN or CUSTOMER inside one organization. */
     public static User createTenantUser(UUID tenantId, String email, String passwordHash,
                                         String fullName, UserRole role) {
-        Objects.requireNonNull(tenantId, "tenantId is required for tenant users");
-        if (role.isPlatformRole()) {
-            throw new IllegalArgumentException("SUPER_ADMIN cannot belong to a tenant");
-        }
-        return new User(tenantId, email, passwordHash, fullName, role);
+        requireTenantRole(tenantId, role);
+        return new User(tenantId, email, Objects.requireNonNull(passwordHash, "passwordHash"), fullName, role,
+                UserStatus.ACTIVE);
+    }
+
+    /**
+     * Tenant user who has been invited but has not chosen a password yet (D-022).
+     * Cannot log in until {@link #acceptInvitation(String)} is called.
+     */
+    public static User createInvitedTenantUser(UUID tenantId, String email, String fullName, UserRole role) {
+        requireTenantRole(tenantId, role);
+        return new User(tenantId, email, null, fullName, role, UserStatus.INVITED);
     }
 
     /** Platform operator: no tenant. */
     public static User createSuperAdmin(String email, String passwordHash, String fullName) {
-        return new User(null, email, passwordHash, fullName, UserRole.SUPER_ADMIN);
+        return new User(null, email, Objects.requireNonNull(passwordHash, "passwordHash"), fullName,
+                UserRole.SUPER_ADMIN, UserStatus.ACTIVE);
+    }
+
+    private static void requireTenantRole(UUID tenantId, UserRole role) {
+        Objects.requireNonNull(tenantId, "tenantId is required for tenant users");
+        if (role.isPlatformRole()) {
+            throw new IllegalArgumentException("SUPER_ADMIN cannot belong to a tenant");
+        }
+    }
+
+    public boolean isInvited() {
+        return status == UserStatus.INVITED;
+    }
+
+    /** Invited user sets their first password and becomes ACTIVE. */
+    public void acceptInvitation(String passwordHash) {
+        if (status != UserStatus.INVITED) {
+            throw new IllegalStateException("Only INVITED users can accept an invitation");
+        }
+        this.passwordHash = Objects.requireNonNull(passwordHash, "passwordHash");
+        this.status = UserStatus.ACTIVE;
     }
 
     public boolean isActive() {
@@ -90,6 +119,9 @@ public class User extends BaseEntity {
     }
 
     public void enable() {
+        if (status == UserStatus.INVITED) {
+            throw new IllegalStateException("An INVITED user becomes active by accepting the invitation");
+        }
         this.status = UserStatus.ACTIVE;
     }
 

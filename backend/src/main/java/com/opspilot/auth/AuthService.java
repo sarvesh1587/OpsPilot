@@ -132,9 +132,13 @@ public class AuthService {
     }
 
     private boolean passwordMatches(String rawPassword, Optional<User> user) {
+        // INVITED users have no password yet: compare against the dummy so timing stays the same
         String hash = user.map(User::getPasswordHash).orElse(dummyPasswordHash);
+        if (hash == null) {
+            hash = dummyPasswordHash;
+        }
         boolean matches = passwordEncoder.matches(rawPassword, hash);
-        return user.isPresent() && matches;
+        return user.isPresent() && user.get().getPasswordHash() != null && matches;
     }
 
     /** body goes into the JSON response; refreshToken goes into the HttpOnly cookie (never into JSON). */

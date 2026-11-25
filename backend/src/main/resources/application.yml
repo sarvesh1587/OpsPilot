@@ -38,6 +38,10 @@ opspilot:
     access-token-ttl: 15m
     refresh-token-ttl: 7d
     refresh-cookie-secure: true
+  invitations:
+    ttl: 72h
+    # Frontend page that shows "choose your password". The token is appended as #token=...
+    accept-url: ${OPSPILOT_INVITATION_ACCEPT_URL:http://localhost:5173/accept-invitation}
   bootstrap:
     # Optional: creates the first SUPER_ADMIN on startup if it doesn't exist (see SuperAdminBootstrap)
     super-admin:

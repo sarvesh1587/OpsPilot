@@ -67,6 +67,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/system/ping").permitAll()
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout",
                                 "/api/v1/platform/auth/login").permitAll()
+                        .requestMatchers("/api/v1/invitations/accept").permitAll()
                         .requestMatchers("/error").permitAll()
                         // platform area: SUPER_ADMIN only
                         .requestMatchers("/api/v1/platform/**").hasRole("SUPER_ADMIN")

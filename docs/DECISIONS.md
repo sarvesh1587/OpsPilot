@@ -25,6 +25,9 @@ implementation. A decision is never silently changed: a new entry supersedes an 
 | D-019 | 2026-11-25 | JWT via Spring Security OAuth2 Resource Server (Nimbus), HS256 shared secret | Accepted |
 | D-020 | 2026-11-25 | First SUPER_ADMIN created on startup from env variables (idempotent) | Accepted |
 | D-021 | 2026-11-25 | Refresh reuse detection revokes the whole family, accepting rare logouts on parallel refresh | Accepted |
+| D-022 | 2026-11-25 | First ADMIN (and later employees/customers) onboarded with a one-time 72h invitation link | **Approved by Sarvesh** |
+| D-023 | 2026-11-25 | Tenant isolation in code: explicit, compile-safe repositories (no inherited findById on tenant-owned data) | Proposed, awaiting Sarvesh; used for invitations |
+| D-024 | 2026-11-25 | List endpoints: `PageResponse` shape, sort-field whitelist, page size capped at 100 | Accepted |
 | D-016 | 2026-11-25 | Access token in body/memory, refresh token in HttpOnly cookie with rotation | **Approved by Sarvesh** |
 
 ---
@@ -134,3 +137,23 @@ The runner is idempotent and does nothing unless both `OPSPILOT_BOOTSTRAP_SUPER_
 If two browser tabs refresh with the same token at the same instant, the second request sees a revoked token and the
 family is revoked, logging the user out. We accept this rare case for strong theft detection. The frontend will route
 all refreshes through one shared promise so a single tab never sends two at once (Milestone 2 frontend work).
+
+### D-022 Invitation-based onboarding (approved 2026-11-25)
+**Options:** one-time invitation link / temporary password shown to SUPER_ADMIN.
+**Decision:** invitation link, chosen by Sarvesh. Creating an organization creates its first ADMIN in status `INVITED`
+(no password) plus a 72-hour single-use link; the admin chooses their own password at `POST /api/v1/invitations/accept`.
+Only the SHA-256 of the link token is stored, and the token travels in the URL fragment (`#token=`), which browsers never
+send to servers. Until Spring Mail is added, the SUPER_ADMIN copies the link from the 201 response. The same mechanism
+will onboard employees (Milestone 4) and customer logins (Milestone 5), which the brief requires to be invitation-based.
+
+### D-023 Tenant isolation in code (proposed)
+**Options:** (A) explicit tenant-scoped repository methods, with tenant-owned repositories extending Spring Data's bare
+`Repository` so only declared methods exist; (B) Hibernate `@TenantId` automatic filtering; (C) PostgreSQL Row-Level Security.
+**Recommendation:** A. Forgetting the tenant becomes a compile error (there is no `findById`), the SQL is visible and easy to
+explain, and SUPER_ADMIN/platform flows need no special cases. Composite FKs remain the database safety net, every module
+gets cross-tenant tests, and RLS can be layered on later. First applied to `UserInvitationRepository`.
+
+### D-024 Pagination rules
+`PageResponse { content, page { number, size, totalElements, totalPages } }` instead of Spring's `Page` JSON (which can change
+between versions). Each list endpoint whitelists sortable fields (unknown or private fields such as `version` → 400) and
+page size is capped at 100 so one request can't load a whole table.

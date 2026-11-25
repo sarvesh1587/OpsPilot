@@ -34,9 +34,10 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | `METHOD_NOT_ALLOWED` | 405 | e.g. `DELETE` on a read-only URL |
 | `CONFLICT` | 409 | Duplicate (organization code, email), stale `version` |
 | `BUSINESS_RULE_VIOLATION` | 422 | Valid request that breaks a business rule |
+| `INVITATION_INVALID` | 400 | Invitation link unknown, already used, or expired |
 | `INTERNAL_ERROR` | 500 | Bug; details only in server logs |
 
-- **Pagination** (Draft, first used in Milestone 3): query `?page=0&size=20&sort=createdAt,desc`, `size` max 100.
+- **Pagination** (Live since Milestone 3): query `?page=0&size=20&sort=name,asc`; `size` capped at 100; each endpoint lists its sortable fields, others → `400 VALIDATION_FAILED`.
 
 ```json
 { "content": [ ... ], "page": { "number": 0, "size": 20, "totalElements": 57, "totalPages": 3 } }
@@ -53,6 +54,8 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | POST | `/api/v1/auth/refresh` | Refresh cookie | Section 3 |
 | POST | `/api/v1/auth/logout` | Refresh cookie (optional) | Section 3 |
 | GET | `/api/v1/auth/me` | Bearer token | Section 3 |
+| POST | `/api/v1/invitations/accept` | Public (token in body) | Section 5 |
+| POST/GET/PATCH | `/api/v1/platform/tenants...` | Bearer, SUPER_ADMIN | Section 4 |
 | any | `/api/v1/platform/**` | Bearer, SUPER_ADMIN | `403 ACCESS_DENIED` for other roles |
 | any | other `/api/v1/**` | Bearer token | `401 UNAUTHENTICATED` without a valid token |
 | any | anything else | - | denied |
@@ -102,9 +105,9 @@ Revokes the current refresh token, clears the cookie. `204 No Content`.
 ### `GET /api/v1/auth/me`
 Bearer token required. `200` with the same `user` object as login.
 
-## 4. Draft: Tenant management (Milestone 3, SUPER_ADMIN only)
+## 4. Tenant management (Live since Milestone 3, SUPER_ADMIN only)
 
-### `POST /api/v1/platform/tenants`: register an organization and its first ADMIN
+### `POST /api/v1/platform/tenants`: register an organization and invite its first ADMIN
 
 ```json
 // request
@@ -116,28 +119,46 @@ Bearer token required. `200` with the same `user` object as login.
   "contactPhone": "+91-9800000000",
   "admin": { "fullName": "Priya Sharma", "email": "priya@coolair.in" }
 }
-// 201 Created, Location: /api/v1/platform/tenants/{id}
+// 201 Created, Location: /api/v1/platform/tenants/{id}, Cache-Control: no-store
 {
-  "id": "0193...", "code": "coolair", "name": "Cool Air Services", "status": "ACTIVE",
-  "timeZone": "Asia/Kolkata", "contactEmail": "office@coolair.in", "contactPhone": "+91-9800000000",
-  "createdAt": "2026-11-25T20:50:00Z", "version": 0
+  "tenant": {
+    "id": "0193...", "code": "coolair", "name": "Cool Air Services", "status": "ACTIVE",
+    "timeZone": "Asia/Kolkata", "contactEmail": "office@coolair.in", "contactPhone": "+91-9800000000",
+    "createdAt": "2026-11-25T20:50:00Z", "updatedAt": "2026-11-25T20:50:00Z", "version": 0
+  },
+  "adminInvitation": {
+    "userId": "0193...", "email": "priya@coolair.in",
+    "setupUrl": "http://localhost:5173/accept-invitation#token=<one-time token>",
+    "expiresAt": "2026-11-28T20:50:00Z"
+  }
 }
 ```
 
-Tenant and admin user are created in **one transaction** (both or neither).
-Errors: `409 CONFLICT` if `code` is taken; `400` for invalid code format or unknown time zone.
-How the admin gets a password (invitation link vs temporary password) is decided in Milestone 3.
+- `code` is lower-cased; 3-40 letters/digits/hyphens. `timeZone` must be an IANA id. `admin` is required.
+- Tenant, INVITED admin user and invitation are created in **one transaction**.
+- `setupUrl` appears only in this response (D-022). Errors: `409 CONFLICT` (code taken), `400 VALIDATION_FAILED`
+  (field errors use nested names such as `admin.email`).
 
 ### `GET /api/v1/platform/tenants?status=ACTIVE&page=0&size=20&sort=name,asc`
-Paginated list of tenant summaries.
+`PageResponse<Tenant>`. Sortable: `name` (default), `code`, `status`, `createdAt`.
 
 ### `GET /api/v1/platform/tenants/{id}`
-`200` tenant, or `404`.
+`200` tenant, or `404 RESOURCE_NOT_FOUND`.
 
 ### `PATCH /api/v1/platform/tenants/{id}/status`
 
 ```json
 { "status": "SUSPENDED", "version": 3 }
 ```
-`200` updated tenant. `version` gives optimistic locking (`409` if someone else changed it first).
-Suspending blocks logins and refreshes immediately; already-issued access tokens die within 15 minutes.
+`200` updated tenant (with the new `version`). `409 CONFLICT` if `version` is stale.
+Suspending blocks logins and refreshes immediately; already-issued access tokens expire within 15 minutes.
+
+## 5. Invitations (Live since Milestone 3)
+
+### `POST /api/v1/invitations/accept` (public)
+
+```json
+{ "token": "<value after #token= in setupUrl>", "password": "at-least-12-characters" }
+```
+`204 No Content`; the user becomes ACTIVE and can log in. Password: 12-128 characters.
+`400 INVITATION_INVALID` for unknown, used or expired links (same message for all). A link works once.

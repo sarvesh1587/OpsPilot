@@ -11,6 +11,7 @@ _Status: identity core **approved and implemented** (2026-11-25) as `V2__create_
 | `V1__baseline.sql` | us | Baseline marker, creates nothing |
 | `tenants`, `users` | `V2__create_tenants_and_users.sql` | Identity core (section 3) |
 | `refresh_tokens` | `V3__create_refresh_tokens.sql` | Login sessions (section 3.3) |
+| `user_invitations`, `users.status = INVITED` | `V4__create_user_invitations.sql` | Invitation onboarding (section 3.4) |
 
 ## 2. Global conventions (apply to EVERY table)
 
@@ -96,7 +97,18 @@ Stores a **SHA-256 hash** of each refresh token, never the token itself (a DB le
 Every refresh rotates the token; `family_id` links the chain so that if an old, already-used token is presented again
 (token theft), the whole family is revoked.
 
-## 4. DDL (as migrated in V2)
+### 3.4 `user_invitations` (V4, Milestone 3)
+
+One-time "set your password" links (D-022). Columns: `id`, `tenant_id`, `user_id`, `token_hash` (SHA-256, unique),
+`expires_at`, `accepted_at`, `revoked_at`, `created_at`, `created_by`.
+
+- **First composite FK in OpsPilot:** `FOREIGN KEY (tenant_id, user_id) REFERENCES users (tenant_id, id)`. An invitation
+  in tenant B can never point at a user of tenant A, even through raw SQL (tested).
+- V4 also changes `users`: status may be `INVITED`, `password_hash` becomes nullable, and the new CHECK
+  `ck_users_password_unless_invited` (`status = 'INVITED' OR password_hash IS NOT NULL`) keeps every non-invited user
+  with a password.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4)
 
 ```sql
 CREATE TABLE tenants (

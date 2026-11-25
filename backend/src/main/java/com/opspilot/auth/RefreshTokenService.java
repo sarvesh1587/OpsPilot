@@ -1,19 +1,14 @@
 package com.opspilot.auth;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.UUID;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.opspilot.common.exception.UnauthenticatedException;
+import com.opspilot.common.security.SecureTokens;
 
 /**
  * Issues, rotates and revokes refresh tokens (D-016).
@@ -26,13 +21,11 @@ import com.opspilot.common.exception.UnauthenticatedException;
 @Service
 class RefreshTokenService {
 
-    private static final int TOKEN_BYTES = 32; // 256 bits of randomness
     private static final String SESSION_EXPIRED = "Your session has expired. Please log in again.";
 
     private final RefreshTokenRepository repository;
     private final AuthProperties properties;
     private final Clock clock;
-    private final SecureRandom secureRandom = new SecureRandom();
 
     RefreshTokenService(RefreshTokenRepository repository, AuthProperties properties, Clock clock) {
         this.repository = repository;
@@ -85,26 +78,16 @@ class RefreshTokenService {
     }
 
     private String issue(UUID userId, UUID familyId) {
-        byte[] bytes = new byte[TOKEN_BYTES];
-        secureRandom.nextBytes(bytes);
-        String raw = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String raw = SecureTokens.generate();
 
         Instant now = clock.instant();
         repository.save(new RefreshToken(userId, hash(raw), familyId, now, now.plus(properties.refreshTokenTtl())));
         return raw;
     }
 
-    /**
-     * SHA-256, not BCrypt: the token is 256 random bits, so it can't be brute-forced like a human password,
-     * and we need to LOOK IT UP by hash (BCrypt's random salt would make that impossible).
-     */
+    /** Hash used for storage and lookup (see SecureTokens for why SHA-256, not BCrypt). */
     static String hash(String rawToken) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(rawToken.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 not available", e);
-        }
+        return SecureTokens.sha256(rawToken);
     }
 
     record Rotation(UUID userId, UUID familyId, String newRawToken) {
