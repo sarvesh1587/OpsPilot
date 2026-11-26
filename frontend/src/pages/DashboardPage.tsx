@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import { BackendStatusCard } from '@/features/system/components/BackendStatusCard'
 import { useNotifications } from '@/features/notifications/api/notifications'
 import { OfficeSnapshot } from '@/features/reports/components/OfficeSnapshot'
 import { TechnicianToday } from '@/features/technician/components/TechnicianToday'
@@ -48,19 +47,6 @@ export function DashboardPage() {
           </ul>
         )}
       </section>
-    </div>
-  )
-}
-
-export function PlatformOverviewPage() {
-  const user = useSessionUser()
-  return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Platform</h1>
-        <p className="text-slate-600">Signed in as {user.email}. Organization management screens come next.</p>
-      </div>
-      <BackendStatusCard />
     </div>
   )
 }

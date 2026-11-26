@@ -22,7 +22,7 @@ const roleLabel: Record<Role, string> = {
 /** Menu per role. Each later screen adds its entry here (and its route in router.tsx). */
 // eslint-disable-next-line react-refresh/only-export-components
 export function navFor(role: Role): NavItem[] {
-  if (role === 'SUPER_ADMIN') return [{ to: '/platform', label: 'Overview', icon: LayoutDashboard }]
+  if (role === 'SUPER_ADMIN') return [{ to: '/platform', label: 'Organizations', icon: Building2 }]
   const office = role === 'ADMIN' || role === 'MANAGER'
   return [
     { to: '/app', label: 'Dashboard', icon: LayoutDashboard },

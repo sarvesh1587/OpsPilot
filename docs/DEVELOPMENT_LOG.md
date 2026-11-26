@@ -628,3 +628,19 @@ answer; applied to invitations); D-024 pagination rules.
   today (2 invoices 8,650.58 incl. 1,319.58 tax; 3,000.00 collected; 5,650.58 outstanding, not yet due); custom period
   with From after To is caught before any request. Times on site show "under 1 min" for the demo jobs that were
   started and completed seconds apart.
+
+## 2026-11-26: Milestone 26, platform organizations screens
+
+**Done**
+- `/platform` lists organizations (status filter) with the backend status card; "New organization" registers code,
+  name, time zone (browser's list of IANA zones), contacts and first admin, then shows the admin's one-time setup link;
+  `/platform/tenants/:id` shows details with Suspend (confirmation) / Reactivate. Platform staff still see nothing inside
+  an organization (D-023).
+
+**Verified**
+- `tsc`, `oxlint` clean; `vitest` 38 passed (new: register sends lower-cased code and nulls for empty contacts; link shown).
+- Browser (root@opspilot.test): code `demo` refused as taken; "Frostline HVAC" created with Neha Iyer's link; suspended
+  Demo Cooling Services → Ravi's sign-in refused with the usual neutral message (no hint that the organization exists);
+  reactivated → Ravi signs in again.
+
+With this, every backend feature has a screen. The frontend checklist from Milestone 17 is complete.

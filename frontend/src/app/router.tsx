@@ -19,10 +19,11 @@ import { InventoryLayout, ItemsPage, MovementsPage, StockPage, WarehousesPage } 
 import { InvoiceDetailPage } from '@/features/billing/components/InvoiceDetailPage'
 import { InvoicesPage } from '@/features/billing/components/InvoicesPage'
 import { ReportsPage } from '@/features/reports/components/ReportsPage'
+import { TenantDetailPage, TenantsPage } from '@/features/platform/components/TenantsPage'
 import { NotificationsPage } from '@/features/notifications/components/NotificationsPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage'
-import { DashboardPage, PlatformOverviewPage } from '@/pages/DashboardPage'
+import { DashboardPage } from '@/pages/DashboardPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { ComingSoonPage, NotFoundPage } from '@/pages/NotFoundPage'
 import { AnonymousOnly, RequireRole } from '@/shared/auth/guards'
@@ -40,7 +41,11 @@ export const router = createBrowserRouter([
   {
     path: '/platform',
     element: <RequireRole roles={['SUPER_ADMIN']}><AppLayout /></RequireRole>,
-    children: [{ index: true, element: <PlatformOverviewPage /> }],
+    children: [
+      { index: true, element: <TenantsPage /> },
+      { path: 'tenants/:id', element: <TenantDetailPage /> },
+      { path: '*', element: <ComingSoonPage /> },
+    ],
   },
   {
     path: '/app',
