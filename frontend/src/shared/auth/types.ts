@@ -8,7 +8,7 @@ export const sessionUserSchema = z.object({
   fullName: z.string(),
   email: z.string(),
   role: z.enum(roles),
-  tenant: z.object({ id: z.string(), code: z.string(), name: z.string() }).nullable(),
+  tenant: z.object({ id: z.string(), code: z.string(), name: z.string(), timeZone: z.string().optional() }).nullable(),
 })
 export type SessionUser = z.infer<typeof sessionUserSchema>
 

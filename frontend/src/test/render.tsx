@@ -6,10 +6,10 @@ import { vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '@/shared/auth/AuthProvider'
 import type { Role } from '@/shared/auth/types'
 
-/** Renders a screen as a signed-in user of the given role, with a fresh data cache. */
-export function renderAs(role: Role, ui: ReactNode, path = '/') {
+/** Renders a screen as a signed-in user of the given role (organization in `timeZone`), with a fresh data cache. */
+export function renderAs(role: Role, ui: ReactNode, path = '/', timeZone = 'Asia/Kolkata') {
   const session: AuthContextValue = {
-    state: { status: 'authenticated', user: { id: 'me', fullName: 'Asha Admin', email: 'asha@x.in', role, tenant: null } },
+    state: { status: 'authenticated', user: { id: 'me', fullName: 'Asha Admin', email: 'asha@x.in', role, tenant: role === 'SUPER_ADMIN' ? null : { id: 't1', code: 'demo', name: 'Demo Services', timeZone } } },
     startSession: vi.fn(),
     logout: vi.fn(),
   }

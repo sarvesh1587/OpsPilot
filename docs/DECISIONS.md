@@ -573,3 +573,18 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   `opspilot_emails_total{result="cancelled"}`), not FAILED: nothing is wrong.
 - The invitation event (`InvitationIssuedEvent`) carries no token at all. The listener reads the organization's code,
   name and time zone with one read-only SQL query, so the notification module doesn't depend on tenant internals.
+
+### D-058 Times on screen are the organization's, not the browser's
+- A manager in Delhi and an owner travelling in Dubai must see the same "10:00" for the same visit, and that must be
+  the customer's local time. So every date and time on screen uses the organization's `timeZone` (from the session,
+  `user.tenant.timeZone`, added to the login/`/me` response), not the browser's.
+- Input: a `datetime-local` value ("2026-12-01T10:00") is read as a wall-clock time in that zone and converted to a UTC
+  instant before it is sent. Done with `Intl` only (`shared/time.ts`), no date library; the two-pass offset lookup
+  handles DST zones too. The schedule week is Monday 00:00 to next Monday 00:00 in that zone.
+- The platform admin has no organization, so their screens use the browser's zone.
+
+### D-059 Week board instead of a calendar library
+- The office needs "who is where this week", not drag-and-drop. A plain table (technicians × 7 days) from
+  `GET /v1/schedule` covers it, works on a phone with horizontal scroll, and costs no dependency. Scheduling is done on
+  the work order (one dialog), where the version check and the double-booking rule already live.
+- Rows: every active technician, anyone on a visit that week, and a "Nobody assigned" row so unstaffed visits stand out.

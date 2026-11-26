@@ -77,6 +77,7 @@ class AuthIntegrationTest {
                 .andExpect(jsonPath("$.refreshToken").doesNotExist()) // never in JSON
                 .andExpect(jsonPath("$.user.role").value("MANAGER"))
                 .andExpect(jsonPath("$.user.tenant.code").value("coolair"))
+                .andExpect(jsonPath("$.user.tenant.timeZone").value("Asia/Kolkata"))
                 .andExpect(jsonPath("$.user.passwordHash").doesNotExist())
                 .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(header().string("Set-Cookie", org.hamcrest.Matchers.allOf(

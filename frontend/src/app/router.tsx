@@ -2,6 +2,11 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { CustomerDetailPage } from '@/features/customers/components/CustomerDetailPage'
 import { CustomersPage } from '@/features/customers/components/CustomersPage'
 import { EmployeesPage } from '@/features/employees/components/EmployeesPage'
+import { ServiceRequestDetailPage } from '@/features/service-requests/components/ServiceRequestDetailPage'
+import { ServiceRequestsPage } from '@/features/service-requests/components/ServiceRequestsPage'
+import { SchedulePage } from '@/features/work-orders/components/SchedulePage'
+import { WorkOrderDetailPage } from '@/features/work-orders/components/WorkOrderDetailPage'
+import { WorkOrdersPage } from '@/features/work-orders/components/WorkOrdersPage'
 import { NotificationsPage } from '@/features/notifications/components/NotificationsPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage'
@@ -32,6 +37,11 @@ export const router = createBrowserRouter([
       { path: 'customers', element: <RequireRole roles={OFFICE}><CustomersPage /></RequireRole> },
       { path: 'customers/:id', element: <RequireRole roles={OFFICE}><CustomerDetailPage /></RequireRole> },
       { path: 'employees', element: <RequireRole roles={OFFICE}><EmployeesPage /></RequireRole> },
+      { path: 'service-requests', element: <RequireRole roles={OFFICE}><ServiceRequestsPage /></RequireRole> },
+      { path: 'service-requests/:id', element: <RequireRole roles={OFFICE}><ServiceRequestDetailPage /></RequireRole> },
+      { path: 'work-orders', element: <RequireRole roles={OFFICE}><WorkOrdersPage /></RequireRole> },
+      { path: 'work-orders/:id', element: <RequireRole roles={OFFICE}><WorkOrderDetailPage /></RequireRole> },
+      { path: 'schedule', element: <RequireRole roles={OFFICE}><SchedulePage /></RequireRole> },
       // screens that don't exist yet (e.g. a notification link to /app/inventory/stock) stay inside the layout
       { path: '*', element: <ComingSoonPage /> },
     ],

@@ -12,9 +12,10 @@ public record UserSummary(UUID id, String fullName, String email, UserRole role,
     public static UserSummary of(User user, Tenant tenantOrNull) {
         return new UserSummary(user.getId(), user.getFullName(), user.getEmail(), user.getRole(),
                 tenantOrNull == null ? null : new TenantSummary(tenantOrNull.getId(), tenantOrNull.getCode(),
-                        tenantOrNull.getName()));
+                        tenantOrNull.getName(), tenantOrNull.getTimeZone()));
     }
 
-    public record TenantSummary(UUID id, String code, String name) {
+    /** timeZone (IANA id) lets the UI show and enter times in the organization's local time (Milestone 19). */
+    public record TenantSummary(UUID id, String code, String name, String timeZone) {
     }
 }

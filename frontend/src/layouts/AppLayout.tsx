@@ -1,4 +1,4 @@
-import { Bell, Building2, LayoutDashboard, LogOut, Menu, Users, Wrench, X, type LucideIcon } from 'lucide-react'
+import { Bell, Building2, CalendarDays, ClipboardList, Inbox, LayoutDashboard, LogOut, Menu, Users, Wrench, X, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'
@@ -28,6 +28,9 @@ export function navFor(role: Role): NavItem[] {
     { to: '/app', label: 'Dashboard', icon: LayoutDashboard },
     ...(office
       ? [
+          { to: '/app/service-requests', label: 'Service requests', icon: Inbox },
+          { to: '/app/work-orders', label: 'Work orders', icon: ClipboardList },
+          { to: '/app/schedule', label: 'Schedule', icon: CalendarDays },
           { to: '/app/customers', label: 'Customers', icon: Building2 },
           { to: '/app/employees', label: 'Employees', icon: Users },
         ]

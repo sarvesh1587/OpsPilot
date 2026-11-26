@@ -96,7 +96,7 @@ JWT claims: `iss` (`opspilot`), `sub` (user id), `tid` (tenant id, absent for SU
   "expiresIn": 900,
   "user": {
     "id": "0193...", "fullName": "Ravi Kumar", "email": "ravi@coolair.in", "role": "MANAGER",
-    "tenant": { "id": "0193...", "code": "coolair", "name": "Cool Air Services" }
+    "tenant": { "id": "0193...", "code": "coolair", "name": "Cool Air Services", "timeZone": "Asia/Kolkata" }
   }
 }
 ```

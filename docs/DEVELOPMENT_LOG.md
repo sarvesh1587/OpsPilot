@@ -504,3 +504,28 @@ answer; applied to invitations); D-024 pagination rules.
   invite portal login; edit notes; search "sun" hides other customers; manager sees no invite/manage buttons; technician
   redirected from `/app/customers` with no menu entry; phone views without horizontal scroll. Two invitation emails went
   through the outbox in log mode, both SENT, stored bodies without any token.
+
+## 2026-11-26: Milestone 19, service requests, work orders and scheduling screens
+
+**Done**
+- Backend: login/`/me` now include `tenant.timeZone` (one field on `UserSummary.TenantSummary`; test added).
+- Service requests (`/app/service-requests`, `/:id`): filters + search, log a request for a customer (phone call),
+  approve with priority, reject with reason, cancel, create the work order with technicians (409 "already exists").
+- Work orders (`/app/work-orders`, `/:id`): filters + search, "New job" without a request, edit, cancel with reason,
+  add/remove technicians with free/busy hints for the visit time, schedule/reschedule/remove time in the organization's
+  time zone (D-058).
+- Schedule (`/app/schedule`): week board, technicians × days, previous/this/next week (D-059).
+- Shared: `shared/time.ts`, `useTimeZone`, `useDebounced`, `SearchBox`, pickers (`CustomerPicker`, `AssetSelect`,
+  `TechnicianChecklist`), more badge colours. Test helper: organization with a time zone; jsdom `<dialog>` polyfill.
+
+**Verified**
+- `./mvnw verify`: 164 tests, 0 failures. `tsc`, `oxlint` clean; `vitest` 25 passed (new: time conversion, schedule
+  sends UTC for 10:00 India time with the version, 404 message, week board request range and cell placement).
+- Browser (Playwright, demo organization, manager Ravi): logged a request, approved, converted with Tara, scheduled
+  tomorrow 10:00-12:00 (shown as 10:00 AM-12:00 PM Asia/Kolkata); two tabs editing the same job → second save shows the
+  "someone else changed this" message; created a planned job for 11:00-13:00, Tara shown "busy", assigning her anyway
+  → backend refuses "already booked on WO-000001"; week board shows both visits on Friday; phone list readable;
+  technician typing `/app/work-orders` is sent to the dashboard.
+
+**Next**
+- Technician app, customer portal, assets, inventory, billing, reports, platform tenants screens.

@@ -36,17 +36,25 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
   )
 }
 
+const green = 'bg-green-100 text-green-800'
+const amber = 'bg-amber-100 text-amber-800'
+const grey = 'bg-slate-200 text-slate-700'
+const blue = 'bg-blue-100 text-blue-800'
+const red = 'bg-red-100 text-red-800'
 const badgeTone: Record<string, string> = {
-  ACTIVE: 'bg-green-100 text-green-800',
-  INVITED: 'bg-amber-100 text-amber-800',
-  DISABLED: 'bg-slate-200 text-slate-700',
-  INACTIVE: 'bg-slate-200 text-slate-700',
+  ACTIVE: green, INVITED: amber, DISABLED: grey, INACTIVE: grey, RETIRED: grey,
+  // service requests
+  SUBMITTED: amber, APPROVED: green, REJECTED: red, CANCELLED: grey,
+  // work orders and assignments
+  OPEN: blue, IN_PROGRESS: amber, COMPLETED: green, PENDING: amber, ACCEPTED: green, DECLINED: red, REMOVED: grey,
+  // priorities
+  LOW: grey, MEDIUM: blue, HIGH: amber, URGENT: red,
 }
 
 export function StatusBadge({ status }: { status: string }) {
   return (
     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${badgeTone[status] ?? 'bg-slate-100 text-slate-700'}`}>
-      {status.charAt(0) + status.slice(1).toLowerCase()}
+      {(status.charAt(0) + status.slice(1).toLowerCase()).replace('_', ' ')}
     </span>
   )
 }

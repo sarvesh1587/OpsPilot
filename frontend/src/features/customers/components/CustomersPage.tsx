@@ -1,21 +1,12 @@
 import { Plus, Search } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useCreateCustomer, useCustomers } from '@/features/customers/api/customers'
 import { CustomerForm } from '@/features/customers/components/CustomerForm'
 import { actionErrorMessage, toProblem } from '@/shared/api/problem'
 import { Alert, Button } from '@/shared/ui/forms'
 import { Dialog, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
-
-/** Waits until the user stops typing for a moment, so search doesn't fire a request per key press. */
-function useDebounced<T>(value: T, ms = 300): T {
-  const [v, setV] = useState(value)
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), ms)
-    return () => clearTimeout(t)
-  }, [value, ms])
-  return v
-}
+import { useDebounced } from '@/shared/useDebounced'
 
 export function CustomersPage() {
   const [search, setSearch] = useState('')
