@@ -188,6 +188,51 @@ class InventoryIntegrationTest {
                 .isEqualTo(5);
     }
 
+    /**
+     * D-036 lock order: a transfer locks both stock rows in warehouse-id order, whatever the direction. Without that,
+     * A->B and B->A at the same moment can each hold one row and wait for the other (deadlock; PostgreSQL then kills one).
+     * 20 transfers each way, started together: all must succeed and the totals must be unchanged.
+     */
+    @Test
+    void oppositeTransfersAtTheSameTimeDoNotDeadlock() throws Exception {
+        send(manager, "/api/v1/inventory/receipts", receipt(store, filter, "100")).andExpect(status().isCreated());
+        send(manager, "/api/v1/inventory/receipts", receipt(van, filter, "100")).andExpect(status().isCreated());
+
+        int perDirection = 20;
+        ExecutorService pool = Executors.newFixedThreadPool(16);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        try {
+            List<Callable<Integer>> calls = new ArrayList<>();
+            for (int n = 0; n < perDirection; n++) {
+                calls.add(() -> transferAfter(start, store, van));
+                calls.add(() -> transferAfter(start, van, store));
+            }
+            List<Future<Integer>> futures = new ArrayList<>();
+            for (Callable<Integer> c : calls) {
+                futures.add(pool.submit(c));
+            }
+            start.countDown();
+            List<Integer> statuses = new ArrayList<>();
+            for (Future<Integer> f : futures) {
+                statuses.add(f.get(60, java.util.concurrent.TimeUnit.SECONDS));
+            }
+            assertThat(statuses).hasSize(2 * perDirection).allMatch(s -> s == 201);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(quantity(store)).isEqualByComparingTo("100");
+        assertThat(quantity(van)).isEqualByComparingTo("100");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM stock_movements WHERE type IN ('TRANSFER_OUT','TRANSFER_IN')",
+                Integer.class)).isEqualTo(4 * perDirection);
+    }
+
+    private int transferAfter(java.util.concurrent.CountDownLatch start, String from, String to) throws Exception {
+        start.await();
+        return send(manager, "/api/v1/inventory/transfers",
+                "{\"fromWarehouseId\":\"%s\",\"toWarehouseId\":\"%s\",\"itemId\":\"%s\",\"quantity\":1}"
+                        .formatted(from, to, filter)).andReturn().getResponse().getStatus();
+    }
+
     @Test
     void ledgerCannotBeEditedAndStockCannotGoNegative() throws Exception {
         send(manager, "/api/v1/inventory/receipts", receipt(store, filter, "3")).andExpect(status().isCreated());

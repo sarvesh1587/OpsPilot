@@ -464,3 +464,24 @@ answer; applied to invitations); D-024 pagination rules.
 **Pending**
 - Screens per role (employees, customers, assets, service requests, work orders, scheduling, technician app, portal,
   inventory, billing, reports).
+
+## 2026-11-26: Milestone 18 (part 1), backend gaps closed
+
+**Done**
+- Concurrency test for opposite stock transfers (`InventoryIntegrationTest.oppositeTransfersAtTheSameTimeDoNotDeadlock`).
+- `RefreshTokenCleanup` (nightly, whole expired families only) + `RefreshTokenCleanupTest` (D-056).
+- Invitation emails: `V14__invitation_emails.sql` (`kind`, `CANCELLED`), `InvitationIssuedEvent`,
+  `InvitationEmailListener`, token created at send time in `EmailDispatcher` (D-057). D-041 updated.
+- Frontend tour: screenshots of every current screen with a demo organization created through the API
+  (`/mnt/project-files/screenshots/frontend-tour-2026-11-26/`).
+
+**Verified**
+- `./mvnw verify`: 164 tests, 0 failures. Opposite transfers: 40 parallel, all 201, totals unchanged. Invitation email:
+  stored body keeps the placeholder and no admin token; the emailed token differs from the admin's and is not stored in
+  plain text; emailed link activates the account, admin's copy then `400 INVITATION_INVALID`; already-accepted invitation
+  → email CANCELLED, not sent.
+- One existing assertion changed honestly: a customer now also receives an invitation email, so the "3 emails" check
+  counts only `kind = 'PLAIN'`.
+
+**Still open (backend)**
+- Per-IP rate limits (with the real load balancer), and the business features listed as later in earlier milestones.

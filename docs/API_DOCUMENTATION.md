@@ -178,6 +178,12 @@ Suspending blocks logins and refreshes immediately; already-issued access tokens
 { "token": "<value after #token= in setupUrl>", "password": "at-least-12-characters" }
 ```
 `204 No Content`; the user becomes ACTIVE and can log in. Password: 12-128 characters.
+
+**Invitation emails (since Milestone 18, D-057):** every invitation (new organization admin, employee, customer login,
+re-sent invitation) also queues an email to the invited person. The email contains its own one-time link, created when
+the email is sent; the `setupUrl` in the API response keeps working as well. Whichever link is used first activates the
+account and every other link is then refused. If the person has already set a password when the email is due, the
+email is `CANCELLED` instead of sent. With `OPSPILOT_MAIL_MODE=log` (default) nothing is actually delivered.
 `400 INVITATION_INVALID` for unknown, used or expired links (same message for all). A link works once.
 
 ## 6. Employees (Live since Milestone 4)
@@ -562,7 +568,7 @@ Any organization user (ADMIN, MANAGER, TECHNICIAN, CUSTOMER); always the caller'
 | GET | `/api/v1/notifications/unread-count` | `{ "unread": 2 }` (for the bell icon) |
 | POST | `/api/v1/notifications/{id}/read` | `200` the notification with `readAt`; someone else's id `404` |
 | POST | `/api/v1/notifications/read-all` | `204` |
-| GET | `/api/v1/email-outbox?status=PENDING\|SENT\|FAILED` | ADMIN only, own organization: `{ "id", "recipientId", "toAddress", "subject", "status", "attempts", "nextAttemptAt", "lastError", "sentVia", "sentAt", "createdAt" }` (no body) |
+| GET | `/api/v1/email-outbox?status=PENDING\|SENT\|FAILED\|CANCELLED` | ADMIN only, own organization: `{ "id", "recipientId", "toAddress", "subject", "status", "attempts", "nextAttemptAt", "lastError", "sentVia", "sentAt", "createdAt" }` (no body) |
 | POST | `/api/v1/email-outbox/{id}/retry` | ADMIN: put a FAILED email back in the queue with 0 attempts; other statuses `422` (since Milestone 14) |
 
 Types: JOB_ASSIGNED, JOB_SCHEDULED, SERVICE_REQUEST_APPROVED, SERVICE_REQUEST_REJECTED, JOB_COMPLETED, INVOICE_ISSUED,

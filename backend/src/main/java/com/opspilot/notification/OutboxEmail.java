@@ -65,6 +65,32 @@ public class OutboxEmail {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    /** PLAIN = body is final. INVITATION = body has {@link #SETUP_LINK} filled in at send time (D-057). */
+    @Column(nullable = false, length = 20, updatable = false)
+    private String kind = "PLAIN";
+
+    static final String SETUP_LINK = "{{SETUP_LINK}}";
+
+    static OutboxEmail invitation(UUID tenantId, UUID recipientId, String toAddress, String subject, String bodyTemplate,
+                                  Instant now) {
+        if (!bodyTemplate.contains(SETUP_LINK)) {
+            throw new IllegalArgumentException("invitation body needs the " + SETUP_LINK + " placeholder");
+        }
+        OutboxEmail email = new OutboxEmail(tenantId, recipientId, toAddress, subject, bodyTemplate, now);
+        email.kind = "INVITATION";
+        return email;
+    }
+
+    boolean isInvitation() {
+        return "INVITATION".equals(kind);
+    }
+
+    void cancel(String reason, Instant at) {
+        this.status = EmailStatus.CANCELLED;
+        this.lastError = reason;
+        this.nextAttemptAt = at;
+    }
+
     OutboxEmail(UUID tenantId, UUID recipientId, String toAddress, String subject, String body, Instant now) {
         this.tenantId = tenantId;
         this.recipientId = recipientId;

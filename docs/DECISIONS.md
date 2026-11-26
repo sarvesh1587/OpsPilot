@@ -384,6 +384,7 @@ the number is for humans.
 - **Invitation emails are not sent yet.** Invitation tokens are stored only as hashes (D-022), so the raw link exists only
   in the API response; putting it in the outbox would store a usable secret in plain text. Options for later: encrypt the
   outbox body, or create the token at send time. Until then the admin shares the link as before.
+  **Update (Milestone 18): solved by creating the token at send time, see D-057.**
 - The worker's claim query is the only query that is not filtered by tenant; it is infrastructure, not a user request, and
   every row it touches still carries its tenant id.
 
@@ -548,3 +549,27 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 - Error texts are chosen from the HTTP status/`code`, never from the server's `detail`: every `401` on login shows the
   same sentence (keeps D-022's no-enumeration promise), `429` shows the wait time from `Retry-After`.
 - Unread count is polled every 60 s; push (WebSocket/SSE) isn't worth its complexity at this size.
+
+### D-056 Cleaning up expired refresh tokens
+- A nightly job (`opspilot.auth.refresh-token-cleanup-cron`, default 03:30) deletes refresh tokens nobody can use.
+- **Whole families only**, and only when the family's newest token expired more than a day ago. Deleting old rotated
+  tokens one by one while the family is still alive would break reuse detection (D-016): a stolen old token would look
+  "unknown" instead of "reused" and the family would not be revoked. Tested: dead family deleted, a family with one live
+  token kept whole, a family expired two hours ago kept.
+- Safe with several app instances (a plain `DELETE`; running twice does nothing extra). No lock/leader election needed.
+
+### D-057 Invitation emails: the token is created at send time
+- **Problem (D-041):** tokens are stored only as hashes, so the outbox can't hold the link without storing a usable
+  secret in plain text.
+- **Options:** (A) encrypt the outbox body (needs a key to manage and rotate), (B) store a placeholder and create a fresh
+  token when the worker sends. **Chosen: B.** Nothing usable is ever written: the outbox keeps `{{SETUP_LINK}}`, the
+  invitations table keeps hashes, the log sender logs only the masked address and subject.
+- An invitation may therefore have two open tokens (the admin's copy and the emailed one). That's fine: the first one
+  used activates the account and every other token is refused, because acceptance requires the user to still be
+  INVITED. Re-inviting revokes all open tokens and queues a new email, as before.
+- Each send attempt creates its own token, so a retried email (after an SMTP error) carries a different, still-valid
+  link. Unused tokens simply expire.
+- If the person is no longer INVITED when the email is due, it becomes `CANCELLED` (counted as
+  `opspilot_emails_total{result="cancelled"}`), not FAILED: nothing is wrong.
+- The invitation event (`InvitationIssuedEvent`) carries no token at all. The listener reads the organization's code,
+  name and time zone with one read-only SQL query, so the notification module doesn't depend on tenant internals.

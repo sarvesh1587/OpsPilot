@@ -28,16 +28,19 @@ public class UserInvitationService {
     private final InvitationProperties properties;
     private final CurrentUserProvider currentUserProvider;
     private final Clock clock;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
     public UserInvitationService(UserRepository userRepository, UserInvitationRepository invitationRepository,
                                  PasswordEncoder passwordEncoder, InvitationProperties properties,
-                                 CurrentUserProvider currentUserProvider, Clock clock) {
+                                 CurrentUserProvider currentUserProvider, Clock clock,
+                                 org.springframework.context.ApplicationEventPublisher events) {
         this.userRepository = userRepository;
         this.invitationRepository = invitationRepository;
         this.passwordEncoder = passwordEncoder;
         this.properties = properties;
         this.currentUserProvider = currentUserProvider;
         this.clock = clock;
+        this.events = events;
     }
 
     /**
@@ -52,7 +55,7 @@ public class UserInvitationService {
             throw new ConflictException("A user with email '" + normalizedEmail + "' already exists in this organization");
         }
         User user = userRepository.save(User.createInvitedTenantUser(tenantId, normalizedEmail, fullName, role));
-        return issueLink(user);
+        return announced(issueLink(user), user);
     }
 
     /**
@@ -65,7 +68,28 @@ public class UserInvitationService {
             throw new IllegalStateException("User is not in INVITED status");
         }
         invitationRepository.revokeOpenInvitations(invitedUser.getTenantId(), invitedUser.getId(), clock.instant());
-        return issueLink(invitedUser);
+        return announced(issueLink(invitedUser), invitedUser);
+    }
+
+    /** Tells the notification module to email the person (D-057). The event carries no token. */
+    private InvitationResult announced(InvitationResult result, User user) {
+        events.publishEvent(new InvitationIssuedEvent(user.getTenantId(), user.getId(), user.getEmail(),
+                user.getFullName(), result.expiresAt()));
+        return result;
+    }
+
+    /**
+     * For the email worker: a NEW one-time link for a person who is still INVITED, created at send time so the raw
+     * token is never stored (D-057). The admin's link from the API response keeps working too; whichever is used
+     * first activates the account, after which every other link is refused (the user is no longer INVITED).
+     *
+     * @return empty when the person is not (or no longer) INVITED: the email should then be cancelled
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public java.util.Optional<String> issueLinkForEmail(UUID tenantId, UUID userId) {
+        return userRepository.findByIdAndTenantId(userId, tenantId)
+                .filter(User::isInvited)
+                .map(user -> issueLink(user).setupUrl());
     }
 
     private InvitationResult issueLink(User user) {

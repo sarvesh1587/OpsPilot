@@ -86,6 +86,7 @@ class NotificationIntegrationTest {
     /** Records instead of sending; can be told to fail like an SMTP server that is down. */
     static class FakeSender implements EmailSender {
         final ConcurrentLinkedQueue<String> sent = new ConcurrentLinkedQueue<>();
+        final ConcurrentLinkedQueue<String> bodies = new ConcurrentLinkedQueue<>();
         volatile boolean failing;
 
         @Override
@@ -104,6 +105,7 @@ class NotificationIntegrationTest {
                 Thread.currentThread().interrupt();
             }
             sent.add(to + "|" + subject);
+            bodies.add(body);
         }
     }
 
@@ -114,6 +116,7 @@ class NotificationIntegrationTest {
                 + "tenant_counters, assets, customer_users, customers, user_invitations, refresh_tokens, users, "
                 + "tenants CASCADE");
         sender.sent.clear();
+        sender.bodies.clear();
         sender.failing = false;
         if (passwordHash == null) {
             passwordHash = passwordEncoder.encode(PASSWORD);
@@ -192,7 +195,7 @@ class NotificationIntegrationTest {
                 .andExpect(jsonPath("$.content[1].type").value("JOB_COMPLETED"))
                 .andExpect(jsonPath("$.content[2].type").value("SERVICE_REQUEST_APPROVED"));
         unread(sharmaLogin, 0); // another customer of the same organization hears nothing
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM email_outbox WHERE to_address = 'gm@taj.in'", Integer.class))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM email_outbox WHERE to_address = 'gm@taj.in' AND kind = 'PLAIN'", Integer.class))
                 .isEqualTo(3);
         // the completion notes are internal to the job screen, not copied into notifications
         assertThat(jdbc.queryForObject("SELECT count(*) FROM notifications WHERE body LIKE '%Gas refilled%'",
@@ -320,6 +323,56 @@ class NotificationIntegrationTest {
         assertThat(sender.sent).hasSize(30).doesNotHaveDuplicates();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM email_outbox WHERE status = 'SENT'", Integer.class))
                 .isEqualTo(30);
+    }
+
+    /** D-057: the invitation email gets its own one-time link at send time; the outbox never stores a token. */
+    @Test
+    void invitationEmailCarriesAWorkingLinkThatIsNeverStored() throws Exception {
+        String response = send(admin, "/api/v1/users",
+                "{\"fullName\":\"Arjun Das\",\"email\":\"arjun@coolair.in\",\"role\":\"TECHNICIAN\"}")
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String adminLinkToken = token(JsonPath.read(response, "$.invitation.setupUrl"));
+
+        String stored = jdbc.queryForObject("SELECT body FROM email_outbox WHERE kind = 'INVITATION'", String.class);
+        assertThat(stored).contains("{{SETUP_LINK}}").contains("coolair").doesNotContain(adminLinkToken);
+
+        assertThat(dispatcher.dispatchDue()).isEqualTo(1);
+        assertThat(sender.sent).containsExactly("arjun@coolair.in|OpsPilot: you're invited to Cool Air");
+        String sentBody = sender.bodies.peek();
+        String emailToken = token(sentBody.lines().filter(l -> l.contains("#token=")).findFirst().orElseThrow());
+        assertThat(emailToken).isNotEqualTo(adminLinkToken);
+        // still nothing usable in the database: the row keeps the placeholder, invitations keep only hashes
+        assertThat(jdbc.queryForObject("SELECT body FROM email_outbox", String.class)).isEqualTo(stored);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_invitations WHERE token_hash = ?", Integer.class,
+                emailToken)).isZero();
+
+        // the emailed link activates the account; afterwards the admin's copy is refused
+        accept(emailToken).andExpect(status().isNoContent());
+        accept(adminLinkToken).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVITATION_INVALID"));
+        login("coolair", "arjun@coolair.in");
+    }
+
+    @Test
+    void invitationEmailIsCancelledWhenThePersonAlreadySetTheirPassword() throws Exception {
+        String response = send(admin, "/api/v1/users",
+                "{\"fullName\":\"Arjun Das\",\"email\":\"arjun@coolair.in\",\"role\":\"TECHNICIAN\"}")
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        accept(token(JsonPath.read(response, "$.invitation.setupUrl"))).andExpect(status().isNoContent());
+
+        assertThat(dispatcher.dispatchDue()).isEqualTo(1);
+        assertThat(sender.sent).isEmpty();
+        assertThat(outboxStatus()).isEqualTo("CANCELLED");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_invitations", Integer.class)).isEqualTo(1);
+    }
+
+    private static String token(String text) {
+        return text.substring(text.indexOf("#token=") + "#token=".length()).trim();
+    }
+
+    private ResultActions accept(String rawToken) throws Exception {
+        return mockMvc.perform(post("/api/v1/invitations/accept").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\":\"%s\",\"password\":\"%s\"}".formatted(rawToken, PASSWORD)));
     }
 
     // ---------------- helpers ----------------

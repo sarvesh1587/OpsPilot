@@ -263,7 +263,15 @@ Columns: `id`, `tenant_id`, `request_number`, `customer_id`, `asset_id` (optiona
   `locked_until`, `updated_at`. Not tenant-scoped on purpose: it exists before anyone is authenticated, and it holds no
   email address or tenant id in plain text. Rows older than a day are deleted hourly. Decision: D-044.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14)
+### 3.15 Invitation emails and token cleanup (V14, Milestone 18)
+
+- `email_outbox.kind` PLAIN/INVITATION (default PLAIN). An INVITATION row's `body` holds a `{{SETUP_LINK}}` placeholder;
+  the worker creates a new one-time token when sending, so no usable token is stored anywhere. Status gains `CANCELLED`
+  (the person already set their password before the email went out). Decision: D-057.
+- `refresh_tokens`: no schema change; a nightly job deletes whole token families whose newest token expired over a day
+  ago. Decision: D-056.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15)
 
 ```sql
 CREATE TABLE tenants (

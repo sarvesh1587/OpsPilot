@@ -4,5 +4,7 @@ package com.opspilot.notification;
 public enum EmailStatus {
     PENDING,
     SENT,
-    FAILED
+    FAILED,
+    /** no longer needed (an invitation that was already accepted); not an error */
+    CANCELLED
 }

@@ -28,9 +28,12 @@ public class EmailDispatcher {
     private final EmailSender sender;
     private final Clock clock;
     private final io.micrometer.core.instrument.MeterRegistry metrics;
+    private final com.opspilot.user.UserInvitationService invitations;
 
     EmailDispatcher(OutboxEmailRepository outbox, EmailSender sender, Clock clock,
-                    io.micrometer.core.instrument.MeterRegistry metrics) {
+                    io.micrometer.core.instrument.MeterRegistry metrics,
+                    com.opspilot.user.UserInvitationService invitations) {
+        this.invitations = invitations;
         this.outbox = outbox;
         this.sender = sender;
         this.clock = clock;
@@ -43,8 +46,19 @@ public class EmailDispatcher {
         Instant now = clock.instant();
         List<OutboxEmail> due = outbox.claimDue(now, BATCH);
         for (OutboxEmail email : due) {
+            String body = email.getBody();
+            if (email.isInvitation()) {
+                // a fresh one-time link, only in memory: never written back to the outbox row (D-057)
+                var link = invitations.issueLinkForEmail(email.getTenantId(), email.getRecipientId());
+                if (link.isEmpty()) {
+                    email.cancel("Not sent: the person is no longer waiting for an invitation", clock.instant());
+                    metrics.counter("opspilot.emails", "result", "cancelled").increment();
+                    continue;
+                }
+                body = body.replace(OutboxEmail.SETUP_LINK, link.get());
+            }
             try {
-                sender.send(email.getToAddress(), email.getSubject(), email.getBody());
+                sender.send(email.getToAddress(), email.getSubject(), body);
                 email.markSent(sender.channel(), clock.instant());
                 metrics.counter("opspilot.emails", "result", "sent").increment();
             } catch (RuntimeException ex) {
