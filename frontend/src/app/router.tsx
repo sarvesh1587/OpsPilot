@@ -18,6 +18,7 @@ import { AssetDetailPage, AssetsPage } from '@/features/assets/components/Assets
 import { InventoryLayout, ItemsPage, MovementsPage, StockPage, WarehousesPage } from '@/features/inventory/components/InventoryPages'
 import { InvoiceDetailPage } from '@/features/billing/components/InvoiceDetailPage'
 import { InvoicesPage } from '@/features/billing/components/InvoicesPage'
+import { ReportsPage } from '@/features/reports/components/ReportsPage'
 import { NotificationsPage } from '@/features/notifications/components/NotificationsPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage'
@@ -65,6 +66,7 @@ export const router = createBrowserRouter([
       },
       { path: 'invoices', element: <RequireRole roles={OFFICE}><InvoicesPage /></RequireRole> },
       { path: 'invoices/:id', element: <RequireRole roles={OFFICE}><InvoiceDetailPage /></RequireRole> },
+      { path: 'reports', element: <RequireRole roles={OFFICE}><ReportsPage /></RequireRole> },
       { path: 'service-requests', element: <RequireRole roles={OFFICE}><ServiceRequestsPage /></RequireRole> },
       { path: 'service-requests/:id', element: <RequireRole roles={OFFICE}><ServiceRequestDetailPage /></RequireRole> },
       { path: 'work-orders', element: <RequireRole roles={OFFICE}><WorkOrdersPage /></RequireRole> },

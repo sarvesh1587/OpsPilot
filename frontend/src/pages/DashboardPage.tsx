@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { BackendStatusCard } from '@/features/system/components/BackendStatusCard'
 import { useNotifications } from '@/features/notifications/api/notifications'
+import { OfficeSnapshot } from '@/features/reports/components/OfficeSnapshot'
 import { TechnicianToday } from '@/features/technician/components/TechnicianToday'
 import { useSessionUser } from '@/shared/auth/AuthProvider'
 
@@ -25,6 +26,7 @@ export function DashboardPage() {
       </div>
 
       {user.role === 'TECHNICIAN' && <TechnicianToday />}
+      {(user.role === 'ADMIN' || user.role === 'MANAGER') && <OfficeSnapshot />}
 
       <section className="rounded-lg border border-slate-200 bg-white p-5">
         <div className="mb-3 flex items-center justify-between">

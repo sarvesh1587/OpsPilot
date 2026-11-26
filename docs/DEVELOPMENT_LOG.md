@@ -612,3 +612,19 @@ answer; applied to invitations); D-024 pagination rules.
 - Browser (Priya): second invoice for WO-000001 refused "already has an invoice"; blank draft with 1 × 4,500.00 labour +
   1.5 × 420.00 part at 18% → server total 6,053.40 (5,130.00 + 923.40); issued as INV-000002; paying 999,999 refused
   "more than the balance due 6053.40"; 2,000.00 by bank transfer recorded; Void no longer offered.
+
+## 2026-11-26: Milestone 25, reports
+
+**Done**
+- `/app/reports`: period (this month, last 30 days, this year, custom), operations, revenue by month, money owed today
+  with ageing buckets, technicians, inventory value and most used parts. Office dashboard shows four of these numbers
+  for this month with links. Every figure is the reports API's (D-043); averages with nothing to average show "–",
+  not 0.
+
+**Verified**
+- `tsc`, `oxlint` clean; `vitest` 37 passed (new: "this month" asked for in the organization's zone at 01:30 IST on the
+  26th while it is still the 25th in UTC; averages formatted; empty revenue message).
+- Browser (Priya): dashboard numbers and reports page render with no errors; demo figures match what was created
+  today (2 invoices 8,650.58 incl. 1,319.58 tax; 3,000.00 collected; 5,650.58 outstanding, not yet due); custom period
+  with From after To is caught before any request. Times on site show "under 1 min" for the demo jobs that were
+  started and completed seconds apart.

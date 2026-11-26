@@ -30,7 +30,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 22 | Equipment (assets) screens for the office, also on the customer page | **Done** (2026-11-26) |
 | 23 | Inventory screens: stock (receive, transfer, adjust), items, stores and vans, ledger | **Done** (2026-11-26) |
 | 24 | Billing screens: invoices, drafts from jobs or blank, line editor, issue, payments, void | **Done** (2026-11-26) |
-| 25+ | Frontend screens: reports, platform tenants | Next |
+| 25 | Reports screen and office dashboard numbers | **Done** (2026-11-26) |
+| 26 | Platform screens: organizations (SUPER_ADMIN) | Next |
 | 16 | AWS deployment with Terraform | **Done as code** (2026-11-26): validated + offline tests; **not applied** (needs an AWS account and your go-ahead) |
 
 Frontend layouts (Platform Admin, Employee, Technician mobile, Customer portal) are built alongside
