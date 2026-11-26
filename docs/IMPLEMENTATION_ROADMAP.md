@@ -28,7 +28,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 20 | Technician app (phone-first): my jobs, accept/decline/start/complete, parts, my schedule | **Done** (2026-11-26) |
 | 21 | Customer portal: requests (new, follow, cancel), visits, equipment, invoices | **Done** (2026-11-26) |
 | 22 | Equipment (assets) screens for the office, also on the customer page | **Done** (2026-11-26) |
-| 23+ | Frontend screens: inventory, billing, reports, platform tenants | Next |
+| 23 | Inventory screens: stock (receive, transfer, adjust), items, stores and vans, ledger | **Done** (2026-11-26) |
+| 24+ | Frontend screens: billing, reports, platform tenants | Next |
 | 16 | AWS deployment with Terraform | **Done as code** (2026-11-26): validated + offline tests; **not applied** (needs an AWS account and your go-ahead) |
 
 Frontend layouts (Platform Admin, Employee, Technician mobile, Customer portal) are built alongside

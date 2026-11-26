@@ -22,6 +22,11 @@ export function toProblem(error: unknown): ApiProblem {
       retryAfterSeconds: Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
     }
   }
+  if (!isAxiosError(error)) {
+    // Not an HTTP failure: a bug or a response that didn't match its schema. Say so instead of blaming the network.
+    console.error(error)
+    return { status: 0, code: 'CLIENT_ERROR', detail: 'Something went wrong on this screen. Reload the page and try again.', fieldErrors: [], retryAfterSeconds: null }
+  }
   return {
     status: 0,
     code: 'NETWORK_ERROR',

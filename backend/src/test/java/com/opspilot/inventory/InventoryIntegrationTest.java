@@ -130,6 +130,7 @@ class InventoryIntegrationTest {
         send(manager, "/api/v1/inventory/receipts", receipt(store, filter, "10"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.movements[0].type").value("RECEIPT"))
+                .andExpect(jsonPath("$.movements[0].id").isNotEmpty()) // the ledger row's real id, not null
                 .andExpect(jsonPath("$.movements[0].balanceAfter").value(10));
         send(manager, "/api/v1/inventory/transfers", """
                 {"fromWarehouseId":"%s","toWarehouseId":"%s","itemId":"%s","quantity":4}""".formatted(store, van, filter))

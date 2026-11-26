@@ -1,5 +1,5 @@
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { loginErrorMessage } from '@/shared/auth/loginErrors'
 
 function httpError(status: number, headers: Record<string, string> = {}, data: unknown = {}) {
@@ -21,6 +21,11 @@ describe('loginErrorMessage', () => {
   })
 
   it('reports a network failure', () => {
-    expect(loginErrorMessage(new Error('Network Error'))).toBe('Cannot reach the server. Check your connection.')
+    expect(loginErrorMessage(new AxiosError('Network Error', 'ERR_NETWORK'))).toBe('Cannot reach the server. Check your connection.')
+  })
+
+  it('does not blame the network for a bug on the page', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(loginErrorMessage(new TypeError('x is undefined'))).toMatch(/went wrong on this screen/)
   })
 })

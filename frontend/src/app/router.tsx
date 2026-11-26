@@ -15,6 +15,7 @@ import { PortalInvoicePage, PortalInvoicesPage } from '@/features/portal/compone
 import { NewPortalRequestPage, PortalRequestPage, PortalRequestsPage } from '@/features/portal/components/PortalRequestsPage'
 import { PortalVisitPage, PortalVisitsPage } from '@/features/portal/components/PortalVisitsPage'
 import { AssetDetailPage, AssetsPage } from '@/features/assets/components/AssetsPage'
+import { InventoryLayout, ItemsPage, MovementsPage, StockPage, WarehousesPage } from '@/features/inventory/components/InventoryPages'
 import { NotificationsPage } from '@/features/notifications/components/NotificationsPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage'
@@ -49,6 +50,17 @@ export const router = createBrowserRouter([
       { path: 'employees', element: <RequireRole roles={OFFICE}><EmployeesPage /></RequireRole> },
       { path: 'assets', element: <RequireRole roles={OFFICE}><AssetsPage /></RequireRole> },
       { path: 'assets/:id', element: <RequireRole roles={OFFICE}><AssetDetailPage /></RequireRole> },
+      {
+        path: 'inventory',
+        element: <RequireRole roles={OFFICE}><InventoryLayout /></RequireRole>,
+        children: [
+          { index: true, element: <Navigate to="stock" replace /> },
+          { path: 'stock', element: <StockPage /> },
+          { path: 'items', element: <ItemsPage /> },
+          { path: 'warehouses', element: <WarehousesPage /> },
+          { path: 'movements', element: <MovementsPage /> },
+        ],
+      },
       { path: 'service-requests', element: <RequireRole roles={OFFICE}><ServiceRequestsPage /></RequireRole> },
       { path: 'service-requests/:id', element: <RequireRole roles={OFFICE}><ServiceRequestDetailPage /></RequireRole> },
       { path: 'work-orders', element: <RequireRole roles={OFFICE}><WorkOrdersPage /></RequireRole> },

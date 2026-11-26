@@ -577,3 +577,24 @@ answer; applied to invitations); D-024 pagination rules.
 - Browser (Ravi): add "Lobby AC 2" with serial `dk-50-0001` → backend `409` "already exists" shown (case-insensitive
   match with DK-50-0001); with a new serial → created; retire → notice shown and it disappears from the customer's
   in-use list.
+
+## 2026-11-26: Milestone 23, inventory screens (+ one backend fix)
+
+**Done**
+- `/app/inventory/stock` (filter by store/van, item, low stock; Receive, Transfer, Adjust dialogs), `/items` (search,
+  new, edit price/reorder level/status), `/warehouses` (stores and vans, new, edit), `/movements` (ledger with filters).
+  `?itemId=` opens the stock list filtered, which is where the low-stock notification points.
+- **Backend bug found by the browser check:** receipts, adjustments and transfers answered with `"id": null` for the
+  ledger rows they had just written (the id was generated inside `StockLedger.apply` and thrown away). `apply` now
+  returns the row's id with the balance; `InventoryIntegrationTest` asserts the id is present.
+- Frontend: an error that is not an HTTP failure (bug, response not matching its schema) now says "Something went
+  wrong on this screen" and is logged, instead of the misleading "Cannot reach the server" (that's how the bug above
+  first looked).
+
+**Verified**
+- `InventoryIntegrationTest` 9/9; `tsc`, `oxlint` clean; `vitest` 34 passed (new: stock list honours `?itemId=`; transfer
+  needs two different places and a positive amount; network vs client error message).
+- Browser (Ravi): low-stock notification opens the filtered stock list; receive 10 filters with a note; transfer 50 kg
+  from a van holding 3 refused "Not enough stock: 3 available, 50 requested"; duplicate SKU `flt-200` refused; new item
+  created; ledger shows receipts, adjustments and the part used on WO-000001. (The demo ledger has several identical
+  "PO 4411" receipts: the check script was re-run while being fixed. One adjustment says so in its reason.)

@@ -41,15 +41,20 @@ class StockLedger {
     }
 
     /** Applies the change and writes the ledger row. Returns the new balance. 422 if stock would go below zero. */
-    BigDecimal apply(Entry e) {
+    /** The ledger row written: its id and the stock level right after it. */
+    record Applied(UUID movementId, BigDecimal balanceAfter) {
+    }
+
+    Applied apply(Entry e) {
         BigDecimal balance = e.change().signum() > 0 ? add(e) : deduct(e);
+        UUID id = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO stock_movements (id, tenant_id, warehouse_id, item_id, type, quantity_change, balance_after,
                                              work_order_id, transfer_id, note, created_at, created_by)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, UUID.randomUUID(), e.tenantId(), e.warehouseId(), e.itemId(), e.type().name(), e.change(), balance,
+                """, id, e.tenantId(), e.warehouseId(), e.itemId(), e.type().name(), e.change(), balance,
                 e.workOrderId(), e.transferId(), e.note(), Timestamp.from(e.at()), e.by());
-        return balance;
+        return new Applied(id, balance);
     }
 
     private BigDecimal add(Entry e) {

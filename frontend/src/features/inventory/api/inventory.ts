@@ -97,3 +97,45 @@ export function useInventoryMutation<I, O>(fn: (i: I) => Promise<O>) {
     },
   })
 }
+
+/** Active items for dropdowns (first 200 by SKU). */
+export function useItemOptions() {
+  return useQuery({
+    queryKey: ['inventory', 'items', 'options'],
+    queryFn: async () =>
+      pageSchema(itemSchema).parse((await httpClient.get('/v1/inventory/items', { params: { status: 'ACTIVE', size: 200, sort: 'sku,asc' } })).data).content,
+  })
+}
+
+export interface ItemInput { sku: string; name: string; unit: string; unitPrice: number; reorderLevel: number | null }
+export interface WarehouseInput { code: string; name: string; type: 'WAREHOUSE' | 'VAN'; address: string | null }
+
+export const useSaveItem = () =>
+  useInventoryMutation(async ({ item, input, status }: { item?: Item; input: ItemInput; status?: 'ACTIVE' | 'INACTIVE' }) =>
+    itemSchema.parse(
+      (item
+        ? await httpClient.put(`/v1/inventory/items/${item.id}`, { ...input, status: status ?? item.status, version: item.version })
+        : await httpClient.post('/v1/inventory/items', input)
+      ).data,
+    ),
+  )
+
+export const useSaveWarehouse = () =>
+  useInventoryMutation(async ({ w, input, status }: { w?: Warehouse; input: WarehouseInput; status?: 'ACTIVE' | 'INACTIVE' }) =>
+    warehouseSchema.parse(
+      (w
+        ? await httpClient.put(`/v1/inventory/warehouses/${w.id}`, { ...input, status: status ?? w.status, version: w.version })
+        : await httpClient.post('/v1/inventory/warehouses', input)
+      ).data,
+    ),
+  )
+
+export type StockMove =
+  | { kind: 'receipt'; warehouseId: string; itemId: string; quantity: number; note: string | null }
+  | { kind: 'adjustment'; warehouseId: string; itemId: string; quantityChange: number; reason: string }
+  | { kind: 'transfer'; fromWarehouseId: string; toWarehouseId: string; itemId: string; quantity: number; note: string | null }
+
+export const useStockMove = () =>
+  useInventoryMutation(async ({ kind, ...body }: StockMove) =>
+    z.object({ movements: z.array(movementSchema) }).parse((await httpClient.post(`/v1/inventory/${kind}s`, body)).data),
+  )

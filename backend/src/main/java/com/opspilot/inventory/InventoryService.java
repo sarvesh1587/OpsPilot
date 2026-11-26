@@ -198,8 +198,9 @@ public class InventoryService {
     private StockChange change(UUID tenantId, List<StockLedger.Entry> entries) {
         List<Movement> written = new ArrayList<>();
         for (StockLedger.Entry e : entries) {
-            BigDecimal balance = ledger.apply(e);
-            written.add(new Movement(null, e.type(), null, null, e.change(), balance, e.workOrderId(), e.transferId(),
+            StockLedger.Applied applied = ledger.apply(e);
+            written.add(new Movement(applied.movementId(), e.type(), null, null, e.change(), applied.balanceAfter(),
+                    e.workOrderId(), e.transferId(),
                     e.note(), e.by(), e.at()));
         }
         return new StockChange(withRefs(tenantId, written,
