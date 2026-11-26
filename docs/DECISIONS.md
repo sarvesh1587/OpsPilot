@@ -381,7 +381,7 @@ the number is for humans.
   environment to `smtp` is a deployment decision for Sarvesh.
 - Delivery is **at-least-once**: if the app dies after the SMTP server accepted a mail but before the commit, that mail is
   sent again. Acceptable for notifications.
-- **Invitation emails are not sent yet.** Invitation tokens are stored only as hashes (D-021), so the raw link exists only
+- **Invitation emails are not sent yet.** Invitation tokens are stored only as hashes (D-022), so the raw link exists only
   in the API response; putting it in the outbox would store a usable secret in plain text. Options for later: encrypt the
   outbox body, or create the token at send time. Until then the admin shares the link as before.
 - The worker's claim query is the only query that is not filtered by tenant; it is infrastructure, not a user request, and
@@ -430,7 +430,7 @@ the number is for humans.
   Key = what the caller typed: organization code + email (or "platform" + email), lower-cased, stored as SHA-256. A correct
   login clears the key. All three numbers are configuration (`opspilot.auth.login-throttle.*`).
 - **No enumeration:** the key doesn't depend on whether the account exists, so unknown accounts lock exactly like real
-  ones (tested). The 401 message stays the same for every failure (D-019).
+  ones (tested). The 401 message stays the same for every failure (see `AuthService.INVALID_CREDENTIALS`).
 - **Trade-off:** someone who knows a user's email can lock that user out for 15 minutes. Accepted (short lock, the user can
   still reset via an admin). Per-IP limits are the usual complement, but behind a load balancer the client IP must come
   from a trusted proxy header; that belongs with the deployment (Milestone 15/16).

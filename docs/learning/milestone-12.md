@@ -80,7 +80,7 @@ void markFailed(String error, Instant at) {
 
 - `OPSPILOT_MAIL_MODE=log` default: email sirf log hota hai (`r***@coolair.in`, subject), body kabhi nahi. Row pe
   `sent_via = LOG` likha jaata hai, taaki koi galti se na samjhe ki email gaya.
-- Invitation link email mein nahi bheja: token DB mein sirf hash hai (D-021). Raw link outbox mein daalna = plain-text secret
+- Invitation link email mein nahi bheja: token DB mein sirf hash hai (D-022). Raw link outbox mein daalna = plain-text secret
   database mein. Security vs convenience ka real trade-off.
 - Notification `link` sirf relative path (`CHECK (link LIKE '/%')`): koi `https://evil.example` link nahi bana sakta.
 
