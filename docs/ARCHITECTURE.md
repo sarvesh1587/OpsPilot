@@ -131,6 +131,18 @@ frontend/src
                           guards), ui/ (form fields, buttons, alerts)
 ```
 
+Screens per role (Milestones 18-26), all under `/app` unless noted:
+
+| Role | Screens |
+|------|---------|
+| ADMIN, MANAGER | dashboard numbers, service requests, work orders, week schedule, customers (+ their equipment and portal logins), equipment, inventory (stock, items, stores/vans, ledger), invoices, reports, employees |
+| TECHNICIAN (phone-first) | today, my jobs (accept/decline/start/complete, parts), my schedule |
+| CUSTOMER | service requests, visits, equipment, invoices (`/app/portal/...`) |
+| SUPER_ADMIN | organizations (`/platform`) |
+
+Notification links from the backend (`/technician/jobs/..`, `/portal/..`, `/inventory/stock?itemId=`) are these routes
+under `/app`. All dates and times use the organization's time zone (D-058). Amounts are always the server's (D-038, D-062).
+
 Session (D-054): access token only in memory, refresh token only in the HttpOnly cookie, one shared refresh call.
 Backend authorization is the source of truth. Frontend route guards are only UX.
 

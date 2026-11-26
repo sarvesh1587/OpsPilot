@@ -3,7 +3,7 @@
 Multi-tenant **Field Service Management SaaS** platform for service organizations
 (AC maintenance, elevator maintenance, industrial machinery repair, ...).
 
-> Status: **Milestones 0-18 complete** (Milestone 16 = AWS Terraform, written and tested offline, not applied; Milestone 17 = frontend login and app shell; Milestone 18 = backend gaps + employee/customer screens) (foundation, identity schema, authentication, tenant onboarding, employee management, customers, assets, service requests, work orders, scheduling, inventory, billing, notifications, reporting, hardening, CI/containers/observability, AWS infrastructure code; backend).
+> Status: **Milestones 0-26 complete.** Backend: every feature (auth, organizations, employees, customers, equipment, service requests, work orders, scheduling, inventory, billing, notifications, reports, hardening, CI/containers/observability). Frontend: a screen for every feature, for all five roles (office, technician on a phone, customer portal, platform admin). AWS Terraform is written and tested offline, **not applied**.
 > Business modules not started yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Repository layout
@@ -94,7 +94,7 @@ Open http://localhost:5173. The "Backend connection" card turns green when the b
 cd backend && ./mvnw test        # integration tests; needs Docker running (Testcontainers)
 cd frontend && npm run build     # TypeScript type check + production build
 cd frontend && npm run lint      # oxlint
-cd frontend && npm test          # Vitest unit tests (session refresh, guards, login page)
+cd frontend && npm test          # Vitest component and unit tests
 ```
 
 ### 6. Run everything in containers (optional)
@@ -139,3 +139,11 @@ Metrics are served on port 8081 inside the compose network only (`/actuator/prom
 | [docs/learning/milestone-16.md](docs/learning/milestone-16.md) | Terraform basics, AWS networking and security groups, secrets outside state, offline infra tests |
 | [docs/learning/milestone-17.md](docs/learning/milestone-17.md) | Access token in memory, single-flight refresh, route guards, React Testing Library |
 | [docs/learning/milestone-18.md](docs/learning/milestone-18.md) | Deadlock test, safe token cleanup, secrets-free invitation emails, list/detail/dialog screens |
+| [docs/learning/milestone-19.md](docs/learning/milestone-19.md) | Office screens for requests, jobs and the week board; time zones |
+| [docs/learning/milestone-20.md](docs/learning/milestone-20.md) | Phone-first technician app |
+| [docs/learning/milestone-21.md](docs/learning/milestone-21.md) | Customer portal, IDOR, money formatting |
+| [docs/learning/milestone-22.md](docs/learning/milestone-22.md) | Equipment screens |
+| [docs/learning/milestone-23.md](docs/learning/milestone-23.md) | Inventory screens and the bug a browser test caught |
+| [docs/learning/milestone-24.md](docs/learning/milestone-24.md) | Billing screens: drafts, issue, payments |
+| [docs/learning/milestone-25.md](docs/learning/milestone-25.md) | Reports |
+| [docs/learning/milestone-26.md](docs/learning/milestone-26.md) | Platform organizations screens |

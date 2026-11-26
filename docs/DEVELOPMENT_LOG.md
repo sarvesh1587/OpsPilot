@@ -644,3 +644,7 @@ answer; applied to invitations); D-024 pagination rules.
   reactivated → Ravi signs in again.
 
 With this, every backend feature has a screen. The frontend checklist from Milestone 17 is complete.
+
+**Full check after Milestones 19-26 (2026-11-26):** `./mvnw verify` 164 tests, 0 failures (the backend changes of this
+run: tenant time zone in the session user, notification time text, ledger ids in stock-change responses; each covered
+by an assertion in an existing test). Frontend: `tsc`, `oxlint` clean, `vitest` 38 passed.
