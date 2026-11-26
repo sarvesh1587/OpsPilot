@@ -35,6 +35,12 @@ export function navFor(role: Role): NavItem[] {
           { to: '/app/employees', label: 'Employees', icon: Users },
         ]
       : []),
+    ...(role === 'TECHNICIAN'
+      ? [
+          { to: '/app/technician/jobs', label: 'My jobs', icon: Wrench },
+          { to: '/app/technician/schedule', label: 'My schedule', icon: CalendarDays },
+        ]
+      : []),
     { to: '/app/notifications', label: 'Notifications', icon: Bell },
   ]
 }

@@ -529,3 +529,21 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Next**
 - Technician app, customer portal, assets, inventory, billing, reports, platform tenants screens.
+
+## 2026-11-26: Milestone 20, technician app
+
+**Done**
+- `/app/technician/jobs` (To do / In progress / Done tabs, "Needs your answer"), `/app/technician/jobs/:id` (when, customer
+  with call and map links, equipment, teammates; Accept / Decline with reason / Start / Complete with notes; parts used,
+  add from a store or van, return), `/app/technician/schedule` (next 14 days by day). Routes match the links the backend
+  already puts in notifications. Technician dashboard shows jobs waiting for an answer and today's visits (D-060).
+- Shared inventory API module (`features/inventory/api`) for this and the inventory screens.
+- Backend: the "job scheduled" notification now states the time in the organization's zone instead of raw UTC
+  (`NotificationListeners`, test asserts "1 Dec 2026, 15:30-17:30 (Asia/Kolkata)" for 10:00Z).
+
+**Verified**
+- `NotificationIntegrationTest` 8/8; `tsc`, `oxlint` clean; `vitest` 28 passed (new: accept call, `tel:` link, time in org
+  zone, parts dialog offers only active stores and items in stock and sends the chosen amount, 404 message).
+- Browser (iPhone 13 profile, Tara): accept → start → add 9 filters refused "Not enough stock: 4 available, 9 requested" →
+  add 2 → parts value 701.00 → complete with notes; dashboard shows today's 16:00-17:30 visit and "1 new job needs your
+  answer"; manager opening `/app/technician/jobs` is sent to the dashboard.

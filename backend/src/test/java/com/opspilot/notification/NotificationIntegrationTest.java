@@ -149,6 +149,9 @@ class NotificationIntegrationTest {
         String body = mockMvc.perform(get("/api/v1/notifications").header("Authorization", taraToken))
                 .andExpect(jsonPath("$.content.length()").value(2))
                 .andExpect(jsonPath("$.content[0].type").value("JOB_SCHEDULED"))
+                // 10:00Z is 15:30 in India: the text uses the organization's zone, not UTC
+                .andExpect(jsonPath("$.content[0].body").value(
+                        "WO-000001 (Service visit) is scheduled for 1 Dec 2026, 15:30-17:30 (Asia/Kolkata)."))
                 .andExpect(jsonPath("$.content[1].type").value("JOB_ASSIGNED"))
                 .andExpect(jsonPath("$.content[1].title").value("New job WO-000001"))
                 .andExpect(jsonPath("$.content[1].link").value("/technician/jobs/" + wo))

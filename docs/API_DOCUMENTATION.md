@@ -573,6 +573,8 @@ Any organization user (ADMIN, MANAGER, TECHNICIAN, CUSTOMER); always the caller'
 
 Types: JOB_ASSIGNED, JOB_SCHEDULED, SERVICE_REQUEST_APPROVED, SERVICE_REQUEST_REJECTED, JOB_COMPLETED, INVOICE_ISSUED,
 LOW_STOCK. Who gets which: D-042. `link` is a frontend route (always starts with `/`).
+Times inside texts are in the organization's time zone, e.g. `scheduled for 1 Dec 2026, 15:30-17:30 (Asia/Kolkata)`
+(since Milestone 20; older notifications keep their UTC text). The web app opens `link` under `/app`.
 
 ## 15. Reports (Live since Milestone 13)
 

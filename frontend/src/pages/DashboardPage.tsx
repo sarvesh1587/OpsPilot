@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
 import { BackendStatusCard } from '@/features/system/components/BackendStatusCard'
 import { useNotifications } from '@/features/notifications/api/notifications'
+import { TechnicianToday } from '@/features/technician/components/TechnicianToday'
 import { useSessionUser } from '@/shared/auth/AuthProvider'
 
 const intro: Record<string, string> = {
   ADMIN: 'You manage the organization: people, customers, jobs, billing and settings.',
   MANAGER: 'You run day-to-day operations: service requests, work orders, scheduling and stock.',
-  TECHNICIAN: 'Your assigned jobs and schedule will appear here.',
+  TECHNICIAN: 'Your jobs for today and anything waiting for your answer.',
   CUSTOMER: 'Your equipment, service requests and invoices will appear here.',
 }
 
@@ -22,6 +23,8 @@ export function DashboardPage() {
         <h1 className="text-2xl font-bold">Hello, {user.fullName.split(' ')[0]}</h1>
         <p className="mt-1 text-slate-600">{intro[user.role]}</p>
       </div>
+
+      {user.role === 'TECHNICIAN' && <TechnicianToday />}
 
       <section className="rounded-lg border border-slate-200 bg-white p-5">
         <div className="mb-3 flex items-center justify-between">

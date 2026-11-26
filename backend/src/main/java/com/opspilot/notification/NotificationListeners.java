@@ -1,9 +1,12 @@
 package com.opspilot.notification;
 
 import java.math.BigDecimal;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 import org.springframework.context.event.EventListener;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import com.opspilot.billing.InvoiceIssuedEvent;
 import com.opspilot.customer.CustomerDirectory;
@@ -19,12 +22,17 @@ import com.opspilot.workorder.WorkOrderEvents;
 @Component
 class NotificationListeners {
 
+    private static final DateTimeFormatter DAY_TIME = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH);
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
+
     private final NotificationService notifications;
     private final CustomerDirectory customers;
+    private final JdbcTemplate jdbc;
 
-    NotificationListeners(NotificationService notifications, CustomerDirectory customers) {
+    NotificationListeners(NotificationService notifications, CustomerDirectory customers, JdbcTemplate jdbc) {
         this.notifications = notifications;
         this.customers = customers;
+        this.jdbc = jdbc;
     }
 
     @EventListener
@@ -37,10 +45,18 @@ class NotificationListeners {
     @EventListener
     void on(WorkOrderEvents.Scheduled e) {
         notifications.toUsers(e.tenantId(), e.technicianIds(), new Message(NotificationType.JOB_SCHEDULED,
-                e.reference() + " scheduled", e.reference() + " (" + e.title() + ") is scheduled from "
-                        + DateTimeFormatter.ISO_INSTANT.format(e.start()) + " to "
-                        + DateTimeFormatter.ISO_INSTANT.format(e.end()) + " (UTC).",
+                e.reference() + " scheduled", e.reference() + " (" + e.title() + ") is scheduled for "
+                        + visit(e) + ".",
                 "/technician/jobs/" + e.workOrderId()));
+    }
+
+    /** "27 Nov 2026, 10:00-12:00 (Asia/Kolkata)": people read local times, in the organization's zone (D-058). */
+    private String visit(WorkOrderEvents.Scheduled e) {
+        ZoneId zone = ZoneId.of(jdbc.queryForObject("SELECT time_zone FROM tenants WHERE id = ?", String.class, e.tenantId()));
+        var start = e.start().atZone(zone);
+        var end = e.end().atZone(zone);
+        String until = start.toLocalDate().equals(end.toLocalDate()) ? TIME.format(end) : DAY_TIME.format(end);
+        return DAY_TIME.format(start) + "-" + until + " (" + zone.getId() + ")";
     }
 
     @EventListener

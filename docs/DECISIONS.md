@@ -588,3 +588,12 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   `GET /v1/schedule` covers it, works on a phone with horizontal scroll, and costs no dependency. Scheduling is done on
   the work order (one dialog), where the version check and the double-booking rule already live.
 - Rows: every active technician, anyone on a visit that week, and a "Nobody assigned" row so unstaffed visits stand out.
+
+### D-060 Technician screens are phone-first
+- Technicians work on site with one hand on a phone. The main action of each state (Accept, Start, Complete) sits in a
+  bar fixed to the bottom of the screen; on a desktop it falls back into the page.
+- One button per state, driven by the server's view of the job (`status` + `myAssignment`); the server still checks
+  every action under a row lock, so a stale screen can only get a clear error, not a wrong state.
+- Phone number is a `tel:` link and the address opens a map search; no map SDK or API key.
+- Parts: pick the store or van first, then only items with stock there are offered (with the amount). The server
+  remains the judge ("Not enough stock: 4 available, 9 requested").
