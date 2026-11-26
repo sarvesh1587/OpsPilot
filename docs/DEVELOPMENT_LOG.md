@@ -598,3 +598,17 @@ answer; applied to invitations); D-024 pagination rules.
   from a van holding 3 refused "Not enough stock: 3 available, 50 requested"; duplicate SKU `flt-200` refused; new item
   created; ledger shows receipts, adjustments and the part used on WO-000001. (The demo ledger has several identical
   "PO 4411" receipts: the check script was re-run while being fixed. One adjustment says so in its reason.)
+
+## 2026-11-26: Milestone 24, billing screens
+
+**Done**
+- `/app/invoices` (search by number, status, only overdue; new draft from a finished job with a parts tax rate, or
+  blank for a customer) and `/app/invoices/:id` (draft line editor for labour/parts/other with item picker, currency,
+  notes; issue with dates; record payment with balance prefilled; void with reason; payments list) (D-062).
+
+**Verified**
+- `tsc`, `oxlint` clean; `vitest` 36 passed (new: draft save sends numbers and no totals; payment over the balance shows
+  the server's message).
+- Browser (Priya): second invoice for WO-000001 refused "already has an invoice"; blank draft with 1 × 4,500.00 labour +
+  1.5 × 420.00 part at 18% → server total 6,053.40 (5,130.00 + 923.40); issued as INV-000002; paying 999,999 refused
+  "more than the balance due 6053.40"; 2,000.00 by bank transfer recorded; Void no longer offered.

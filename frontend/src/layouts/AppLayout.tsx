@@ -34,6 +34,7 @@ export function navFor(role: Role): NavItem[] {
           { to: '/app/customers', label: 'Customers', icon: Building2 },
           { to: '/app/assets', label: 'Equipment', icon: AirVent },
           { to: '/app/inventory', label: 'Inventory', icon: Package },
+          { to: '/app/invoices', label: 'Invoices', icon: Receipt },
           { to: '/app/employees', label: 'Employees', icon: Users },
         ]
       : []),

@@ -607,3 +607,12 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   API already leaves them out).
 - Money is shown with `Intl.NumberFormat` in the invoice's currency; the frontend never adds amounts up, it shows the
   server's totals (D-038).
+
+### D-062 Invoice drafts: the screen edits lines, the server owns every amount
+- The draft editor keeps quantities and prices as text while typing and sends numbers on save; it never shows a total
+  it worked out itself. After saving, the page shows the server's subtotal, tax and total (D-038), with a note while
+  there are unsaved changes. This avoids two different totals for the same invoice.
+- A draft is saved as a whole (PUT replaces all lines with the `version`), matching the API.
+- Issue / record payment / void are separate confirmations because issuing assigns the number and notifies the
+  customer, and payments can't be removed. "Void" is only offered while nothing has been paid (the API refuses
+  otherwise).
