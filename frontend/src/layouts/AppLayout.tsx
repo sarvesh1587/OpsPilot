@@ -1,4 +1,4 @@
-import { Bell, Building2, CalendarDays, ClipboardList, Inbox, LayoutDashboard, LogOut, Menu, Users, Wrench, X, type LucideIcon } from 'lucide-react'
+import { Bell, Building2, CalendarDays, ClipboardList, Inbox, LayoutDashboard, LogOut, Menu, Receipt, Users, Wrench, X, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'
@@ -39,6 +39,14 @@ export function navFor(role: Role): NavItem[] {
       ? [
           { to: '/app/technician/jobs', label: 'My jobs', icon: Wrench },
           { to: '/app/technician/schedule', label: 'My schedule', icon: CalendarDays },
+        ]
+      : []),
+    ...(role === 'CUSTOMER'
+      ? [
+          { to: '/app/portal/requests', label: 'Service requests', icon: Inbox },
+          { to: '/app/portal/work-orders', label: 'Visits', icon: ClipboardList },
+          { to: '/app/portal/equipment', label: 'Equipment', icon: Wrench },
+          { to: '/app/portal/invoices', label: 'Invoices', icon: Receipt },
         ]
       : []),
     { to: '/app/notifications', label: 'Notifications', icon: Bell },

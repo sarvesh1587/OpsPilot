@@ -597,3 +597,13 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 - Phone number is a `tel:` link and the address opens a map search; no map SDK or API key.
 - Parts: pick the store or van first, then only items with stock there are offered (with the amount). The server
   remains the judge ("Not enough stock: 4 available, 9 requested").
+
+### D-061 Customer portal: the server decides whose data it is
+- No portal call sends a customer id. Every `/portal/...` endpoint works out the customer from the token (D-027), so a
+  customer can't ask for someone else's data even by editing requests in the browser. The portal screens never read
+  staff endpoints; a customer typing an office URL is sent back to their home.
+- Customer wording, not internal states: "Visits" instead of work orders, "Not accepted" instead of REJECTED, "Still to
+  pay" instead of balance due. Internal notes, prices of parts on jobs and draft invoices never reach the portal (the
+  API already leaves them out).
+- Money is shown with `Intl.NumberFormat` in the invoice's currency; the frontend never adds amounts up, it shows the
+  server's totals (D-038).

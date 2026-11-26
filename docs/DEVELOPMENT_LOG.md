@@ -547,3 +547,20 @@ answer; applied to invitations); D-024 pagination rules.
 - Browser (iPhone 13 profile, Tara): accept → start → add 9 filters refused "Not enough stock: 4 available, 9 requested" →
   add 2 → parts value 701.00 → complete with notes; dashboard shows today's 16:00-17:30 visit and "1 new job needs your
   answer"; manager opening `/app/technician/jobs` is sent to the dashboard.
+
+## 2026-11-26: Milestone 21, customer portal
+
+**Done**
+- `/app/portal/requests` (+ `/new`, `/:id` with cancel while waiting), `/app/portal/work-orders` (+ `/:id`, what was
+  done, technician names), `/app/portal/equipment` (warranty state), `/app/portal/invoices` (+ `/:id`, lines, payments,
+  still to pay, overdue). Routes match the links in customer notifications (D-061).
+- Shared: invoice schemas and `InvoiceLines` (cards on phones, table on wider screens, totals always visible),
+  `formatMoney`.
+
+**Verified**
+- `tsc`, `oxlint` clean; `vitest` 30 passed (new: portal request sends no customer id and hides retired equipment;
+  invoice detail shows server totals and balance).
+- Browser (iPhone 13, Meera of Hotel Lakeview; demo data: 2 assets and INV-000001 for WO-000001 created through the
+  API as the manager): equipment with warranty dates; request sent for the ice machine and it appears in the office
+  list for Ravi; completed visit shows the technician's notes; invoice total 2,597.18 (701.00 + 1,500.00 + 18% tax
+  396.18), 1,000.00 paid by UPI, 1,597.18 still to pay; customer typing `/app/customers` is sent home.

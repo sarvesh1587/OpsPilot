@@ -26,7 +26,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 18 | Backend gaps (transfer deadlock test, refresh-token cleanup, invitation emails) + employee and customer screens | **Done** (2026-11-26) |
 | 19 | Service request, work order and schedule screens (office) | **Done** (2026-11-26) |
 | 20 | Technician app (phone-first): my jobs, accept/decline/start/complete, parts, my schedule | **Done** (2026-11-26) |
-| 21+ | Frontend screens: customer portal, assets, inventory, billing, reports, platform tenants | Next |
+| 21 | Customer portal: requests (new, follow, cancel), visits, equipment, invoices | **Done** (2026-11-26) |
+| 22+ | Frontend screens: assets, inventory, billing, reports, platform tenants | Next |
 | 16 | AWS deployment with Terraform | **Done as code** (2026-11-26): validated + offline tests; **not applied** (needs an AWS account and your go-ahead) |
 
 Frontend layouts (Platform Admin, Employee, Technician mobile, Customer portal) are built alongside

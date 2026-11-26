@@ -49,6 +49,10 @@ const badgeTone: Record<string, string> = {
   OPEN: blue, IN_PROGRESS: amber, COMPLETED: green, PENDING: amber, ACCEPTED: green, DECLINED: red, REMOVED: grey,
   // priorities
   LOW: grey, MEDIUM: blue, HIGH: amber, URGENT: red,
+  // invoices
+  DRAFT: grey, ISSUED: blue, PARTIALLY_PAID: amber, PAID: green, VOID: grey, OVERDUE: red,
+  // warehouses
+  WAREHOUSE: grey, VAN: blue,
 }
 
 export function StatusBadge({ status }: { status: string }) {

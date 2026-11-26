@@ -8,7 +8,7 @@ const intro: Record<string, string> = {
   ADMIN: 'You manage the organization: people, customers, jobs, billing and settings.',
   MANAGER: 'You run day-to-day operations: service requests, work orders, scheduling and stock.',
   TECHNICIAN: 'Your jobs for today and anything waiting for your answer.',
-  CUSTOMER: 'Your equipment, service requests and invoices will appear here.',
+  CUSTOMER: 'Send a service request, follow visits to your site, and see your invoices.',
 }
 
 /** First screen after login. Real numbers come from later screens/reports; nothing here is invented. */

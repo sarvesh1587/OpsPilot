@@ -10,6 +10,10 @@ import { WorkOrdersPage } from '@/features/work-orders/components/WorkOrdersPage
 import { MyJobPage } from '@/features/technician/components/MyJobPage'
 import { MyJobsPage } from '@/features/technician/components/MyJobsPage'
 import { MySchedulePage } from '@/features/technician/components/MySchedulePage'
+import { PortalEquipmentPage } from '@/features/portal/components/PortalEquipmentPage'
+import { PortalInvoicePage, PortalInvoicesPage } from '@/features/portal/components/PortalInvoicesPage'
+import { NewPortalRequestPage, PortalRequestPage, PortalRequestsPage } from '@/features/portal/components/PortalRequestsPage'
+import { PortalVisitPage, PortalVisitsPage } from '@/features/portal/components/PortalVisitsPage'
 import { NotificationsPage } from '@/features/notifications/components/NotificationsPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage'
@@ -21,6 +25,7 @@ import { AnonymousOnly, RequireRole } from '@/shared/auth/guards'
 const TENANT_ROLES = ['ADMIN', 'MANAGER', 'TECHNICIAN', 'CUSTOMER'] as const
 const OFFICE = ['ADMIN', 'MANAGER'] as const
 const TECH = ['TECHNICIAN'] as const
+const CUST = ['CUSTOMER'] as const
 
 // Two areas: /platform (SUPER_ADMIN) and /app (organization users). Each later screen is a child route here.
 export const router = createBrowserRouter([
@@ -48,6 +53,14 @@ export const router = createBrowserRouter([
       { path: 'schedule', element: <RequireRole roles={OFFICE}><SchedulePage /></RequireRole> },
       { path: 'technician/jobs', element: <RequireRole roles={TECH}><MyJobsPage /></RequireRole> },
       { path: 'technician/jobs/:id', element: <RequireRole roles={TECH}><MyJobPage /></RequireRole> },
+      { path: 'portal/requests', element: <RequireRole roles={CUST}><PortalRequestsPage /></RequireRole> },
+      { path: 'portal/requests/new', element: <RequireRole roles={CUST}><NewPortalRequestPage /></RequireRole> },
+      { path: 'portal/requests/:id', element: <RequireRole roles={CUST}><PortalRequestPage /></RequireRole> },
+      { path: 'portal/work-orders', element: <RequireRole roles={CUST}><PortalVisitsPage /></RequireRole> },
+      { path: 'portal/work-orders/:id', element: <RequireRole roles={CUST}><PortalVisitPage /></RequireRole> },
+      { path: 'portal/invoices', element: <RequireRole roles={CUST}><PortalInvoicesPage /></RequireRole> },
+      { path: 'portal/invoices/:id', element: <RequireRole roles={CUST}><PortalInvoicePage /></RequireRole> },
+      { path: 'portal/equipment', element: <RequireRole roles={CUST}><PortalEquipmentPage /></RequireRole> },
       { path: 'technician/schedule', element: <RequireRole roles={TECH}><MySchedulePage /></RequireRole> },
       // screens that don't exist yet (e.g. a notification link to /app/inventory/stock) stay inside the layout
       { path: '*', element: <ComingSoonPage /> },
