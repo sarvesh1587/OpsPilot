@@ -14,6 +14,7 @@ import { PortalEquipmentPage } from '@/features/portal/components/PortalEquipmen
 import { PortalInvoicePage, PortalInvoicesPage } from '@/features/portal/components/PortalInvoicesPage'
 import { NewPortalRequestPage, PortalRequestPage, PortalRequestsPage } from '@/features/portal/components/PortalRequestsPage'
 import { PortalVisitPage, PortalVisitsPage } from '@/features/portal/components/PortalVisitsPage'
+import { AssetDetailPage, AssetsPage } from '@/features/assets/components/AssetsPage'
 import { NotificationsPage } from '@/features/notifications/components/NotificationsPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage'
@@ -46,6 +47,8 @@ export const router = createBrowserRouter([
       { path: 'customers', element: <RequireRole roles={OFFICE}><CustomersPage /></RequireRole> },
       { path: 'customers/:id', element: <RequireRole roles={OFFICE}><CustomerDetailPage /></RequireRole> },
       { path: 'employees', element: <RequireRole roles={OFFICE}><EmployeesPage /></RequireRole> },
+      { path: 'assets', element: <RequireRole roles={OFFICE}><AssetsPage /></RequireRole> },
+      { path: 'assets/:id', element: <RequireRole roles={OFFICE}><AssetDetailPage /></RequireRole> },
       { path: 'service-requests', element: <RequireRole roles={OFFICE}><ServiceRequestsPage /></RequireRole> },
       { path: 'service-requests/:id', element: <RequireRole roles={OFFICE}><ServiceRequestDetailPage /></RequireRole> },
       { path: 'work-orders', element: <RequireRole roles={OFFICE}><WorkOrdersPage /></RequireRole> },

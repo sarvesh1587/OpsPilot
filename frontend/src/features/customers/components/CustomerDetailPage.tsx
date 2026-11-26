@@ -1,3 +1,4 @@
+import { AssetsList } from '@/features/assets/components/AssetsPage'
 import { ArrowLeft, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -69,6 +70,11 @@ export function CustomerDetailPage() {
         <Info label="Phone" value={c.phone} />
         <Info label="Address" value={address} />
         <Info label="Internal notes" value={c.notes} />
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">Equipment</h2>
+        <AssetsList customer={{ id: c.id, name: c.name }} />
       </section>
 
       <LoginsSection customer={c} />

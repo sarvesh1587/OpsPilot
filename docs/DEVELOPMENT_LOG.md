@@ -564,3 +564,16 @@ answer; applied to invitations); D-024 pagination rules.
   API as the manager): equipment with warranty dates; request sent for the ice machine and it appears in the office
   list for Ravi; completed visit shows the technician's notes; invoice total 2,597.18 (701.00 + 1,500.00 + 18% tax
   396.18), 1,000.00 paid by UPI, 1,597.18 still to pay; customer typing `/app/customers` is sent home.
+
+## 2026-11-26: Milestone 22, equipment screens
+
+**Done**
+- `/app/assets` (search name/model/serial, in use/retired filter, add), `/app/assets/:id` (details, warranty state,
+  edit incl. moving to another customer, retire / put back in use). The same list sits on each customer's page with
+  the customer fixed. Form blocks a warranty ending before installation and sends empty fields as `null` (full PUT).
+
+**Verified**
+- `tsc`, `oxlint` clean; `vitest` 31 passed (new: asset form date rule and nulls).
+- Browser (Ravi): add "Lobby AC 2" with serial `dk-50-0001` → backend `409` "already exists" shown (case-insensitive
+  match with DK-50-0001); with a new serial → created; retire → notice shown and it disappears from the customer's
+  in-use list.
