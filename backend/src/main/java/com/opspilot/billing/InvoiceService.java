@@ -51,10 +51,12 @@ public class InvoiceService {
     private final TenantCounters counters;
     private final CurrentUserProvider currentUserProvider;
     private final Clock clock;
+    private final io.micrometer.core.instrument.MeterRegistry metrics;
 
     public InvoiceService(InvoiceRepository invoices, InvoicePaymentRepository payments, CustomerDirectory customers,
                           WorkOrderDirectory workOrders, PartsDirectory parts, TenantCounters counters,
-                          CurrentUserProvider currentUserProvider, Clock clock, ApplicationEventPublisher events) {
+                          CurrentUserProvider currentUserProvider, Clock clock, ApplicationEventPublisher events,
+                          io.micrometer.core.instrument.MeterRegistry metrics) {
         this.invoices = invoices;
         this.payments = payments;
         this.customers = customers;
@@ -64,6 +66,7 @@ public class InvoiceService {
         this.currentUserProvider = currentUserProvider;
         this.clock = clock;
         this.events = events;
+        this.metrics = metrics;
     }
 
     @Transactional
@@ -156,6 +159,8 @@ public class InvoiceService {
         }
         invoice.issue(counters.next(tenantId, COUNTER), r.issueDate(), r.dueDate(), me.userId(), clock.instant());
         Invoice saved = invoices.saveAndFlush(invoice);
+        // a count only: amounts are business data and differ by currency; reports (D-043) show them
+        metrics.counter("opspilot.invoices.issued").increment();
         events.publishEvent(new InvoiceIssuedEvent(tenantId, saved.getId(), saved.reference(), saved.getCustomerId(),
                 saved.getCurrency(), saved.getTotal(), saved.getDueDate()));
         return detail(tenantId, saved);

@@ -131,3 +131,11 @@ frontend/src
 ```
 
 Backend authorization is the source of truth. Frontend route guards are only UX.
+
+## 8. Running in containers and observability (Milestone 15)
+- One backend image (`backend/Dockerfile`), configured only through environment variables and the `prod` profile.
+- Two ports: **8080** API (behind the load balancer; `/livez` `/readyz` for its health checks) and **8081** management
+  (`/actuator/**`, Prometheus scrape), never public (D-046).
+- Metrics: Boot's HTTP/JVM/pool metrics + a few business counters without tenant labels (D-047). Logs: JSON (ECS) on
+  stdout, collected by whatever runs the container.
+- Local stack via Compose profiles (D-049); CI builds and tests everything but deploys nothing (D-050).

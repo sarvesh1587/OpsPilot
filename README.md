@@ -3,7 +3,7 @@
 Multi-tenant **Field Service Management SaaS** platform for service organizations
 (AC maintenance, elevator maintenance, industrial machinery repair, ...).
 
-> Status: **Milestones 0-14 complete** (foundation, identity schema, authentication, tenant onboarding, employee management, customers, assets, service requests, work orders, scheduling, inventory, billing, notifications, reporting, hardening; backend).
+> Status: **Milestones 0-15 complete** (foundation, identity schema, authentication, tenant onboarding, employee management, customers, assets, service requests, work orders, scheduling, inventory, billing, notifications, reporting, hardening, CI/containers/observability; backend).
 > Business modules not started yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Repository layout
@@ -12,8 +12,10 @@ Multi-tenant **Field Service Management SaaS** platform for service organization
 OpsPilot/
 ├── backend/          Spring Boot 4 (Java 21) modular monolith, Maven
 ├── frontend/         React 19 + TypeScript + Vite + Tailwind CSS
-├── infrastructure/   Local Docker Compose today; Terraform / CI later
-│   └── docker/docker-compose.yml
+├── infrastructure/   Local Docker Compose (profiles: db / app / observability); Terraform later
+│   ├── docker/docker-compose.yml
+│   └── observability/   Prometheus scrape config, Grafana datasource
+├── .github/workflows/ci.yml   CI: backend tests, frontend lint+build, image build (no deploy)
 ├── docs/             Architecture, decisions, roadmap, dev log, learning notes
 ├── .env.example      Template for local secrets (copy to .env, never commit .env)
 └── README.md
@@ -93,6 +95,19 @@ cd frontend && npm run build     # TypeScript type check + production build
 cd frontend && npm run lint      # oxlint
 ```
 
+### 6. Run everything in containers (optional)
+
+```bash
+# backend image (prod profile) + PostgreSQL; set JWT_SECRET in .env first
+docker compose --env-file .env -f infrastructure/docker/docker-compose.yml --profile app up -d --build
+curl http://localhost:8080/readyz          # {"status":"UP"}
+
+# + Prometheus (http://localhost:9090) and Grafana (http://localhost:3000, user admin, GRAFANA_ADMIN_PASSWORD from .env)
+docker compose --env-file .env -f infrastructure/docker/docker-compose.yml --profile app --profile observability up -d
+```
+
+Metrics are served on port 8081 inside the compose network only (`/actuator/prometheus`); the API port refuses them.
+
 ## Documentation
 
 | File | Purpose |
@@ -118,3 +133,4 @@ cd frontend && npm run lint      # oxlint
 | [docs/learning/milestone-12.md](docs/learning/milestone-12.md) | Notifications, domain events, transactional outbox, SKIP LOCKED worker, retries |
 | [docs/learning/milestone-13.md](docs/learning/milestone-13.md) | Reporting SQL, FILTER aggregates, time-zone day ranges, aging buckets |
 | [docs/learning/milestone-14.md](docs/learning/milestone-14.md) | Brute-force protection, REQUIRES_NEW, dead letters, when (not) to add Redis/Kafka |
+| [docs/learning/milestone-15.md](docs/learning/milestone-15.md) | Docker image layers, Compose profiles, Prometheus metrics and cardinality, CI pipeline |

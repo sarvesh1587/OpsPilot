@@ -1,0 +1,8 @@
+# Grafana starts with Prometheus already added as a data source (no clicking needed).
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true

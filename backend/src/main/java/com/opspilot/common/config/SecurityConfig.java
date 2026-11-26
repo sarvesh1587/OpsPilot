@@ -34,8 +34,13 @@ public class SecurityConfig {
      */
     private final HandlerExceptionResolver exceptionResolver;
 
-    public SecurityConfig(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver) {
+    /** Without a separate management port (local dev) metrics are not reachable at all. */
+    private final ManagementPort managementPort;
+
+    public SecurityConfig(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver,
+                          ManagementPort managementPort) {
         this.exceptionResolver = exceptionResolver;
+        this.managementPort = managementPort;
     }
 
     @Bean
@@ -63,7 +68,11 @@ public class SecurityConfig {
                         .accessDeniedHandler(toProblemDetail403))
                 .authorizeHttpRequests(auth -> auth
                         // public
-                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/livez", "/readyz").permitAll()
+                        // metrics: only when the request arrived on the separate management port, which is not
+                        // published to the internet (D-046). On the public port this falls through to denyAll.
+                        .requestMatchers(request -> managementPort.matches(request.getLocalPort())
+                                && "/actuator/prometheus".equals(request.getRequestURI())).permitAll()
                         .requestMatchers("/api/v1/system/ping").permitAll()
                         .requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout",
                                 "/api/v1/platform/auth/login").permitAll()

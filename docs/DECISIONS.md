@@ -450,3 +450,48 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 - Reason: each extra system is another thing to run, secure, back up and monitor, and to explain in an interview as "why".
   The honest answer for this project is "PostgreSQL already gives these guarantees at this size", and the table above is
   the plan if that stops being true.
+
+### D-046 Metrics on a separate management port
+- **Options:** (A) `/actuator/prometheus` on the API port behind a login or token, (B) a separate management port that is
+  never published to the internet. **Chosen: B** (prod profile: `management.server.port=8081`).
+- Prometheus scrapes from inside the network and can't easily do our JWT login; a separate port keeps metrics off the
+  public surface entirely. Defence in depth: `SecurityConfig` permits `/actuator/prometheus` only when the request
+  arrived on the real management port (`ManagementPort` learns it from the server start event, so random test ports work).
+  On the API port the path is denied (`401`), and without a management port (local dev) metrics are closed.
+- The load balancer still needs a health check on the API port: `/livez` and `/readyz` (Boot's probe "additional paths")
+  are public there and return only `UP`/`DOWN`. Health details are `never` in prod.
+
+### D-047 Business metrics without tenant labels
+- Counters: `opspilot.logins{result=success|failure|locked}`, `opspilot.emails{result=sent|retry|dead}`,
+  `opspilot.invoices.issued`, `opspilot.stock.low_alerts`. Plus what Boot gives for free (HTTP latency per route, JVM,
+  connection pool).
+- **No `tenant_id`, email or amount labels.** Each label value creates a new time series (cardinality): 1,000 tenants ×
+  every metric would overload Prometheus, and metrics are seen by operators who are not meant to see business data.
+  Per-tenant numbers belong in the tenant's own reports (D-043). Test asserts the scrape contains no email/org code.
+- Alert ideas (not wired yet): `failure`/`locked` logins rising sharply, any `dead` email, `/readyz` down.
+
+### D-048 Container image and production profile
+- Multi-stage `backend/Dockerfile`: JDK stage builds with the Maven wrapper (dependency layer cached by `pom.xml`), JRE
+  Alpine stage runs Boot's extracted layers (dependencies → loader → application, so a code change ships only the last,
+  small layer). Runs as a non-root user, `MaxRAMPercentage=75` (heap follows the container limit), `ExitOnOutOfMemoryError`
+  (let the orchestrator restart a broken JVM), `HEALTHCHECK` on `/livez`. Tests are not run in the image build; CI runs them.
+- `application-prod.yml`: JSON logs (ECS format, searchable by field), no stack traces or exception messages in error
+  responses, graceful shutdown (finish in-flight requests, 20 s), health details hidden. Secrets still only from env.
+- `server.forward-headers-strategy` is deliberately **not** set yet: trusting `X-Forwarded-*` is only safe when the app is
+  reachable solely through a proxy that overwrites them, otherwise any client can fake its IP. It is set with the real
+  load balancer in Milestone 16 (and enables the per-IP limits left open in D-044).
+
+### D-049 Compose profiles for the local stack
+- One compose file, three levels: plain `up` = PostgreSQL only (unchanged for IDE development), `--profile app` adds the
+  backend container, `--profile observability` adds Prometheus + Grafana (datasource provisioned from files).
+- Every port binds to `127.0.0.1`; the backend's 8081 is not published at all, Prometheus reaches it by service name.
+- Variables use `:-` instead of `:?` inside profiled services, because Compose checks `:?` even when the profile is off
+  (that broke the DB-only `up` in the first try). Instead the backend refuses a missing/short `JWT_SECRET`, and Grafana's
+  entrypoint refuses an empty admin password instead of silently using `admin/admin`.
+
+### D-050 CI with GitHub Actions (written, not yet run on GitHub)
+- `.github/workflows/ci.yml`: backend `./mvnw verify` on Temurin 21 (Testcontainers uses the runner's Docker), frontend
+  `npm ci` + lint + `tsc`/Vite build on Node 22, then a Docker image build. Read-only token, concurrency cancels old runs,
+  test reports uploaded only on failure.
+- **No push, no registry, no deploy** in CI yet: publishing an image needs a registry and credentials (Milestone 16), and
+  this repository has no GitHub remote. The file is verified locally only by YAML parse + running the same commands.

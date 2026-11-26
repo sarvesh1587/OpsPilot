@@ -388,3 +388,32 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - Per-IP limits (needs the trusted proxy header from the deployment), CAPTCHA after lockouts, admin "unlock" action.
+
+## 2026-11-26: Milestone 15, CI, containers, observability
+
+**Done**
+- Micrometer Prometheus registry; `/actuator/prometheus` only on the management port (`ManagementPort` + `SecurityConfig`),
+  `/livez` `/readyz` on the API port. Business counters for logins, emails, issued invoices, low-stock alerts (D-046, D-047).
+- `application-prod.yml` (management port 8081, ECS JSON logs, no stack traces, graceful shutdown) (D-048).
+- `backend/Dockerfile` (multi-stage, layered, non-root, healthcheck) + `.dockerignore`.
+- Compose profiles `app` and `observability` with `infrastructure/observability/` (Prometheus scrape config, Grafana
+  datasource provisioning); `.env.example` gains `GRAFANA_ADMIN_PASSWORD`, `BACKEND_PORT` (D-049).
+- `.github/workflows/ci.yml` (D-050), not pushed: the repository has no remote.
+
+**Verified**
+- `./mvnw verify`: 160 tests, 0 failures. New `ObservabilityIntegrationTest` (real servers on random API + management
+  ports: scrape 200 with `opspilot_logins_total{result="failure"}`, no email/org code in the output; API port 401 for the
+  scrape path, `/readyz` `/livez` 200).
+- Frontend `npm run lint` and `npm run build` pass.
+- Containers: backend image ran with the `prod` profile against Compose PostgreSQL. Docker health `healthy`, `/readyz` 200,
+  public `/actuator/prometheus` 401, port 8081 not reachable from the host, process runs as uid 100 (`opspilot`), logs are
+  JSON. Prometheus target scraped `opspilot_logins_total` after a failed login; Grafana started with the provisioned
+  Prometheus datasource and rejected `admin/admin`.
+- **Not verified here:** the full multi-stage `docker build` (stage 1's Maven download can't pass this sandbox's TLS
+  proxy; the runtime stage was built from the host jar instead) and the workflow on GitHub (no remote). Both are expected
+  to run in CI.
+- First tries failed honestly: `/actuator/health` was 404 on the API port with a separate management port (→ probe
+  aliases); `:?` in a profiled compose service broke the DB-only `up` (→ `:-` + Grafana entrypoint guard).
+
+**Pending**
+- Image registry + deploy (Milestone 16, ask first), alert rules, a Grafana dashboard JSON, tracing.

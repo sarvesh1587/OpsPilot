@@ -28,10 +28,12 @@ class StockLedger {
 
     private final JdbcTemplate jdbc;
     private final ApplicationEventPublisher events;
+    private final io.micrometer.core.instrument.MeterRegistry metrics;
 
-    StockLedger(JdbcTemplate jdbc, ApplicationEventPublisher events) {
+    StockLedger(JdbcTemplate jdbc, ApplicationEventPublisher events, io.micrometer.core.instrument.MeterRegistry metrics) {
         this.jdbc = jdbc;
         this.events = events;
+        this.metrics = metrics;
     }
 
     record Entry(UUID tenantId, UUID warehouseId, UUID itemId, MovementType type, BigDecimal change, UUID workOrderId,
@@ -86,6 +88,7 @@ class StockLedger {
                 """, rs -> {
             BigDecimal reorder = rs.getBigDecimal("reorder_level");
             if (balance.compareTo(reorder) <= 0 && balance.add(deducted).compareTo(reorder) > 0) {
+                metrics.counter("opspilot.stock.low_alerts").increment();
                 events.publishEvent(new LowStockEvent(e.tenantId(), e.warehouseId(), rs.getString("code"), e.itemId(),
                         rs.getString("sku"), rs.getString("name"), balance, reorder));
             }

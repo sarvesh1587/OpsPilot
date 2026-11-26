@@ -27,11 +27,14 @@ public class EmailDispatcher {
     private final OutboxEmailRepository outbox;
     private final EmailSender sender;
     private final Clock clock;
+    private final io.micrometer.core.instrument.MeterRegistry metrics;
 
-    EmailDispatcher(OutboxEmailRepository outbox, EmailSender sender, Clock clock) {
+    EmailDispatcher(OutboxEmailRepository outbox, EmailSender sender, Clock clock,
+                    io.micrometer.core.instrument.MeterRegistry metrics) {
         this.outbox = outbox;
         this.sender = sender;
         this.clock = clock;
+        this.metrics = metrics;
     }
 
     /** @return how many emails were attempted */
@@ -43,8 +46,12 @@ public class EmailDispatcher {
             try {
                 sender.send(email.getToAddress(), email.getSubject(), email.getBody());
                 email.markSent(sender.channel(), clock.instant());
+                metrics.counter("opspilot.emails", "result", "sent").increment();
             } catch (RuntimeException ex) {
                 email.markFailed(ex.getClass().getSimpleName() + ": " + ex.getMessage(), clock.instant());
+                // "dead" = gave up (FAILED): someone has to look. "retry" = will be tried again later.
+                metrics.counter("opspilot.emails", "result",
+                        email.getStatus() == EmailStatus.FAILED ? "dead" : "retry").increment();
                 log.warn("Email {} attempt {} failed: {}", email.getId(), email.getAttempts(),
                         ex.getClass().getSimpleName());
             }

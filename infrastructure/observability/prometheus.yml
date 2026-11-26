@@ -1,0 +1,10 @@
+# Prometheus scrape config for the local compose stack (D-049).
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: opspilot-backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      # service name + the internal management port; this port is not published to the host
+      - targets: ["backend:8081"]

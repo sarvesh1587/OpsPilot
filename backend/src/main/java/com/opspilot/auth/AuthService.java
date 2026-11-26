@@ -39,6 +39,7 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final Clock clock;
     private final LoginThrottle throttle;
+    private final io.micrometer.core.instrument.MeterRegistry metrics;
 
     /**
      * A real BCrypt hash of a random value. When the user doesn't exist we still run one BCrypt check
@@ -48,7 +49,8 @@ public class AuthService {
 
     public AuthService(TenantRepository tenantRepository, UserRepository userRepository,
                        PasswordEncoder passwordEncoder, AccessTokenService accessTokenService,
-                       RefreshTokenService refreshTokenService, Clock clock, LoginThrottle throttle) {
+                       RefreshTokenService refreshTokenService, Clock clock, LoginThrottle throttle,
+                       io.micrometer.core.instrument.MeterRegistry metrics) {
         this.tenantRepository = tenantRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -56,13 +58,14 @@ public class AuthService {
         this.refreshTokenService = refreshTokenService;
         this.clock = clock;
         this.throttle = throttle;
+        this.metrics = metrics;
         this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
     @Transactional
     public LoginResult login(LoginRequest request) {
         String throttleKey = LoginThrottle.key(request.organizationCode(), request.email());
-        throttle.checkAllowed(throttleKey);
+        checkThrottle(throttleKey);
         Optional<Tenant> tenant = tenantRepository.findByCode(request.organizationCode().trim().toLowerCase(Locale.ROOT));
         Optional<User> user = tenant.flatMap(t ->
                 userRepository.findByTenantIdAndEmail(t.getId(), User.normalizeEmail(request.email())));
@@ -71,24 +74,28 @@ public class AuthService {
         boolean allowed = passwordOk && user.get().isActive() && tenant.get().isActive();
         if (!allowed) {
             throttle.recordFailure(throttleKey);
+            loginCounted("failure");
             throw new UnauthenticatedException(INVALID_CREDENTIALS);
         }
         throttle.recordSuccess(throttleKey);
+        loginCounted("success");
         return startSession(user.get(), tenant.get());
     }
 
     @Transactional
     public LoginResult platformLogin(PlatformLoginRequest request) {
         String throttleKey = LoginThrottle.key("platform", request.email());
-        throttle.checkAllowed(throttleKey);
+        checkThrottle(throttleKey);
         Optional<User> user = userRepository.findByTenantIdIsNullAndEmail(User.normalizeEmail(request.email()));
 
         boolean allowed = passwordMatches(request.password(), user) && user.get().isActive();
         if (!allowed) {
             throttle.recordFailure(throttleKey);
+            loginCounted("failure");
             throw new UnauthenticatedException("Invalid email or password");
         }
         throttle.recordSuccess(throttleKey);
+        loginCounted("success");
         return startSession(user.get(), null);
     }
 
@@ -130,6 +137,20 @@ public class AuthService {
                 .orElseThrow(() -> new UnauthenticatedException("Authentication is required"));
         Tenant tenant = user.getTenantId() == null ? null : tenantRepository.findById(user.getTenantId()).orElse(null);
         return UserSummary.of(user, tenant);
+    }
+
+    private void checkThrottle(String key) {
+        try {
+            throttle.checkAllowed(key);
+        } catch (com.opspilot.common.exception.TooManyRequestsException ex) {
+            loginCounted("locked");
+            throw ex;
+        }
+    }
+
+    /** opspilot.logins{result}: a sudden rise of "failure" or "locked" is an attack signal worth an alert. */
+    private void loginCounted(String result) {
+        metrics.counter("opspilot.logins", "result", result).increment();
     }
 
     private LoginResult startSession(User user, Tenant tenantOrNull) {

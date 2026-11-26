@@ -1,6 +1,9 @@
-# Local development infrastructure for OpsPilot.
-# Run from the repository root:
-#   docker compose --env-file .env -f infrastructure/docker/docker-compose.yml up -d
+# Local infrastructure for OpsPilot. Run from the repository root.
+#   only the database (normal development, backend runs from your IDE):
+#     docker compose --env-file .env -f infrastructure/docker/docker-compose.yml up -d
+#   + the backend as a container (prod profile):        add  --profile app
+#   + Prometheus and Grafana (needs the app profile):   add  --profile app --profile observability
+# Profiles (D-049) keep "docker compose up" as small as before.
 name: opspilot
 
 services:
@@ -25,5 +28,63 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    profiles: ["app"]
+    build:
+      context: ../../backend
+    image: opspilot-backend:local
+    container_name: opspilot-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # inside the compose network the database host is the service name, not localhost
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # ":-" not ":?" here: ":?" is checked even when this profile is off, and would break the DB-only "up".
+      # The backend itself refuses to start with a missing/short JWT secret.
+      JWT_SECRET: ${JWT_SECRET:-}
+      OPSPILOT_APP_URL: ${OPSPILOT_APP_URL:-http://localhost:5173}
+      OPSPILOT_MAIL_MODE: ${OPSPILOT_MAIL_MODE:-log}
+      OPSPILOT_BOOTSTRAP_SUPER_ADMIN_EMAIL: ${OPSPILOT_BOOTSTRAP_SUPER_ADMIN_EMAIL:-}
+      OPSPILOT_BOOTSTRAP_SUPER_ADMIN_PASSWORD: ${OPSPILOT_BOOTSTRAP_SUPER_ADMIN_PASSWORD:-}
+    ports:
+      # only the API port is published; 8081 (metrics) stays inside the compose network for Prometheus
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+
+  prometheus:
+    profiles: ["observability"]
+    image: prom/prometheus:v3.5.0
+    container_name: opspilot-prometheus
+    restart: unless-stopped
+    volumes:
+      - ../observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - opspilot-prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    profiles: ["observability"]
+    image: grafana/grafana:12.1.1
+    container_name: opspilot-grafana
+    restart: unless-stopped
+    depends_on: [prometheus]
+    # Grafana would silently fall back to admin/admin if the password is empty: refuse to start instead
+    entrypoint: ["sh", "-c", "[ -n \"$$GF_SECURITY_ADMIN_PASSWORD\" ] || { echo 'set GRAFANA_ADMIN_PASSWORD in .env' >&2; exit 1; }; exec /run.sh"]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ../observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - opspilot-grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+
 volumes:
   opspilot-postgres-data:
+  opspilot-prometheus-data:
+  opspilot-grafana-data:

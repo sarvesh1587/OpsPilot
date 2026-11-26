@@ -49,6 +49,8 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 |--------|------|------|-------|
 | GET | `/api/v1/system/ping` | Public | `{ "service", "status", "timestamp" }` |
 | GET | `/actuator/health` (`/liveness`, `/readiness`) | Public | DB details visible only in `local` profile |
+| GET | `/livez`, `/readyz` | Public | Probe aliases on the API port (load balancer checks). In `prod` all of `/actuator/**` moves to the management port 8081 |
+| GET | `/actuator/prometheus` | Management port only | Prometheus text format; `401` on the API port (D-046). Business counters: D-047 |
 | POST | `/api/v1/auth/login` | Public | Section 3 |
 | POST | `/api/v1/platform/auth/login` | Public | Section 3 |
 | POST | `/api/v1/auth/refresh` | Refresh cookie | Section 3 |

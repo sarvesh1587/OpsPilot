@@ -61,10 +61,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        # prometheus is reachable ONLY on the management port (management.server.port, set in the prod profile);
+        # SecurityConfig denies it everywhere else
+        include: health,info,prometheus
   endpoint:
     health:
       # Component details (db, diskSpace) only for authorized users; anonymous sees just UP/DOWN
       show-details: when-authorized
       probes:
         enabled: true
+        # also serve /livez and /readyz on the MAIN port, so a load balancer can health-check the API port
+        # even when /actuator/** lives on the separate management port (D-046)
+        add-additional-paths: true
