@@ -439,3 +439,28 @@ answer; applied to invitations); D-024 pagination rules.
 - Real deployment: AWS account, budget alert, domain + ACM certificate, `terraform apply`, image push.
 - Image publishing from CI with GitHub OIDC (no long-lived AWS keys), frontend hosting (S3 + CloudFront), separate DB
   users for app and Flyway, private subnets + NAT/VPC endpoints for prod, alerts.
+
+## 2026-11-26: Milestone 17, frontend login and app shell
+
+**Done**
+- Session layer (`shared/auth`, `shared/api`): token in memory, single-flight refresh, one retry on 401, session end
+  clears the cache; problem-details parsing.
+- Login page (organization + platform), invitation page (`#token=`), `AppLayout` (role menu, responsive, bell),
+  route guards, dashboard, notifications list (unread filter, mark read / all read, follow internal links).
+- Vitest + Testing Library (14 tests); `npm test` added to CI. Decisions D-054, D-055. Removed the Milestone 0
+  placeholder pages (Home/About/RootLayout); the backend status card moved to the platform overview.
+
+**Verified**
+- `tsc -b`, `oxlint`, `vitest` (14 passed; removing single-flight makes the parallel-refresh test fail).
+- Browser (Playwright/Chromium, local backend + Compose PostgreSQL, test organizations created through the platform API):
+  anonymous → login; invitation accepted, token removed from the URL, reused link rejected; wrong password message; login
+  → `/app`; reload keeps the session with exactly one refresh call and empty web storage; cookie `HttpOnly`,
+  `SameSite=Strict`, path `/api/v1/auth`; admin opening `/platform` lands on `/app`; logout + reload stays logged out;
+  platform admin → `/platform`; iPhone 13 viewport menu opens without horizontal scroll; a real low-stock event shows
+  in the bell and dashboard, clicking it marks it read (server count 0).
+- First tries failed honestly: notification links pointed outside `/app` (fixed with the prefix + in-layout "not
+  available yet" page); two test-script mistakes (hash-only navigation, ambiguous link name).
+
+**Pending**
+- Screens per role (employees, customers, assets, service requests, work orders, scheduling, technician app, portal,
+  inventory, billing, reports).

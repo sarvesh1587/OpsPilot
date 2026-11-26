@@ -527,3 +527,24 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   Verified that a test fails when the app ingress port is changed to 8081.
 - Limits: mocks don't know AWS rules (for example valid instance classes or engine versions). Only a real `plan`/`apply`
   proves those, and that waits for your go-ahead and an AWS account.
+
+### D-054 Frontend session: access token in memory, single-flight refresh
+- **Where the access token lives:** options (A) `localStorage` (survives reload, but any injected script can read it),
+  (B) a JavaScript variable (gone on reload). **Chosen: B.** After a reload the app calls `/auth/refresh`; the refresh
+  token is an `HttpOnly; SameSite=Strict` cookie scoped to `/api/v1/auth` (D-016), which scripts can never read.
+  Verified in a browser: after login and reload, `localStorage`/`sessionStorage` are empty and the user is still signed in.
+- **Single-flight refresh:** refresh tokens rotate and reuse revokes the family. If several requests get `401` together,
+  or React StrictMode runs the start-up effect twice in development, they must share **one** refresh call. One module-level
+  promise does that (unit test with three parallel requests; the test fails if the sharing is removed; in the browser the
+  reload made exactly one refresh call under StrictMode).
+- After a failed refresh the session ends, the query cache is cleared (no previous user's data on screen) and the login
+  page shows. Login/refresh/logout calls themselves never trigger a refresh.
+
+### D-055 Frontend routing and role areas
+- `/platform/*` for SUPER_ADMIN, `/app/*` for organization roles; each role lands on its own area and is sent back there
+  if it opens the other one. Guards are only for user experience: the backend checks every request (D-023).
+- Notification `link`s from the backend are area-relative (`/inventory/stock?...`); the frontend prefixes `/app` and
+  follows only internal paths (never `//host`). Routes without a screen yet show "Not available yet" inside the layout.
+- Error texts are chosen from the HTTP status/`code`, never from the server's `detail`: every `401` on login shows the
+  same sentence (keeps D-022's no-enumeration promise), `429` shows the wait time from `Retry-After`.
+- Unread count is polled every 60 s; push (WebSocket/SSE) isn't worth its complexity at this size.

@@ -117,19 +117,21 @@ Production will set `SPRING_PROFILES_ACTIVE=prod` and inject secrets as environm
 
 ## 7. Frontend
 
-One React app, feature-based structure, role-specific layouts later.
+One React app, feature-based structure, two areas: `/platform` (SUPER_ADMIN) and `/app` (organization users), both in
+one responsive `AppLayout` whose menu depends on the role (Milestone 17).
 
 ```
 frontend/src
 ├── main.tsx              mounts React
-├── index.css             Tailwind import
-├── app/                  AppProviders (TanStack Query, Router), router table
-├── layouts/              RootLayout (temporary); later Admin / Employee / Technician / Customer layouts
-├── pages/                route-level screens (Home, About, NotFound)
+├── app/                  AppProviders (TanStack Query, AuthProvider, Router), router table
+├── layouts/              AppLayout (header, bell, role menu; sidebar on desktop, slide-in menu on phones)
+├── pages/                Login, AcceptInvitation, Dashboard, NotFound / ComingSoon
 ├── features/<feature>/   api/ (Axios calls + Zod schemas + query hooks), components/
-└── shared/               code used by many features (httpClient)
+└── shared/               api/ (httpClient with token + single-flight refresh, problem parsing), auth/ (session,
+                          guards), ui/ (form fields, buttons, alerts)
 ```
 
+Session (D-054): access token only in memory, refresh token only in the HttpOnly cookie, one shared refresh call.
 Backend authorization is the source of truth. Frontend route guards are only UX.
 
 ## 8. Running in containers and observability (Milestone 15)

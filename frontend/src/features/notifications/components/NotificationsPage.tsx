@@ -1,0 +1,89 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useMarkAllRead, useMarkRead, useNotifications, type AppNotification } from '@/features/notifications/api/notifications'
+import { toProblem } from '@/shared/api/problem'
+import { Alert, Button } from '@/shared/ui/forms'
+
+const time = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+
+export function NotificationsPage() {
+  const [unreadOnly, setUnreadOnly] = useState(false)
+  const [page, setPage] = useState(0)
+  const { data, isPending, isError, error } = useNotifications(unreadOnly, page)
+  const markRead = useMarkRead()
+  const markAll = useMarkAllRead()
+  const navigate = useNavigate()
+
+  const open = (n: AppNotification) => {
+    if (!n.readAt) markRead.mutate(n.id)
+    // the backend sends area-relative routes like "/inventory/stock"; only follow internal paths (never "//host")
+    if (n.link?.startsWith('/') && !n.link.startsWith('//')) navigate(`/app${n.link}`)
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Notifications</h1>
+        <div className="flex items-center gap-3">
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={unreadOnly}
+              onChange={(e) => {
+                setUnreadOnly(e.target.checked)
+                setPage(0)
+              }}
+            />
+            Unread only
+          </label>
+          <Button variant="ghost" onClick={() => markAll.mutate()} loading={markAll.isPending}>
+            Mark all as read
+          </Button>
+        </div>
+      </div>
+
+      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
+
+      {data && data.content.length === 0 && (
+        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">
+          {unreadOnly ? 'No unread notifications.' : 'No notifications yet.'}
+        </p>
+      )}
+
+      {data && data.content.length > 0 && (
+        <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+          {data.content.map((n) => (
+            <li key={n.id}>
+              <button onClick={() => open(n)} className="flex w-full gap-3 px-4 py-3 text-left hover:bg-slate-50">
+                <span
+                  className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.readAt ? 'bg-transparent' : 'bg-blue-600'}`}
+                  aria-label={n.readAt ? undefined : 'unread'}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className={`block ${n.readAt ? 'text-slate-700' : 'font-semibold'}`}>{n.title}</span>
+                  <span className="block text-sm text-slate-600">{n.body}</span>
+                  <span className="block text-xs text-slate-400">{time.format(new Date(n.createdAt))}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {data && data.page.totalPages > 1 && (
+        <div className="flex items-center justify-between text-sm">
+          <Button variant="ghost" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+            Previous
+          </Button>
+          <span className="text-slate-600">
+            Page {data.page.number + 1} of {data.page.totalPages}
+          </span>
+          <Button variant="ghost" disabled={page + 1 >= data.page.totalPages} onClick={() => setPage((p) => p + 1)}>
+            Next
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
