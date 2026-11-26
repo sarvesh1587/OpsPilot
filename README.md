@@ -3,7 +3,7 @@
 Multi-tenant **Field Service Management SaaS** platform for service organizations
 (AC maintenance, elevator maintenance, industrial machinery repair, ...).
 
-> Status: **Milestones 0-15 complete** (foundation, identity schema, authentication, tenant onboarding, employee management, customers, assets, service requests, work orders, scheduling, inventory, billing, notifications, reporting, hardening, CI/containers/observability; backend).
+> Status: **Milestones 0-16 complete** (Milestone 16 = AWS Terraform, written and tested offline, not applied) (foundation, identity schema, authentication, tenant onboarding, employee management, customers, assets, service requests, work orders, scheduling, inventory, billing, notifications, reporting, hardening, CI/containers/observability, AWS infrastructure code; backend).
 > Business modules not started yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Repository layout
@@ -12,7 +12,8 @@ Multi-tenant **Field Service Management SaaS** platform for service organization
 OpsPilot/
 ├── backend/          Spring Boot 4 (Java 21) modular monolith, Maven
 ├── frontend/         React 19 + TypeScript + Vite + Tailwind CSS
-├── infrastructure/   Local Docker Compose (profiles: db / app / observability); Terraform later
+├── infrastructure/   Local Docker Compose (profiles: db / app / observability) and AWS Terraform
+│   ├── terraform/       VPC, ALB, ECS Fargate, RDS, Secrets Manager; RUNBOOK.md has the deploy steps
 │   ├── docker/docker-compose.yml
 │   └── observability/   Prometheus scrape config, Grafana datasource
 ├── .github/workflows/ci.yml   CI: backend tests, frontend lint+build, image build (no deploy)
@@ -134,3 +135,4 @@ Metrics are served on port 8081 inside the compose network only (`/actuator/prom
 | [docs/learning/milestone-13.md](docs/learning/milestone-13.md) | Reporting SQL, FILTER aggregates, time-zone day ranges, aging buckets |
 | [docs/learning/milestone-14.md](docs/learning/milestone-14.md) | Brute-force protection, REQUIRES_NEW, dead letters, when (not) to add Redis/Kafka |
 | [docs/learning/milestone-15.md](docs/learning/milestone-15.md) | Docker image layers, Compose profiles, Prometheus metrics and cardinality, CI pipeline |
+| [docs/learning/milestone-16.md](docs/learning/milestone-16.md) | Terraform basics, AWS networking and security groups, secrets outside state, offline infra tests |

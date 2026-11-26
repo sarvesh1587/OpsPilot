@@ -1,0 +1,8 @@
+# Copy to dev.tfvars (git-ignored) and adjust. No secrets belong in this file.
+region        = "ap-south-1"
+environment   = "dev"
+image_tag     = "replace-with-git-sha"
+desired_count = 1
+# certificate_arn = "arn:aws:acm:ap-south-1:<account>:certificate/<id>"
+# app_url         = "https://app.example.com"
+# deletion_protection = false   # only for a throwaway test environment

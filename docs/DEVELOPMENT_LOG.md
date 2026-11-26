@@ -417,3 +417,25 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - Image registry + deploy (Milestone 16, ask first), alert rules, a Grafana dashboard JSON, tracing.
+
+## 2026-11-26: Milestone 16, AWS infrastructure as code (not applied)
+
+**Done**
+- `infrastructure/terraform/`: VPC (2 AZs, public + private subnets, no NAT), security groups (internet → ALB → 8080 →
+  tasks → 5432 → RDS), ECR (immutable tags, scan on push, keep 20), RDS PostgreSQL 17 (private, encrypted, TLS forced,
+  backups, deletion protection, RDS-managed password), Secrets Manager JWT secret (value set by hand), ECS Fargate
+  service (rolling deploy, circuit breaker, CloudWatch logs, Container Insights), ALB (`/readyz` health check, optional
+  HTTPS with redirect), least-privilege IAM roles. `RUNBOOK.md` (deploy, update, tear down, cost drivers).
+- `tests/plan.tftest.hcl` (mocked AWS provider) and a `terraform` CI job. Decisions D-051 to D-053, learning notes.
+
+**Verified**
+- Terraform 1.9.8 with AWS provider 5.80.0 (official release zips, SHA-256 checked; the Terraform registry is blocked in
+  this sandbox, so a local filesystem mirror was used): `fmt -check` clean, `validate` passes, `terraform test` 5 passed.
+  Changing the app ingress port to 8081 makes a test fail (checked, then reverted).
+- **Not verified:** any real `plan` or `apply` (no AWS account or credentials used; nothing was created and nothing cost
+  money). AWS-side rules that mocks can't know (engine version, instance class availability) are unproven until then.
+
+**Pending (needs your go-ahead)**
+- Real deployment: AWS account, budget alert, domain + ACM certificate, `terraform apply`, image push.
+- Image publishing from CI with GitHub OIDC (no long-lived AWS keys), frontend hosting (S3 + CloudFront), separate DB
+  users for app and Flyway, private subnets + NAT/VPC endpoints for prod, alerts.

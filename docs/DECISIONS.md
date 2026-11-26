@@ -495,3 +495,35 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   test reports uploaded only on failure.
 - **No push, no registry, no deploy** in CI yet: publishing an image needs a registry and credentials (Milestone 16), and
   this repository has no GitHub remote. The file is verified locally only by YAML parse + running the same commands.
+
+### D-051 AWS runtime: ECS Fargate behind an ALB, without a NAT gateway
+- **Options:** (A) one EC2 VM with Docker Compose (cheapest, but we patch the OS, and one machine = one failure point),
+  (B) ECS on Fargate (AWS runs the machines; we give it an image, CPU and memory), (C) EKS/Kubernetes (powerful, but a
+  control plane costs money by itself and is a lot to operate for one service). **Chosen: B.**
+- **No NAT gateway:** it is the classic layout (tasks in private subnets, NAT for outbound), but a NAT gateway is billed
+  per hour per AZ and would be one of the largest line items in a dev setup. Instead tasks run in public subnets with a
+  public IP and a security group that accepts **only** the ALB on 8080. Trade-off accepted for dev; for prod switch to
+  private subnets + NAT (or VPC endpoints for ECR/Secrets Manager/CloudWatch). The database is in private subnets either way.
+- Rolling deploys with minimum 100% healthy and the deployment circuit breaker (automatic rollback).
+- HTTPS needs a domain + ACM certificate (`certificate_arn`); without it the ALB serves HTTP only, which is acceptable
+  only for a short test (tokens would travel in clear text).
+- `SERVER_FORWARD_HEADERS_STRATEGY=framework` is set here (closes the item left open in D-048): only the ALB can reach the
+  tasks, and it overwrites `X-Forwarded-For`.
+
+### D-052 Database and secrets on AWS
+- RDS PostgreSQL 17 (not Aurora: simpler and cheaper at this size; same engine as local and tests), private subnets,
+  encryption at rest, TLS forced (`rds.force_ssl`, `sslmode=require`), 7-day automated backups, deletion protection on by
+  default, final snapshot on destroy, slow-query logging at 1 s.
+- **Secrets never in Terraform state:** RDS generates and stores the master password (`manage_master_user_password`);
+  Terraform creates the JWT secret's container only and the value is put in by hand. ECS reads both via the execution
+  role, which may read exactly these two secrets. The task role (the app itself) has no AWS permissions.
+- Known gap: the app connects as the master user. A separate least-privilege DB user for the app (and one for Flyway)
+  is the next hardening step.
+
+### D-053 Checking infrastructure code without an AWS account
+- `terraform fmt`, `validate`, and `terraform test` with `mock_provider "aws"`: the tests assert the security-relevant
+  facts (DB private + encrypted + no password in code, tasks reachable only on 8080 from the ALB, secrets only as
+  Secrets Manager references, `/readyz` health check, HTTPS redirect with a TLS 1.2+ policy, name validation).
+  Verified that a test fails when the app ingress port is changed to 8081.
+- Limits: mocks don't know AWS rules (for example valid instance classes or engine versions). Only a real `plan`/`apply`
+  proves those, and that waits for your go-ahead and an AWS account.
