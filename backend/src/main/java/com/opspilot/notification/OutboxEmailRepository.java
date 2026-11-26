@@ -15,6 +15,8 @@ interface OutboxEmailRepository extends Repository<OutboxEmail, UUID> {
 
     OutboxEmail save(OutboxEmail email);
 
+    java.util.Optional<OutboxEmail> findByIdAndTenantId(UUID id, UUID tenantId);
+
     /**
      * The worker's claim query. FOR UPDATE locks the rows for this transaction; SKIP LOCKED makes a second worker
      * (another app instance) take different rows instead of waiting, so one email is never sent twice in parallel.

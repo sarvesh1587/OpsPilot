@@ -368,3 +368,23 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Pending**
 - CSV export, caching for large tenants, charts in the frontend.
+
+## 2026-11-26: Milestone 14, hardening (backend)
+
+**Done**
+- `V13__create_login_throttle.sql`; `LoginThrottle` (check, record failure/success in `REQUIRES_NEW`, hourly cleanup),
+  wired into tenant and platform login; `TooManyRequestsException` → `429` + `Retry-After`; `ErrorCode.TOO_MANY_REQUESTS`.
+- `POST /api/v1/email-outbox/{id}/retry` (ADMIN) for dead-lettered emails.
+- Decisions D-044 (throttle) and D-045 (why no Redis/Kafka yet, and the conditions to add them). API, DATABASE_DESIGN 3.14,
+  learning notes milestone-14.
+
+**Verified**
+- `./mvnw test`: 159 tests, 0 failures. New: 4 `LoginThrottleIntegrationTest` (5 failures → 429 with `Retry-After: 900` even
+  for the right password, letter case doesn't reset it, a colleague is unaffected; lock expiry; success resets the count;
+  unknown accounts, unknown organizations and platform logins lock the same way, no `@` stored) + retry flow in
+  `NotificationIntegrationTest` (other organization 404, manager 403, FAILED → PENDING → SENT, retry on SENT 422).
+- First run failed honestly: `Retry-After` came out as 899 because seconds were truncated. Now rounded up, so clients never
+  retry too early.
+
+**Pending**
+- Per-IP limits (needs the trusted proxy header from the deployment), CAPTCHA after lockouts, admin "unlock" action.

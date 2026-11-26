@@ -22,10 +22,22 @@ public class EmailOutboxController {
 
     private final OutboxEmailRepository outbox;
     private final CurrentUserProvider currentUserProvider;
+    private final java.time.Clock clock;
 
-    EmailOutboxController(OutboxEmailRepository outbox, CurrentUserProvider currentUserProvider) {
+    EmailOutboxController(OutboxEmailRepository outbox, CurrentUserProvider currentUserProvider, java.time.Clock clock) {
         this.outbox = outbox;
         this.currentUserProvider = currentUserProvider;
+        this.clock = clock;
+    }
+
+    /** Puts a FAILED email back in the queue with a fresh set of attempts (422 for any other status). */
+    @org.springframework.web.bind.annotation.PostMapping("/{id}/retry")
+    @Transactional
+    public NotificationViews.OutboxEntry retry(@org.springframework.web.bind.annotation.PathVariable java.util.UUID id) {
+        OutboxEmail e = outbox.findByIdAndTenantId(id, currentUserProvider.require().requireTenantId())
+                .orElseThrow(() -> new com.opspilot.common.exception.ResourceNotFoundException("Email", id));
+        e.requeue(clock.instant());
+        return view(e);
     }
 
     @GetMapping
@@ -35,8 +47,12 @@ public class EmailOutboxController {
         Pageable pageable = PageRequest.of(requested.getPageNumber(),
                 Math.min(requested.getPageSize(), Pageables.MAX_PAGE_SIZE));
         return PageResponse.of(outbox.forTenant(currentUserProvider.require().requireTenantId(), status, pageable),
-                e -> new NotificationViews.OutboxEntry(e.getId(), e.getRecipientId(), e.getToAddress(), e.getSubject(),
-                        e.getStatus(), e.getAttempts(), e.getNextAttemptAt(), e.getLastError(), e.getSentVia(),
-                        e.getSentAt(), e.getCreatedAt()));
+                EmailOutboxController::view);
+    }
+
+    private static NotificationViews.OutboxEntry view(OutboxEmail e) {
+        return new NotificationViews.OutboxEntry(e.getId(), e.getRecipientId(), e.getToAddress(), e.getSubject(),
+                e.getStatus(), e.getAttempts(), e.getNextAttemptAt(), e.getLastError(), e.getSentVia(), e.getSentAt(),
+                e.getCreatedAt());
     }
 }

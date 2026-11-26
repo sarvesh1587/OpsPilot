@@ -84,6 +84,17 @@ public class OutboxEmail {
         this.lastError = null;
     }
 
+    /** Admin "send it again" for a dead-lettered email (e.g. after fixing the SMTP settings). */
+    void requeue(Instant now) {
+        if (status != EmailStatus.FAILED) {
+            throw new com.opspilot.common.exception.BusinessRuleViolationException(
+                    "Only FAILED emails can be retried; this one is " + status);
+        }
+        this.status = EmailStatus.PENDING;
+        this.attempts = 0;
+        this.nextAttemptAt = now;
+    }
+
     /** Exponential backoff: 1, 2, 4, 8 minutes; after MAX_ATTEMPTS the email is FAILED (visible to admins). */
     void markFailed(String error, Instant at) {
         this.attempts++;

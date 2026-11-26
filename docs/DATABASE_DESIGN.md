@@ -257,7 +257,13 @@ Columns: `id`, `tenant_id`, `request_number`, `customer_id`, `asset_id` (optiona
   'PENDING'` for the worker's `FOR UPDATE SKIP LOCKED` claim query.
 - Both rows are written in the transaction of the business change (D-040). Decisions: D-040 to D-042.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13)
+### 3.14 Login throttle (V13, Milestone 14)
+
+- `login_throttle`: `key_hash` (SHA-256 of "organization|email" or "platform|email", PK), `failures`, `window_started_at`,
+  `locked_until`, `updated_at`. Not tenant-scoped on purpose: it exists before anyone is authenticated, and it holds no
+  email address or tenant id in plain text. Rows older than a day are deleted hourly. Decision: D-044.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14)
 
 ```sql
 CREATE TABLE tenants (

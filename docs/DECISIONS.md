@@ -424,3 +424,29 @@ the number is for humans.
   - part usage = issued minus returned in the period, valued **at the current price** (labelled so).
 - No caching yet: every request computes from live rows (Redis only if this becomes slow, Milestone 14). No charts in the
   backend; the frontend draws them.
+
+### D-044 Login brute-force protection
+- **Rule:** 5 failed logins for one key within 15 minutes lock that key for 15 minutes (`429` + `Retry-After`, rounded up).
+  Key = what the caller typed: organization code + email (or "platform" + email), lower-cased, stored as SHA-256. A correct
+  login clears the key. All three numbers are configuration (`opspilot.auth.login-throttle.*`).
+- **No enumeration:** the key doesn't depend on whether the account exists, so unknown accounts lock exactly like real
+  ones (tested). The 401 message stays the same for every failure (D-019).
+- **Trade-off:** someone who knows a user's email can lock that user out for 15 minutes. Accepted (short lock, the user can
+  still reset via an admin). Per-IP limits are the usual complement, but behind a load balancer the client IP must come
+  from a trusted proxy header; that belongs with the deployment (Milestone 15/16).
+- **Where the counter lives:** options (A) in-memory map (simple, but each app instance counts separately and a restart
+  forgets), (B) Redis `INCR` + `EXPIRE` (the classic), (C) PostgreSQL upsert. **Chosen: C.** It is atomic, shared by all
+  instances, needs no new infrastructure, and login traffic is tiny next to what PostgreSQL handles. Counting runs in a
+  `REQUIRES_NEW` transaction so the failed login's rollback doesn't erase the failure.
+
+### D-045 Redis and Kafka: not added (with the conditions that would change that)
+The roadmap said "only where justified". After Milestones 10-14 nothing needs them yet:
+| Need | Solved today by | Add Redis/Kafka when |
+|------|-----------------|----------------------|
+| Background email delivery with retries and dead letter | PostgreSQL outbox + `SKIP LOCKED` worker (D-040, D-041) | another service must consume the same events, or the outbox grows past what one worker drains (thousands per minute) → Kafka (relay the outbox, keep it as the source of truth) |
+| Login throttling across instances | PostgreSQL upsert (D-044) | per-IP/global rate limits on every API request, where a DB write per request is too much → Redis |
+| Reports | live SQL (D-043) | a report takes over ~1 s for real tenants → indexes / materialized views first, then a Redis cache with short TTL |
+| Sessions / refresh tokens | stateless JWT + `refresh_tokens` table | not expected |
+- Reason: each extra system is another thing to run, secure, back up and monitor, and to explain in an interview as "why".
+  The honest answer for this project is "PostgreSQL already gives these guarantees at this size", and the table above is
+  the plan if that stops being true.

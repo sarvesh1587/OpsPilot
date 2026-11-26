@@ -45,6 +45,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     // ---------- Our own exceptions ----------
 
+    /** 429 + Retry-After (seconds), so clients know when to try again. */
+    @ExceptionHandler(TooManyRequestsException.class)
+    ResponseEntity<ProblemDetail> handleTooManyRequests(TooManyRequestsException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(ex.getRetryAfterSeconds()))
+                .body(problem(ex.getErrorCode(), ex.getMessage(), request.getRequestURI()));
+    }
+
     @ExceptionHandler(OpsPilotException.class)
     ProblemDetail handleOpsPilotException(OpsPilotException ex, HttpServletRequest request) {
         return problem(ex.getErrorCode(), ex.getMessage(), request.getRequestURI());

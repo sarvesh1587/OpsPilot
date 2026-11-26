@@ -38,6 +38,7 @@ public class AuthService {
     private final AccessTokenService accessTokenService;
     private final RefreshTokenService refreshTokenService;
     private final Clock clock;
+    private final LoginThrottle throttle;
 
     /**
      * A real BCrypt hash of a random value. When the user doesn't exist we still run one BCrypt check
@@ -47,18 +48,21 @@ public class AuthService {
 
     public AuthService(TenantRepository tenantRepository, UserRepository userRepository,
                        PasswordEncoder passwordEncoder, AccessTokenService accessTokenService,
-                       RefreshTokenService refreshTokenService, Clock clock) {
+                       RefreshTokenService refreshTokenService, Clock clock, LoginThrottle throttle) {
         this.tenantRepository = tenantRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.accessTokenService = accessTokenService;
         this.refreshTokenService = refreshTokenService;
         this.clock = clock;
+        this.throttle = throttle;
         this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
     @Transactional
     public LoginResult login(LoginRequest request) {
+        String throttleKey = LoginThrottle.key(request.organizationCode(), request.email());
+        throttle.checkAllowed(throttleKey);
         Optional<Tenant> tenant = tenantRepository.findByCode(request.organizationCode().trim().toLowerCase(Locale.ROOT));
         Optional<User> user = tenant.flatMap(t ->
                 userRepository.findByTenantIdAndEmail(t.getId(), User.normalizeEmail(request.email())));
@@ -66,19 +70,25 @@ public class AuthService {
         boolean passwordOk = passwordMatches(request.password(), user);
         boolean allowed = passwordOk && user.get().isActive() && tenant.get().isActive();
         if (!allowed) {
+            throttle.recordFailure(throttleKey);
             throw new UnauthenticatedException(INVALID_CREDENTIALS);
         }
+        throttle.recordSuccess(throttleKey);
         return startSession(user.get(), tenant.get());
     }
 
     @Transactional
     public LoginResult platformLogin(PlatformLoginRequest request) {
+        String throttleKey = LoginThrottle.key("platform", request.email());
+        throttle.checkAllowed(throttleKey);
         Optional<User> user = userRepository.findByTenantIdIsNullAndEmail(User.normalizeEmail(request.email()));
 
         boolean allowed = passwordMatches(request.password(), user) && user.get().isActive();
         if (!allowed) {
+            throttle.recordFailure(throttleKey);
             throw new UnauthenticatedException("Invalid email or password");
         }
+        throttle.recordSuccess(throttleKey);
         return startSession(user.get(), null);
     }
 

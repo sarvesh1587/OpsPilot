@@ -3,7 +3,7 @@
 Multi-tenant **Field Service Management SaaS** platform for service organizations
 (AC maintenance, elevator maintenance, industrial machinery repair, ...).
 
-> Status: **Milestones 0-13 complete** (foundation, identity schema, authentication, tenant onboarding, employee management, customers, assets, service requests, work orders, scheduling, inventory, billing, notifications, reporting; backend).
+> Status: **Milestones 0-14 complete** (foundation, identity schema, authentication, tenant onboarding, employee management, customers, assets, service requests, work orders, scheduling, inventory, billing, notifications, reporting, hardening; backend).
 > Business modules not started yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Repository layout
@@ -117,3 +117,4 @@ cd frontend && npm run lint      # oxlint
 | [docs/learning/milestone-11.md](docs/learning/milestone-11.md) | Billing, money rounding, invoice numbering, partial payments under concurrency |
 | [docs/learning/milestone-12.md](docs/learning/milestone-12.md) | Notifications, domain events, transactional outbox, SKIP LOCKED worker, retries |
 | [docs/learning/milestone-13.md](docs/learning/milestone-13.md) | Reporting SQL, FILTER aggregates, time-zone day ranges, aging buckets |
+| [docs/learning/milestone-14.md](docs/learning/milestone-14.md) | Brute-force protection, REQUIRES_NEW, dead letters, when (not) to add Redis/Kafka |

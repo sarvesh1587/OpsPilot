@@ -98,6 +98,9 @@ JWT claims: `iss` (`opspilot`), `sub` (user id), `tid` (tenant id, absent for SU
   }
 }
 ```
+**Brute-force protection (since Milestone 14, D-044):** 5 failed logins for the same organization code + email within 15
+minutes lock that pair for 15 minutes: `429 TOO_MANY_REQUESTS` with a `Retry-After` header (seconds), even with the right
+password. Applies to unknown accounts the same way. The platform login is protected the same way per email.
 
 Errors: `400 VALIDATION_FAILED`; `401 UNAUTHENTICATED` with the **same message** for wrong organization, wrong email,
 wrong password, disabled user or suspended tenant (so attackers can't discover which organizations or emails exist).
@@ -558,6 +561,7 @@ Any organization user (ADMIN, MANAGER, TECHNICIAN, CUSTOMER); always the caller'
 | POST | `/api/v1/notifications/{id}/read` | `200` the notification with `readAt`; someone else's id `404` |
 | POST | `/api/v1/notifications/read-all` | `204` |
 | GET | `/api/v1/email-outbox?status=PENDING\|SENT\|FAILED` | ADMIN only, own organization: `{ "id", "recipientId", "toAddress", "subject", "status", "attempts", "nextAttemptAt", "lastError", "sentVia", "sentAt", "createdAt" }` (no body) |
+| POST | `/api/v1/email-outbox/{id}/retry` | ADMIN: put a FAILED email back in the queue with 0 attempts; other statuses `422` (since Milestone 14) |
 
 Types: JOB_ASSIGNED, JOB_SCHEDULED, SERVICE_REQUEST_APPROVED, SERVICE_REQUEST_REJECTED, JOB_COMPLETED, INVOICE_ISSUED,
 LOW_STOCK. Who gets which: D-042. `link` is a frontend route (always starts with `/`).

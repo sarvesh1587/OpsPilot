@@ -267,8 +267,21 @@ class NotificationIntegrationTest {
         mockMvc.perform(get("/api/v1/email-outbox").header("Authorization", liftCoAdmin))
                 .andExpect(jsonPath("$.content.length()").value(0));
 
-        // a working server delivers the next one; it is marked with how it went out
+        // the admin fixes the mail server and retries the dead-lettered email
         sender.failing = false;
+        String failedId = jdbc.queryForObject("SELECT id::text FROM email_outbox", String.class);
+        send(liftCoAdmin, "/api/v1/email-outbox/" + failedId + "/retry", "{}").andExpect(status().isNotFound());
+        send(manager, "/api/v1/email-outbox/" + failedId + "/retry", "{}").andExpect(status().isForbidden());
+        send(admin, "/api/v1/email-outbox/" + failedId + "/retry", "{}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.attempts").value(0));
+        assertThat(dispatcher.dispatchDue()).isEqualTo(1);
+        assertThat(outboxStatus()).isEqualTo("SENT");
+        send(admin, "/api/v1/email-outbox/" + failedId + "/retry", "{}").andExpect(status().isUnprocessableContent());
+        sender.sent.clear();
+        jdbc.update("DELETE FROM email_outbox");
+
+        // a working server delivers the next one; it is marked with how it went out
         job(tom);
         assertThat(dispatcher.dispatchDue()).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT sent_via FROM email_outbox WHERE status = 'SENT'", String.class))

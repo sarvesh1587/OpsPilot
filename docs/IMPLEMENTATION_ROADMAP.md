@@ -20,8 +20,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 11 | Billing: manual invoices after review, partial payments (BigDecimal) | **Done** (backend, 2026-11-25) |
 | 12 | Notifications (Spring Mail; Kafka + outbox when justified) | **Done** (backend, 2026-11-25): outbox + worker; Kafka not justified yet (D-040) |
 | 13 | Reporting | **Done** (backend, 2026-11-25) |
-| 14 | Redis / Kafka / DLQ hardening where justified | Next |
-| 15 | CI (GitHub Actions), containerisation, observability (Prometheus/Grafana) | Pending |
+| 14 | Redis / Kafka / DLQ hardening where justified | **Done** (backend, 2026-11-26): login throttling, dead-letter retry; Redis/Kafka not justified yet (D-045) |
+| 15 | CI (GitHub Actions), containerisation, observability (Prometheus/Grafana) | Next |
 | 16 | AWS deployment with Terraform | Pending |
 
 Frontend layouts (Platform Admin, Employee, Technician mobile, Customer portal) are built alongside
