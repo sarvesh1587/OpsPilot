@@ -10,14 +10,16 @@ type AuthState =
   | { status: 'anonymous'; user: null }
   | { status: 'authenticated'; user: SessionUser }
 
-interface AuthContextValue {
+export interface AuthContextValue {
   state: AuthState
   /** after a successful login call */
   startSession: (response: AuthResponse) => void
   logout: () => Promise<void>
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null)
+/** Exported for tests, which provide a fixed session instead of the real AuthProvider. */
+// eslint-disable-next-line react-refresh/only-export-components
+export const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading', user: null })

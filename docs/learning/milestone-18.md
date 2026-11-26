@@ -45,3 +45,30 @@ password set kar diya → email `CANCELLED`.
 - Concurrency test reliable kaise banate ho? (latch, enough iterations, timeouts)
 - Refresh token rotation mein reuse detection kaise kaam karta hai?
 - Outbox mein secrets kyun nahi rakhne chahiye? Alternatives?
+
+---
+
+# Part 2: employee and customer screens
+
+## Pattern: list → dialog / detail
+- **List** with filters in component state, `keepPreviousData` so the table doesn't flash empty when the page changes.
+- **Search debounce** (300 ms): typing "lake" sends one request, not four. Test proves it.
+- **Dialogs** use the native `<dialog>` element: focus trap, Esc and backdrop come free from the browser.
+- **Mutations** invalidate the whole `['employees']` / `['customers']` cache key, so every list and detail refreshes.
+- **`version` from the loaded row** goes back with every edit; if someone else saved in between, the backend says `409`
+  and the screen says "someone else changed this" instead of silently overwriting (optimistic locking, Milestone 4).
+
+## Role rules in the UI, but enforced in the backend
+- Manager sees employees read-only (no Invite / Manage buttons); admin can do everything.
+- Own role selector is disabled and there is no "disable" for yourself; the backend has the same rule (`422`) in case
+  someone calls the API directly. Server messages for `409`/`422` are shown as they are (they're written for people).
+- Technician and customer have no Customers/Employees menu and are sent back to the dashboard if they type the URL.
+
+## The one-time link
+After an invitation the screen shows the setup link once with a Copy button, and says the email is also on its way
+(D-057). Closing the dialog throws it away: the backend can't show it again (only a hash is stored).
+
+## Practice tasks
+1. Add a "Phone" column to the employee table only on large screens (`lg:table-cell`).
+2. Customer list: keep the search text and filters in the URL (`useSearchParams`) so Back returns to the same list.
+3. Write a test: when PUT returns `409`, the edit dialog shows the "someone else changed this" message.

@@ -3,7 +3,7 @@
 Multi-tenant **Field Service Management SaaS** platform for service organizations
 (AC maintenance, elevator maintenance, industrial machinery repair, ...).
 
-> Status: **Milestones 0-17 complete** (Milestone 16 = AWS Terraform, written and tested offline, not applied; Milestone 17 = frontend login and app shell) (foundation, identity schema, authentication, tenant onboarding, employee management, customers, assets, service requests, work orders, scheduling, inventory, billing, notifications, reporting, hardening, CI/containers/observability, AWS infrastructure code; backend).
+> Status: **Milestones 0-18 complete** (Milestone 16 = AWS Terraform, written and tested offline, not applied; Milestone 17 = frontend login and app shell; Milestone 18 = backend gaps + employee/customer screens) (foundation, identity schema, authentication, tenant onboarding, employee management, customers, assets, service requests, work orders, scheduling, inventory, billing, notifications, reporting, hardening, CI/containers/observability, AWS infrastructure code; backend).
 > Business modules not started yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Repository layout
@@ -138,3 +138,4 @@ Metrics are served on port 8081 inside the compose network only (`/actuator/prom
 | [docs/learning/milestone-15.md](docs/learning/milestone-15.md) | Docker image layers, Compose profiles, Prometheus metrics and cardinality, CI pipeline |
 | [docs/learning/milestone-16.md](docs/learning/milestone-16.md) | Terraform basics, AWS networking and security groups, secrets outside state, offline infra tests |
 | [docs/learning/milestone-17.md](docs/learning/milestone-17.md) | Access token in memory, single-flight refresh, route guards, React Testing Library |
+| [docs/learning/milestone-18.md](docs/learning/milestone-18.md) | Deadlock test, safe token cleanup, secrets-free invitation emails, list/detail/dialog screens |

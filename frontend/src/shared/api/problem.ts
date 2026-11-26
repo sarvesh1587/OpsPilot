@@ -30,3 +30,18 @@ export function toProblem(error: unknown): ApiProblem {
     retryAfterSeconds: null,
   }
 }
+
+/** A sentence for a person, for errors of forms and actions. */
+export function actionErrorMessage(error: unknown): string {
+  const p = toProblem(error)
+  if (p.status === 409 && p.code === 'CONFLICT' && /modified|version|changed/i.test(p.detail)) {
+    return 'Someone else changed this in the meantime. Close and open it again to see the latest version.'
+  }
+  if (p.status === 403) return 'You are not allowed to do this.'
+  if (p.status === 404) return 'This item no longer exists.'
+  if (p.code === 'VALIDATION_FAILED' && p.fieldErrors.length > 0) {
+    return p.fieldErrors.map((e) => `${e.field}: ${e.message}`).join('; ')
+  }
+  // 409 duplicates and 422 business rules carry a message written for people (e.g. "keep at least one active admin")
+  return p.detail
+}

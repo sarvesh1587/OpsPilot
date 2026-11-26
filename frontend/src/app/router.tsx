@@ -1,4 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
+import { CustomerDetailPage } from '@/features/customers/components/CustomerDetailPage'
+import { CustomersPage } from '@/features/customers/components/CustomersPage'
+import { EmployeesPage } from '@/features/employees/components/EmployeesPage'
 import { NotificationsPage } from '@/features/notifications/components/NotificationsPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage'
@@ -8,6 +11,7 @@ import { ComingSoonPage, NotFoundPage } from '@/pages/NotFoundPage'
 import { AnonymousOnly, RequireRole } from '@/shared/auth/guards'
 
 const TENANT_ROLES = ['ADMIN', 'MANAGER', 'TECHNICIAN', 'CUSTOMER'] as const
+const OFFICE = ['ADMIN', 'MANAGER'] as const
 
 // Two areas: /platform (SUPER_ADMIN) and /app (organization users). Each later screen is a child route here.
 export const router = createBrowserRouter([
@@ -25,6 +29,9 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
+      { path: 'customers', element: <RequireRole roles={OFFICE}><CustomersPage /></RequireRole> },
+      { path: 'customers/:id', element: <RequireRole roles={OFFICE}><CustomerDetailPage /></RequireRole> },
+      { path: 'employees', element: <RequireRole roles={OFFICE}><EmployeesPage /></RequireRole> },
       // screens that don't exist yet (e.g. a notification link to /app/inventory/stock) stay inside the layout
       { path: '*', element: <ComingSoonPage /> },
     ],

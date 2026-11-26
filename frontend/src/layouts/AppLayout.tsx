@@ -1,4 +1,4 @@
-import { Bell, LayoutDashboard, LogOut, Menu, Wrench, X, type LucideIcon } from 'lucide-react'
+import { Bell, Building2, LayoutDashboard, LogOut, Menu, Users, Wrench, X, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'
@@ -23,8 +23,15 @@ const roleLabel: Record<Role, string> = {
 // eslint-disable-next-line react-refresh/only-export-components
 export function navFor(role: Role): NavItem[] {
   if (role === 'SUPER_ADMIN') return [{ to: '/platform', label: 'Overview', icon: LayoutDashboard }]
+  const office = role === 'ADMIN' || role === 'MANAGER'
   return [
     { to: '/app', label: 'Dashboard', icon: LayoutDashboard },
+    ...(office
+      ? [
+          { to: '/app/customers', label: 'Customers', icon: Building2 },
+          { to: '/app/employees', label: 'Employees', icon: Users },
+        ]
+      : []),
     { to: '/app/notifications', label: 'Notifications', icon: Bell },
   ]
 }

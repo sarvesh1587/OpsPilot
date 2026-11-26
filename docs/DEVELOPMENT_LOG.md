@@ -485,3 +485,22 @@ answer; applied to invitations); D-024 pagination rules.
 
 **Still open (backend)**
 - Per-IP rate limits (with the real load balancer), and the business features listed as later in earlier milestones.
+
+## 2026-11-26: Milestone 18 (part 2), employee and customer screens
+
+**Done**
+- Employees (`/app/employees`): filters, invite (shows one-time link + email queued), manage dialog (edit, disable/enable,
+  new invitation), manager read-only, own role/disable locked.
+- Customers (`/app/customers`, `/app/customers/:id`): debounced search, type/status filters, create/edit form (empty →
+  null for full PUT), activate/deactivate, portal logins (invite, new link, disable/enable).
+- Shared UI: `Dialog` (native `<dialog>`), `StatusBadge`, `Pager`, `SelectField`, `InvitationLinkBox`; `useHasRole`;
+  `actionErrorMessage` (409 stale version, 403, 404, field errors, 409/422 server text).
+- Tests: 18 frontend tests (new: manager read-only, invite shows link, 422 rule shown, search sends one request).
+
+**Verified**
+- `tsc`, `oxlint`, `vitest` 18 passed. Backend restarted with V14 applied.
+- Browser (Playwright, demo organization): invite employee shows link; duplicate email shows the 409 text; own role
+  locked and no self-disable; disable then enable Tara; edit Ravi; create customer (client-side email validation first);
+  invite portal login; edit notes; search "sun" hides other customers; manager sees no invite/manage buttons; technician
+  redirected from `/app/customers` with no menu entry; phone views without horizontal scroll. Two invitation emails went
+  through the outbox in log mode, both SENT, stored bodies without any token.

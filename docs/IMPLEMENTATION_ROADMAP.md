@@ -23,7 +23,8 @@ The next milestone starts only when the current one works and has been reviewed.
 | 14 | Redis / Kafka / DLQ hardening where justified | **Done** (backend, 2026-11-26): login throttling, dead-letter retry; Redis/Kafka not justified yet (D-045) |
 | 15 | CI (GitHub Actions), containerisation, observability (Prometheus/Grafana) | **Done** (2026-11-26): workflow written, not run on GitHub (no remote) |
 | 17 | Frontend foundation: login, session refresh, invitation page, role-based layout, notifications | **Done** (2026-11-26) |
-| 18+ | Frontend screens per role (employees, customers, service requests, work orders, technician app, portal, billing, reports) | Next |
+| 18 | Backend gaps (transfer deadlock test, refresh-token cleanup, invitation emails) + employee and customer screens | **Done** (2026-11-26) |
+| 19+ | Frontend screens: assets, service requests, work orders + scheduling, technician app, customer portal, inventory, billing, reports, platform tenants | Next |
 | 16 | AWS deployment with Terraform | **Done as code** (2026-11-26): validated + offline tests; **not applied** (needs an AWS account and your go-ahead) |
 
 Frontend layouts (Platform Admin, Employee, Technician mobile, Customer portal) are built alongside
