@@ -161,6 +161,10 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-bg text-fg">
+      {/* WCAG 2.4.1: keyboard users can jump past the menu straight to the page */}
+      <a href="#main" className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+        Skip to main content
+      </a>
       {/* Desktop sidebar (every role); on phones only the office keeps it, as a slide-in menu */}
       <aside className={`fixed inset-y-0 left-0 z-30 hidden w-60 flex-col gap-6 overflow-y-auto bg-ink p-4 ${portal ? '' : 'md:flex'}`}>
         {brand}
@@ -230,7 +234,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className={`mx-auto max-w-6xl px-4 py-6 md:px-8 ${field ? 'pb-24 md:pb-6' : ''}`}>
+        <main id="main" tabIndex={-1} className={`mx-auto outline-none max-w-6xl px-4 py-6 md:px-8 ${field ? 'pb-24 md:pb-6' : ''}`}>
           <Outlet />
         </main>
       </div>

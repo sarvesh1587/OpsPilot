@@ -737,3 +737,21 @@ grey/blue; the design from the UI thread (docs/UI_DESIGN.md) was never applied.
 - Browser: dashboard chart (light), reports with chart, aging bars and table toggle (dark), technician jobs list
   with the API delayed 3 s shows skeleton rows on a phone.
 
+## 2026-11-27: Milestone 32, accessibility pass
+
+**Done**
+- `@axe-core/playwright` + `e2e/a11y.spec.ts` (D-069): login, 12 office pages, work order detail, New job dialog and
+  search palette in light and dark; technician and customer screens on a phone; keyboard-only test.
+- Fixes from the first run (3 of 6 a11y tests failed): `label-content-name-mismatch` and `color-contrast` on the
+  search button, `link-in-text-block` on the portal equipment page (now all links inside `<p>` are underlined),
+  `scrollable-region-focusable` on 6 table wrappers. Skip link + focusable `<main>`.
+
+**Verified**
+- `npm run e2e`: 12 passed (5 role flows + 7 accessibility). `tsc`, `oxlint` clean; `vitest` 51 passed; build OK.
+- Not done yet: the production bundle is one 746 KB chunk (217 KB gzip). Splitting it per role with lazy routes is
+  the next performance step.
+
+**Frontend polish run (Milestones 28-32) in short:** the design from docs/UI_DESIGN.md is applied everywhere with
+light and dark themes, each role has its own layout, the office has Ctrl+K search, a Create menu and confirmation
+toasts, reports have charts, and accessibility is tested on every run.
+

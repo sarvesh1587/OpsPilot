@@ -63,6 +63,8 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+  /* a link inside a sentence must not rely on colour alone (WCAG 1.4.1) */
+  p a { text-decoration-line: underline; text-underline-offset: 2px; }
   /* money, counts and times line up in columns */
   table { font-variant-numeric: tabular-nums; }
   .tabular { font-variant-numeric: tabular-nums; }

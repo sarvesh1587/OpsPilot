@@ -89,12 +89,11 @@ export function CommandPalette({ pages }: { pages: PaletteItem[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Search (Ctrl K)"
-        className="flex h-9 items-center gap-2 rounded-md p-2 text-sm text-fg-2 hover:bg-surface-2 sm:w-full sm:max-w-xs sm:border sm:border-line sm:bg-surface-2 sm:px-3 sm:text-fg-3 sm:hover:border-line-strong"
+        className="flex h-9 items-center gap-2 rounded-md p-2 text-sm text-fg-2 hover:bg-surface-2 sm:w-full sm:max-w-xs sm:border sm:border-line sm:bg-surface-2 sm:px-3 sm:text-fg-2 sm:hover:border-line-strong"
       >
         <Search className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden />
-        <span className="hidden flex-1 text-left sm:block">Search…</span>
-        <kbd className="hidden rounded border border-line bg-surface px-1.5 font-mono text-[11px] text-fg-2 sm:inline">Ctrl K</kbd>
+        <span className="sr-only flex-1 text-left sm:not-sr-only">Search…</span>
+        <kbd aria-hidden className="hidden rounded border border-line bg-surface px-1.5 font-mono text-[11px] text-fg-2 sm:inline">Ctrl K</kbd>
       </button>
 
       <dialog

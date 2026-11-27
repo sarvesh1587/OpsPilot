@@ -75,7 +75,7 @@ export function EmployeesPage() {
       )}
 
       {data && data.content.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <div tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line bg-surface-2 text-xs uppercase tracking-wide text-fg-2">
               <tr>

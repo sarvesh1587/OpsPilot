@@ -72,7 +72,7 @@ export function StockPage() {
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && data.content.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No stock here.</p>}
       {data && data.content.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <div tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[36rem] text-sm">
             <thead className="border-b border-line bg-surface-2 text-left text-fg-2">
               <tr><th className="px-3 py-2 font-medium">Store / van</th><th className="px-3 py-2 font-medium">Item</th><th className="px-3 py-2 text-right font-medium">On hand</th><th className="px-3 py-2 text-right font-medium">Reorder at</th><th className="px-3 py-2"></th></tr>
@@ -143,7 +143,7 @@ export function ItemsPage() {
       {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <div tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[36rem] text-sm">
             <thead className="border-b border-line bg-surface-2 text-left text-fg-2">
               <tr><th className="px-3 py-2 font-medium">SKU</th><th className="px-3 py-2 font-medium">Name</th><th className="px-3 py-2 text-right font-medium">Price</th><th className="px-3 py-2 text-right font-medium">Reorder at</th><th className="px-3 py-2"></th></tr>
@@ -269,7 +269,7 @@ export function MovementsPage() {
       {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <div tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[44rem] text-sm">
             <thead className="border-b border-line bg-surface-2 text-left text-fg-2">
               <tr><th className="px-3 py-2 font-medium">When</th><th className="px-3 py-2 font-medium">What</th><th className="px-3 py-2 font-medium">Item</th><th className="px-3 py-2 font-medium">Store / van</th><th className="px-3 py-2 text-right font-medium">Change</th><th className="px-3 py-2 text-right font-medium">After</th><th className="px-3 py-2 font-medium">Note</th></tr>

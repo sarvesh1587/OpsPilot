@@ -66,7 +66,7 @@ export function SchedulePage() {
         <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No technicians and no visits this week.</p>
       )}
       {entries && rows.size > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <div tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[56rem] table-fixed text-sm">
             <thead>
               <tr className="border-b border-line bg-surface-2 text-left">

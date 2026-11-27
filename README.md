@@ -3,7 +3,7 @@
 Multi-tenant **Field Service Management SaaS** platform for service organizations
 (AC maintenance, elevator maintenance, industrial machinery repair, ...).
 
-> Status: **Milestones 0-27 complete.** Backend: every feature (auth, organizations, employees, customers, equipment, service requests, work orders, scheduling, inventory, billing, notifications, reports, hardening, CI/containers/observability). Frontend: a screen for every feature, for all five roles (office, technician on a phone, customer portal, platform admin). AWS Terraform is written and tested offline, **not applied**.
+> Status: **Milestones 0-32 complete.** Backend: every feature (auth, organizations, employees, customers, equipment, service requests, work orders, scheduling, inventory, billing, notifications, reports, hardening, CI/containers/observability). Frontend: a screen for every feature, for all five roles (office, technician on a phone, customer portal, platform admin). AWS Terraform is written and tested offline, **not applied**.
 > Business modules not started yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Repository layout
@@ -110,7 +110,7 @@ cd backend && ./mvnw test        # integration tests; needs Docker running (Test
 cd frontend && npm run build     # TypeScript type check + production build
 cd frontend && npm run lint      # oxlint
 cd frontend && npm test          # Vitest component and unit tests
-cd frontend && npm run e2e       # Playwright browser tests against the running backend (see below)
+cd frontend && npm run e2e       # Playwright browser + accessibility (axe) tests against the running backend
 ```
 
 Browser tests (`frontend/e2e`) need PostgreSQL + backend running and the same `.env` values as the demo script. Each

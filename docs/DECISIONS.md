@@ -690,3 +690,12 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   as zero, not skipped (skipping would make gaps look like a shorter period).
 - Loading: skeleton rows/pages instead of "Loading…" text, so pages don't jump when data arrives.
 
+### D-069 Accessibility is checked automatically in the browser tests
+- `frontend/e2e/a11y.spec.ts` runs axe-core (WCAG 2.0/2.1/2.2 A and AA rules) on 20+ screens across all roles, in
+  light and dark mode and at phone size, and fails the run on any violation. Plus one keyboard-only test (skip link,
+  Ctrl+K palette, dialog closes with Esc).
+- axe catches roughly a third of real problems (contrast, names, roles, structure). Screen reader and zoom checks
+  remain manual; the learning notes list how to do them.
+- Fixes it drove: search button name matched to its visible text; hint text contrast on grey; links inside sentences
+  underlined (not colour only, WCAG 1.4.1); scrollable tables keyboard-focusable; skip link added (WCAG 2.4.1).
+

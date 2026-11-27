@@ -176,7 +176,7 @@ const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-[
 
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <div tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full text-sm">
         <thead className="border-b border-line bg-surface-2 text-fg-2">
           <tr>{head.map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 font-medium ${i ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr>
