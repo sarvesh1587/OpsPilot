@@ -18,3 +18,8 @@ frontend/dist/
 .DS_Store
 *.log
 jar.txt
+
+# Playwright
+frontend/e2e/.org
+frontend/test-results/
+frontend/playwright-report/

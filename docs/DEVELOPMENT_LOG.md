@@ -648,3 +648,22 @@ With this, every backend feature has a screen. The frontend checklist from Miles
 **Full check after Milestones 19-26 (2026-11-26):** `./mvnw verify` 164 tests, 0 failures (the backend changes of this
 run: tenant time zone in the session user, notification time text, ledger ids in stock-change responses; each covered
 by an assertion in an existing test). Frontend: `tsc`, `oxlint` clean, `vitest` 38 passed.
+
+## 2026-11-27: Milestone 27, demo data script and browser tests
+
+**Why:** after the localhost walkthrough, a fresh laptop starts with an empty database and the only way to see the app
+was to create everything by hand. The browser checks of Milestones 17-26 lived outside the repo.
+
+**Done**
+- `scripts/seed-demo.mjs`: one command fills a local backend with a small fake company and a full job story (D-063).
+  `.env.example` gains `OPSPILOT_DEMO_PASSWORD`.
+- `frontend/e2e` + `playwright.config.ts` + `npm run e2e`: 5 browser tests across all roles on a fresh organization per
+  run (D-064). Vitest now only picks up `src/**/*.test.ts(x)`; `tsconfig.node.json` type-checks the e2e files.
+
+**Verified**
+- Seed script on the running backend: organization `seedtest` created with every step; second run stops with
+  "already exists"; short demo password and a non-localhost URL are refused before any request.
+- `npm run e2e`: 5 passed (about 16 s, Chromium). To check the tests can fail, two expectations were changed on purpose
+  ("Paid in full" instead of "Still to pay", office nav visible for a customer): the test failed, then was restored.
+- `tsc -b`, `oxlint` clean; `vitest` 38 passed; `vite build` OK. No backend code changed.
+

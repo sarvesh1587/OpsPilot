@@ -32,6 +32,7 @@ The next milestone starts only when the current one works and has been reviewed.
 | 24 | Billing screens: invoices, drafts from jobs or blank, line editor, issue, payments, void | **Done** (2026-11-26) |
 | 25 | Reports screen and office dashboard numbers | **Done** (2026-11-26) |
 | 26 | Platform screens: organizations list, register with first admin, suspend/reactivate | **Done** (2026-11-26) |
+| 27 | One-command demo data (`scripts/seed-demo.mjs`) + Playwright browser tests in the repo | **Done** (2026-11-27) |
 | next | Polish from real use; deploy (needs your go-ahead: AWS account, real email) | Waiting |
 | 16 | AWS deployment with Terraform | **Done as code** (2026-11-26): validated + offline tests; **not applied** (needs an AWS account and your go-ahead) |
 

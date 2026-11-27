@@ -616,3 +616,23 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 - Issue / record payment / void are separate confirmations because issuing assigns the number and notifies the
   customer, and payments can't be removed. "Void" is only offered while nothing has been paid (the API refuses
   otherwise).
+
+### D-063 Demo data goes through the public API, never SQL
+- `scripts/seed-demo.mjs` registers the organization as the platform admin, accepts the invitation links and then acts
+  as each role (customer sends the request, manager approves, technician accepts and uses parts, manager invoices).
+  So the demo data obeys every rule the app enforces (roles, tenant from the token, stock checks, numbering, money
+  rounding); an SQL dump would bypass them and break as soon as the schema changes.
+- Plain Node (built-in `fetch`), no extra package: Node is already needed for the frontend.
+- Safety: refuses any API that is not `localhost`; stops if the organization code exists (no silent duplicates); the
+  demo password comes from `.env` (`OPSPILOT_DEMO_PASSWORD`), not from the code. All names are invented and every email
+  ends in `.example`, so nothing can reach a real inbox even with SMTP turned on.
+
+### D-064 Browser tests: real backend, a fresh organization per run
+- `frontend/e2e` (Playwright) drives the real app against the real backend and database instead of mocked responses,
+  because what they guard is the wiring between screens, API and rules (role guards, time zones, server totals).
+  Component tests (Vitest) stay the fast check for screen logic.
+- Global setup runs the demo script with a new code (`e2e` + time), so runs never depend on or damage earlier data and
+  the developer's own `demo` organization is untouched.
+- Not in CI yet: CI would need PostgreSQL + the backend jar started first. Kept as a follow-up so the workflow stays
+  simple until there is a remote to run it on.
+

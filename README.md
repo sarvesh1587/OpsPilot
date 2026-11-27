@@ -3,7 +3,7 @@
 Multi-tenant **Field Service Management SaaS** platform for service organizations
 (AC maintenance, elevator maintenance, industrial machinery repair, ...).
 
-> Status: **Milestones 0-26 complete.** Backend: every feature (auth, organizations, employees, customers, equipment, service requests, work orders, scheduling, inventory, billing, notifications, reports, hardening, CI/containers/observability). Frontend: a screen for every feature, for all five roles (office, technician on a phone, customer portal, platform admin). AWS Terraform is written and tested offline, **not applied**.
+> Status: **Milestones 0-27 complete.** Backend: every feature (auth, organizations, employees, customers, equipment, service requests, work orders, scheduling, inventory, billing, notifications, reports, hardening, CI/containers/observability). Frontend: a screen for every feature, for all five roles (office, technician on a phone, customer portal, platform admin). AWS Terraform is written and tested offline, **not applied**.
 > Business modules not started yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Repository layout
@@ -43,6 +43,7 @@ cp .env.example .env
 #   POSTGRES_PASSWORD / DB_PASSWORD   same value, your choice
 #   JWT_SECRET                        openssl rand -base64 48
 #   OPSPILOT_BOOTSTRAP_SUPER_ADMIN_*  optional, creates the first platform admin on startup
+#   OPSPILOT_DEMO_PASSWORD            optional, only for the demo data script and browser tests below
 ```
 
 ### 2. Start PostgreSQL
@@ -88,6 +89,20 @@ npm run dev
 
 Open http://localhost:5173. The "Backend connection" card turns green when the backend is running.
 
+### 4b. Fill it with demo data (optional, local only)
+
+With the backend running and `OPSPILOT_BOOTSTRAP_SUPER_ADMIN_*` + `OPSPILOT_DEMO_PASSWORD` set in `.env`:
+
+```bash
+node scripts/seed-demo.mjs          # registers organization "demo" through the API
+node scripts/seed-demo.mjs acme     # a second organization, e.g. to see tenant isolation
+```
+
+It creates a small, clearly fake company (emails end in `.example`): admin `priya@demo.example`, manager `ravi@…`,
+technicians `tara@…` / `arjun@…`, customer login `meera@…` (Hotel Lakeview), all with `OPSPILOT_DEMO_PASSWORD`; three
+pieces of equipment, stock in a store and a van, one finished job with a part-paid invoice, one request waiting for
+approval and one job waiting for Tara. It only talks to `localhost` and stops if the organization already exists.
+
 ### 5. Tests and builds
 
 ```bash
@@ -95,7 +110,14 @@ cd backend && ./mvnw test        # integration tests; needs Docker running (Test
 cd frontend && npm run build     # TypeScript type check + production build
 cd frontend && npm run lint      # oxlint
 cd frontend && npm test          # Vitest component and unit tests
+cd frontend && npm run e2e       # Playwright browser tests against the running backend (see below)
 ```
+
+Browser tests (`frontend/e2e`) need PostgreSQL + backend running and the same `.env` values as the demo script. Each
+run registers a fresh organization (`e2e…`) with the demo story and walks it: manager approves and schedules, technician
+accepts on a phone-sized screen, customer sees what is still to pay and is sent home from an office page, a login is
+refused under another organization code, the platform admin finds the new organization. First time on a machine:
+`npx playwright install chromium`.
 
 ### 6. Run everything in containers (optional)
 
