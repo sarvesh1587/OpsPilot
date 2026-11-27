@@ -82,7 +82,7 @@ export function MyJobPage() {
       {accepted && (job.status === 'IN_PROGRESS' || job.status === 'COMPLETED') && <PartsSection job={job} editable={working} onUse={() => setDialog('use')} onReturn={() => setDialog('return')} />}
 
       {/* Main action sits at the bottom of the screen, where a thumb reaches on a phone. */}
-      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-surface/95 p-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
+      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t border-line bg-surface/95 p-3 backdrop-blur md:bottom-0 md:left-60 lg:static lg:border-0 lg:bg-transparent lg:p-0">
         <div className="mx-auto flex max-w-xl gap-2">
           {job.myAssignment === 'PENDING' && job.status !== 'COMPLETED' && (
             <>

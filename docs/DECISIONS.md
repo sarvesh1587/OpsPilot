@@ -650,3 +650,15 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 - Theme choice is stored in `localStorage` only as a convenience; blocked storage falls back to the device setting.
   A tiny inline script in `index.html` sets the class before the first paint so dark mode does not flash white.
 
+### D-066 One layout component, three shapes by role
+- Office and platform: dark `ink` sidebar (fixed on desktop, slide-in on phones) with groups Work / Customers /
+  Money and stock / Team; the active page gets the amber marker, the only amber in the chrome. Platform shows an
+  amber PLATFORM label instead of the organization card, so nobody mistakes the operator view for a tenant.
+- Technician and customer: bottom tab bar on phones (56px targets, safe-area padding), no hamburger. Every item
+  fits in the bar (4 and 5 items), so nothing is hidden behind a menu. The technician's fixed action bar sits above it.
+- Customer on desktop: light top bar with the organization's name and links, no dark staff sidebar, so the portal
+  feels like the service company's site (ready for a brand colour later via `--primary`).
+- Alternatives: separate layout components per role (more code to keep in sync), or a drawer for everyone (one more
+  tap for technicians on every screen). One component with a role switch keeps the header, theme switch and bell in
+  one place.
+

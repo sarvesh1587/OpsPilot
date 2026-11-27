@@ -1,4 +1,7 @@
-import { AirVent, Bell, ChartColumn, Building2, CalendarDays, ClipboardList, Inbox, LayoutDashboard, LogOut, Menu, Package, Receipt, Users, Wrench, X, type LucideIcon } from 'lucide-react'
+import {
+  AirVent, Bell, Building2, CalendarDays, ChartColumn, ClipboardList, Home, Inbox, LayoutDashboard, LogOut, Menu,
+  Package, Receipt, Users, Wrench, X, type LucideIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'
@@ -10,6 +13,12 @@ interface NavItem {
   to: string
   label: string
   icon: LucideIcon
+  /** Short label for the phone tab bar */
+  tab?: string
+}
+interface NavGroup {
+  title?: string
+  items: NavItem[]
 }
 
 const roleLabel: Record<Role, string> = {
@@ -20,106 +29,218 @@ const roleLabel: Record<Role, string> = {
   CUSTOMER: 'Customer',
 }
 
-/** Menu per role. Each later screen adds its entry here (and its route in router.tsx). */
+/**
+ * Menu per role (UI_DESIGN.md section 6). Office and platform: grouped sidebar. Technician and customer use a phone
+ * most of the time: the same items become a bottom tab bar there.
+ */
 // eslint-disable-next-line react-refresh/only-export-components
-export function navFor(role: Role): NavItem[] {
-  if (role === 'SUPER_ADMIN') return [{ to: '/platform', label: 'Organizations', icon: Building2 }]
-  const office = role === 'ADMIN' || role === 'MANAGER'
-  return [
-    { to: '/app', label: 'Dashboard', icon: LayoutDashboard },
-    ...(office
-      ? [
-          { to: '/app/service-requests', label: 'Service requests', icon: Inbox },
-          { to: '/app/work-orders', label: 'Work orders', icon: ClipboardList },
-          { to: '/app/schedule', label: 'Schedule', icon: CalendarDays },
-          { to: '/app/customers', label: 'Customers', icon: Building2 },
-          { to: '/app/assets', label: 'Equipment', icon: AirVent },
-          { to: '/app/inventory', label: 'Inventory', icon: Package },
-          { to: '/app/invoices', label: 'Invoices', icon: Receipt },
-          { to: '/app/reports', label: 'Reports', icon: ChartColumn },
-          { to: '/app/employees', label: 'Employees', icon: Users },
-        ]
-      : []),
-    ...(role === 'TECHNICIAN'
-      ? [
-          { to: '/app/technician/jobs', label: 'My jobs', icon: Wrench },
-          { to: '/app/technician/schedule', label: 'My schedule', icon: CalendarDays },
-        ]
-      : []),
-    ...(role === 'CUSTOMER'
-      ? [
-          { to: '/app/portal/requests', label: 'Service requests', icon: Inbox },
-          { to: '/app/portal/work-orders', label: 'Visits', icon: ClipboardList },
-          { to: '/app/portal/equipment', label: 'Equipment', icon: Wrench },
-          { to: '/app/portal/invoices', label: 'Invoices', icon: Receipt },
-        ]
-      : []),
-    { to: '/app/notifications', label: 'Notifications', icon: Bell },
-  ]
+export function navFor(role: Role): NavGroup[] {
+  switch (role) {
+    case 'SUPER_ADMIN':
+      return [{ items: [{ to: '/platform', label: 'Organizations', icon: Building2 }] }]
+    case 'ADMIN':
+    case 'MANAGER':
+      return [
+        { items: [{ to: '/app', label: 'Dashboard', icon: LayoutDashboard }] },
+        {
+          title: 'Work',
+          items: [
+            { to: '/app/service-requests', label: 'Service requests', icon: Inbox },
+            { to: '/app/work-orders', label: 'Work orders', icon: ClipboardList },
+            { to: '/app/schedule', label: 'Schedule', icon: CalendarDays },
+          ],
+        },
+        {
+          title: 'Customers',
+          items: [
+            { to: '/app/customers', label: 'Customers', icon: Building2 },
+            { to: '/app/assets', label: 'Equipment', icon: AirVent },
+          ],
+        },
+        {
+          title: 'Money and stock',
+          items: [
+            { to: '/app/invoices', label: 'Invoices', icon: Receipt },
+            { to: '/app/inventory', label: 'Inventory', icon: Package },
+            { to: '/app/reports', label: 'Reports', icon: ChartColumn },
+          ],
+        },
+        {
+          title: 'Team',
+          items: [
+            { to: '/app/employees', label: 'Employees', icon: Users },
+            { to: '/app/notifications', label: 'Notifications', icon: Bell },
+          ],
+        },
+      ]
+    case 'TECHNICIAN':
+      return [
+        {
+          items: [
+            { to: '/app', label: 'Today', icon: Home },
+            { to: '/app/technician/jobs', label: 'My jobs', icon: Wrench, tab: 'Jobs' },
+            { to: '/app/technician/schedule', label: 'My schedule', icon: CalendarDays, tab: 'Schedule' },
+            { to: '/app/notifications', label: 'Notifications', icon: Bell, tab: 'Alerts' },
+          ],
+        },
+      ]
+    case 'CUSTOMER':
+      return [
+        {
+          items: [
+            { to: '/app', label: 'Home', icon: Home },
+            { to: '/app/portal/requests', label: 'Service requests', icon: Inbox, tab: 'Requests' },
+            { to: '/app/portal/work-orders', label: 'Visits', icon: ClipboardList },
+            { to: '/app/portal/invoices', label: 'Invoices', icon: Receipt },
+            { to: '/app/portal/equipment', label: 'Equipment', icon: AirVent },
+          ],
+        },
+      ]
+  }
 }
 
-const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium ${
-    isActive ? 'bg-primary-soft text-primary' : 'text-fg hover:bg-surface-2'
+const isFieldRole = (role: Role) => role === 'TECHNICIAN' || role === 'CUSTOMER'
+
+/** Dark sidebar link: amber marker on the active page (the design's one use of amber in the chrome). */
+const sideLink = ({ isActive }: { isActive: boolean }) =>
+  `relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+    isActive
+      ? 'bg-ink-hover text-ink-fg-active before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-amber'
+      : 'text-ink-fg hover:bg-ink-hover hover:text-ink-fg-active'
   }`
 
-/**
- * One responsive shell for every role: sidebar on desktop, slide-in menu on phones (technicians work from a phone).
- */
+const tabLink = ({ isActive }: { isActive: boolean }) =>
+  `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+    isActive ? 'text-primary' : 'text-fg-2'
+  }`
+
 export function AppLayout() {
   const user = useSessionUser()
   const { logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
-  const items = navFor(user.role)
+  const groups = navFor(user.role)
+  const items = groups.flatMap((g) => g.items)
   const home = items[0].to
+  const field = isFieldRole(user.role)
+  const platform = user.role === 'SUPER_ADMIN'
+  // Customer portal: the organization's own site feel, so a light top bar with links instead of the dark staff sidebar
+  const portal = user.role === 'CUSTOMER'
 
-  const nav = (
-    <nav className="space-y-1" aria-label="Main">
-      {items.map(({ to, label, icon: Icon }) => (
-        <NavLink key={to} to={to} end={to === home} className={linkClass} onClick={() => setMenuOpen(false)}>
-          <Icon className="h-4 w-4" aria-hidden /> {label}
-        </NavLink>
+  const sidebar = (
+    <nav aria-label="Main" className="space-y-5">
+      {groups.map((g, i) => (
+        <div key={g.title ?? i} className="space-y-1">
+          {g.title && <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-ink-fg/70 uppercase">{g.title}</p>}
+          {g.items.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} end={to === home} className={sideLink}>
+              <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden /> {label}
+            </NavLink>
+          ))}
+        </div>
       ))}
     </nav>
   )
 
+  const brand = (
+    <div className="space-y-3 px-1">
+      <span className="flex items-center gap-2 font-display text-lg font-bold text-ink-fg-active">
+        <Wrench className="h-5 w-5 text-amber" aria-hidden /> OpsPilot
+      </span>
+      {platform ? (
+        <span className="inline-block rounded bg-amber/15 px-2 py-0.5 text-[11px] font-bold tracking-widest text-amber">PLATFORM</span>
+      ) : (
+        <div className="rounded-md border border-white/10 bg-white/5 px-3 py-2">
+          <p className="truncate text-sm font-semibold text-ink-fg-active">{user.tenant?.name}</p>
+          <p className="font-mono text-[11px] text-ink-fg">{user.tenant?.code}</p>
+        </div>
+      )}
+    </div>
+  )
+
   return (
     <div className="min-h-screen bg-bg text-fg">
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-surface px-4">
-        <button
-          className="rounded-md p-2 text-fg-2 hover:bg-surface-2 md:hidden"
-          onClick={() => setMenuOpen((o) => !o)}
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
-        </button>
-        <span className="flex items-center gap-2 font-bold">
-          <Wrench className="h-5 w-5 text-primary" aria-hidden /> OpsPilot
-        </span>
-        <span className="hidden truncate text-sm text-fg-2 sm:block">{user.tenant?.name ?? 'Platform'}</span>
-        <div className="ml-auto flex items-center gap-2">
-          <ThemeSwitch />
-          {user.role !== 'SUPER_ADMIN' && <NotificationBell to="/app/notifications" />}
-          <div className="hidden text-right text-sm leading-tight sm:block">
-            <div className="font-medium">{user.fullName}</div>
-            <div className="text-xs text-fg-2">{roleLabel[user.role]}</div>
-          </div>
-          <button onClick={() => void logout()} className="rounded-md p-2 text-fg-2 hover:bg-surface-2" aria-label="Sign out">
-            <LogOut className="h-5 w-5" aria-hidden />
-          </button>
+      {/* Desktop sidebar (every role); on phones only the office keeps it, as a slide-in menu */}
+      <aside className={`fixed inset-y-0 left-0 z-30 hidden w-60 flex-col gap-6 overflow-y-auto bg-ink p-4 ${portal ? '' : 'md:flex'}`}>
+        {brand}
+        {sidebar}
+      </aside>
+      {menuOpen && !field && (
+        <div className="fixed inset-0 z-40 md:hidden">
+          <button className="absolute inset-0 bg-backdrop" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
+          <aside
+            className="absolute inset-y-0 left-0 flex w-64 flex-col gap-6 overflow-y-auto bg-ink p-4 shadow-xl"
+            onClick={(e) => (e.target as HTMLElement).closest('a') && setMenuOpen(false)}
+          >
+            {brand}
+            {sidebar}
+          </aside>
         </div>
-      </header>
+      )}
 
-      <div className="mx-auto flex max-w-6xl">
-        <aside className="hidden w-56 shrink-0 p-4 md:block">{nav}</aside>
-        {menuOpen && (
-          <aside className="fixed inset-x-0 top-14 z-10 border-b border-line bg-surface p-4 shadow md:hidden">{nav}</aside>
-        )}
-        <main className="min-w-0 flex-1 px-4 py-6">
+      <div className={portal ? '' : 'md:pl-60'}>
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-surface/90 px-4 backdrop-blur">
+          {!field && (
+            <button
+              className="-ml-2 rounded-md p-2 text-fg-2 hover:bg-surface-2 md:hidden"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+            </button>
+          )}
+          <span className={`flex min-w-0 items-center gap-2 ${portal ? '' : 'md:hidden'}`}>
+            <Wrench className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+            <span className="truncate font-display font-bold">{field ? user.tenant?.name : 'OpsPilot'}</span>
+          </span>
+          {portal && (
+            <nav aria-label="Main" className="ml-6 hidden items-center gap-1 md:flex">
+              {items.map(({ to, label }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === home}
+                  className={({ isActive }) =>
+                    `rounded-md px-3 py-1.5 text-sm font-medium ${isActive ? 'bg-primary-soft text-primary' : 'text-fg-2 hover:bg-surface-2 hover:text-fg'}`
+                  }
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
+          <div className="ml-auto flex items-center gap-1">
+            <ThemeSwitch />
+            {!platform && <NotificationBell to="/app/notifications" />}
+            <div className="ml-2 hidden text-right text-sm leading-tight sm:block">
+              <div className="font-medium">{user.fullName}</div>
+              <div className="text-xs text-fg-2">{roleLabel[user.role]}</div>
+            </div>
+            <button onClick={() => void logout()} className="rounded-md p-2 text-fg-2 hover:bg-surface-2 hover:text-fg" aria-label="Sign out">
+              <LogOut className="h-5 w-5" aria-hidden />
+            </button>
+          </div>
+        </header>
+
+        <main className={`mx-auto max-w-6xl px-4 py-6 md:px-8 ${field ? 'pb-24 md:pb-6' : ''}`}>
           <Outlet />
         </main>
       </div>
+
+      {/* Technician and customer on a phone: thumb-reach tab bar, 56px targets (UI_DESIGN.md: 48px minimum) */}
+      {field && (
+        <nav
+          aria-label="Main"
+          className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        >
+          {items.map(({ to, label, tab, icon: Icon }) => (
+            <NavLink key={to} to={to} end={to === home} className={tabLink}>
+              <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+              {tab ?? label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
     </div>
   )
 }

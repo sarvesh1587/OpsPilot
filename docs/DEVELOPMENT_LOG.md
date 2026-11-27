@@ -689,3 +689,17 @@ grey/blue; the design from the UI thread (docs/UI_DESIGN.md) was never applied.
 - Browser, both themes: login, dashboard, work orders, work order detail, schedule, stock, invoice, New job dialog,
   technician home on a phone in dark mode.
 
+## 2026-11-27: Milestone 29, layouts per role
+
+**Done**
+- `AppLayout` rewritten (D-066): grouped dark sidebar for office/platform, bottom tab bar for technician and customer
+  phones, top-bar links for the customer portal on desktop; organization card (name + code) in the sidebar.
+- Technician job action bar moved above the tab bar on phones.
+
+**Verified**
+- `tsc`, `oxlint` clean; `vitest` 45 passed (new: nav groups per role, tab bars stay at 5 items or fewer and never
+  link to office pages, platform sees only organizations); `npm run e2e` 5 passed (the tests find "Main" navigation
+  on both the sidebar and the tab bar).
+- Browser: office desktop light, office phone with menu open, technician job on a phone (action bar + tabs both
+  visible), customer desktop top nav and phone tabs in dark mode, platform sidebar.
+
