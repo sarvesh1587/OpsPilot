@@ -37,7 +37,13 @@ class StockLedger {
     }
 
     record Entry(UUID tenantId, UUID warehouseId, UUID itemId, MovementType type, BigDecimal change, UUID workOrderId,
-                 UUID transferId, String note, UUID by, Instant at) {
+                 UUID transferId, UUID purchaseOrderId, String note, UUID by, Instant at) {
+
+        /** Every movement except a receipt against a purchase order. */
+        Entry(UUID tenantId, UUID warehouseId, UUID itemId, MovementType type, BigDecimal change, UUID workOrderId,
+              UUID transferId, String note, UUID by, Instant at) {
+            this(tenantId, warehouseId, itemId, type, change, workOrderId, transferId, null, note, by, at);
+        }
     }
 
     /** Applies the change and writes the ledger row. Returns the new balance. 422 if stock would go below zero. */
@@ -50,10 +56,10 @@ class StockLedger {
         UUID id = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO stock_movements (id, tenant_id, warehouse_id, item_id, type, quantity_change, balance_after,
-                                             work_order_id, transfer_id, note, created_at, created_by)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                             work_order_id, transfer_id, purchase_order_id, note, created_at, created_by)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, id, e.tenantId(), e.warehouseId(), e.itemId(), e.type().name(), e.change(), balance,
-                e.workOrderId(), e.transferId(), e.note(), Timestamp.from(e.at()), e.by());
+                e.workOrderId(), e.transferId(), e.purchaseOrderId(), e.note(), Timestamp.from(e.at()), e.by());
         return new Applied(id, balance);
     }
 

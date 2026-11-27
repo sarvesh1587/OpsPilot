@@ -712,3 +712,15 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   Page chunks are 2-17 KB each.
 - `npm run e2e:prod` runs the browser tests against the production build (`vite preview`), so the real chunks are
   tested, not only the dev server.
+
+### D-071 Purchasing goes through the stock ledger
+- Suppliers and purchase orders live in the inventory module, because receiving must use the package-private
+  `StockLedger` (the only code allowed to change stock, D-035). A receipt against a PO is a normal RECEIPT movement with
+  `purchase_order_id` set, in the same transaction as the PO's `quantity_received` update, so the two can never disagree.
+- Statuses: DRAFT (editable) -> ORDERED (lines frozen, what the supplier agreed) -> PARTIALLY_RECEIVED -> RECEIVED.
+  Cancel only while nothing has arrived; once goods are in stock, a mistake is fixed with a stock adjustment.
+- PO number at creation (PO-000001), not at ordering: purchase drafts are internal and nobody minds a cancelled number.
+- Receiving locks the PO row (`SELECT ... FOR UPDATE`), so two people booking the same delivery can't over-receive.
+- Reorder suggestions refill to twice the reorder level minus stock minus what is already on open orders. Simple, explainable,
+  and good enough without demand forecasting. Vans are not suggested: they are refilled by transfers from a store.
+- The low-stock notification (one alert when stock crosses the reorder level) already existed since Milestone 12.

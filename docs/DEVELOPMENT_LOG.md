@@ -768,3 +768,24 @@ toasts, reports have charts, and accessibility is tested on every run.
 - `vite build`: first chunk 746.30 KB / 217.30 KB gzip before, 324.56 KB / 103.35 KB gzip after (-53% gzip).
 - `tsc`, `oxlint` clean; `vitest` 51 passed; `npm run e2e` 12 passed on the dev server and 12 passed on the
   production build (`npm run e2e:prod`).
+
+## 2026-11-27: Milestone 34, suppliers and purchase orders
+
+**Done**
+- V15: `suppliers`, `purchase_orders` (PO-000001 per organization), `purchase_order_lines`, and
+  `stock_movements.purchase_order_id`. Backend in the inventory module (D-071): draft, order, cancel, receive in parts,
+  reorder suggestions. API section 12a.
+- Screens under Inventory: Reorder (pick low items, create a draft PO with the suggested quantity and last cost),
+  Purchase orders (list, detail, edit draft, mark ordered, receive goods, cancel), Suppliers.
+- Demo seed adds a supplier and an ordered PO for the capacitor that is below its reorder level.
+- Design and animation skills installed in the repo: Impeccable (`.claude/skills/impeccable`) and Emil Kowalski's skills.
+
+**Verified**
+- Backend: 169 tests passed (5 new). The new tenant-isolation test caught a real leak on the first run: the reorder
+  suggestion query filtered the purchase-order parts by organization but not the items, so another organization saw
+  Cool Air's low items. Fixed (`i.tenant_id = ?`) and the test now passes.
+- Frontend: `tsc`, `oxlint` clean; `vitest` 53 passed (2 new: receiving can't exceed what is still to come and only
+  sends lines that arrived; reorder picks become a draft with suggested quantity and last cost); `npm run e2e` 12 passed
+  (accessibility checks now include Reorder, Purchase orders and Suppliers).
+- Browser, seeded org: reorder shows the capacitor (2 on hand, 6 on order, suggest 0), receiving 4 on PO-000001 makes it
+  "Partially received" and stock goes 2 -> 6.

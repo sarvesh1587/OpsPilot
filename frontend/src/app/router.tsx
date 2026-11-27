@@ -33,6 +33,10 @@ const ItemsPage = lazyPage(() => import('@/features/inventory/components/Invento
 const MovementsPage = lazyPage(() => import('@/features/inventory/components/InventoryPages'), 'MovementsPage')
 const StockPage = lazyPage(() => import('@/features/inventory/components/InventoryPages'), 'StockPage')
 const WarehousesPage = lazyPage(() => import('@/features/inventory/components/InventoryPages'), 'WarehousesPage')
+const ReorderPage = lazyPage(() => import('@/features/inventory/components/PurchasingPages'), 'ReorderPage')
+const PurchaseOrdersPage = lazyPage(() => import('@/features/inventory/components/PurchasingPages'), 'PurchaseOrdersPage')
+const PurchaseOrderDetailPage = lazyPage(() => import('@/features/inventory/components/PurchasingPages'), 'PurchaseOrderDetailPage')
+const SuppliersPage = lazyPage(() => import('@/features/inventory/components/PurchasingPages'), 'SuppliersPage')
 const InvoiceDetailPage = lazyPage(() => import('@/features/billing/components/InvoiceDetailPage'), 'InvoiceDetailPage')
 const InvoicesPage = lazyPage(() => import('@/features/billing/components/InvoicesPage'), 'InvoicesPage')
 const ReportsPage = lazyPage(() => import('@/features/reports/components/ReportsPage'), 'ReportsPage')
@@ -80,6 +84,10 @@ export const router = createBrowserRouter([
           { path: 'items', element: <ItemsPage /> },
           { path: 'warehouses', element: <WarehousesPage /> },
           { path: 'movements', element: <MovementsPage /> },
+          { path: 'reorder', element: <ReorderPage /> },
+          { path: 'purchase-orders', element: <PurchaseOrdersPage /> },
+          { path: 'purchase-orders/:id', element: <PurchaseOrderDetailPage /> },
+          { path: 'suppliers', element: <SuppliersPage /> },
         ],
       },
       { path: 'invoices', element: <RequireRole roles={OFFICE}><InvoicesPage /></RequireRole> },

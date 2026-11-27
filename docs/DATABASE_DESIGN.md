@@ -271,7 +271,19 @@ Columns: `id`, `tenant_id`, `request_number`, `customer_id`, `asset_id` (optiona
 - `refresh_tokens`: no schema change; a nightly job deletes whole token families whose newest token expired over a day
   ago. Decision: D-056.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15)
+### 3.16 Purchasing (V15, Milestone 34)
+
+- `suppliers`: name unique per tenant on `lower(name)`, contact, email, phone, address, `tax_id` (GST number), `status`
+  ACTIVE/INACTIVE, `version`.
+- `purchase_orders`: `number` (PO-000001, `tenant_counters` 'PURCHASE_ORDER', assigned at creation), composite FKs to
+  supplier and delivery warehouse, `status` DRAFT/ORDERED/PARTIALLY_RECEIVED/RECEIVED/CANCELLED, `currency`, `expected_on`,
+  `total`, `ordered_at`, `cancelled_at`, `version`. CHECKs tie `ordered_at`/`cancelled_at` to the status.
+- `purchase_order_lines`: item (composite FK), `quantity_ordered`, `quantity_received` with
+  `CHECK (0 <= quantity_received <= quantity_ordered)`, `unit_cost`, `line_total`; one line per item per order.
+- `stock_movements.purchase_order_id` (new, nullable, composite FK): set on a RECEIPT booked against a PO
+  (`CHECK (purchase_order_id IS NULL OR type = 'RECEIPT')`). The ledger stays the single source of stock. Decision: D-071.
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16)
 
 ```sql
 CREATE TABLE tenants (

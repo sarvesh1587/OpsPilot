@@ -519,6 +519,29 @@ Rules:
 - INACTIVE items or warehouses: receipts, issues and transfers `422`.
 - Any id from another organization (item, warehouse, work order) is `404`.
 
+## 12a. Purchasing (Live since Milestone 34, ADMIN and MANAGER)
+
+| Method | Path | Body / params | Result |
+|--------|------|---------------|--------|
+| POST | `/api/v1/purchasing/suppliers` | `{ "name", "contactName"?, "email"?, "phone"?, "address"?, "taxId"? }` | `201`; name unique per organization ignoring case (`409`) |
+| GET | `/api/v1/purchasing/suppliers?status=&q=` | paged; sort `name,status,createdAt` | suppliers |
+| GET / PUT | `/api/v1/purchasing/suppliers/{id}` | PUT: all fields + `status` + `version` | supplier |
+| POST | `/api/v1/purchasing/orders` | `{ "supplierId", "warehouseId", "currency", "expectedOn"?, "notes"?, "lines": [{ "itemId", "quantity", "unitCost" }] }` | `201` DRAFT order with its number |
+| GET | `/api/v1/purchasing/orders?status=&supplierId=&q=` | paged, newest number first; `q` = `PO-000012`, `po-12` or `12` | summaries |
+| GET | `/api/v1/purchasing/orders/{id}` | | order with lines (`quantityOrdered`, `quantityReceived`, `remaining`) |
+| PUT | `/api/v1/purchasing/orders/{id}` | same as POST + `version` | `200`; only a DRAFT (`422` otherwise) |
+| POST | `/api/v1/purchasing/orders/{id}/order` | `{ "version" }` | DRAFT -> ORDERED; inactive supplier `422` |
+| POST | `/api/v1/purchasing/orders/{id}/cancel` | `{ "version" }` | DRAFT or ORDERED -> CANCELLED; after goods arrived `422` |
+| POST | `/api/v1/purchasing/orders/{id}/receipts` | `{ "lines": [{ "lineId", "quantity" }], "note"? }` | `200` order; one RECEIPT movement per line into the order's warehouse |
+| GET | `/api/v1/purchasing/reorder-suggestions?warehouseId=` | | items at or below reorder level per active store (below) |
+
+Rules: an item appears once per order; receiving more than is still to come is `422`; two people booking the same
+delivery at the same time can't both pass (row lock on the order); ids from another organization are `404`.
+
+Reorder suggestion: `{ "warehouse", "item", "unit", "quantity", "reorderLevel", "onOrder", "suggested", "lastUnitCost" }`.
+`onOrder` = still to arrive on DRAFT/ORDERED/PARTIALLY_RECEIVED orders for that store; `suggested` = 2 x reorder level
+minus stock minus on order, rounded up, never below 0. Items with reorder level 0 and vans are not listed.
+
 ## 13. Billing (Live since Milestone 11)
 
 Money: 2 decimals, quantities up to 3. The server computes all amounts (D-038).

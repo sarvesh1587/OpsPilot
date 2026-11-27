@@ -24,13 +24,16 @@ export function InventoryLayout() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Inventory</h1>
-        <p className="text-sm text-fg-2">Parts in your stores and vans. Every change is recorded in the ledger.</p>
+        <p className="text-sm text-fg-2">Parts in your stores and vans, and buying them from suppliers. Every change is recorded in the ledger.</p>
       </div>
       <nav aria-label="Inventory" className="inline-flex flex-wrap gap-1 rounded-lg bg-surface-2 p-1">
         <NavLink to="/app/inventory/stock" className={tab}>Stock</NavLink>
         <NavLink to="/app/inventory/items" className={tab}>Items</NavLink>
         <NavLink to="/app/inventory/warehouses" className={tab}>Stores & vans</NavLink>
         <NavLink to="/app/inventory/movements" className={tab}>Ledger</NavLink>
+        <NavLink to="/app/inventory/reorder" className={tab}>Reorder</NavLink>
+        <NavLink to="/app/inventory/purchase-orders" className={tab}>Purchase orders</NavLink>
+        <NavLink to="/app/inventory/suppliers" className={tab}>Suppliers</NavLink>
       </nav>
       <Outlet />
     </div>

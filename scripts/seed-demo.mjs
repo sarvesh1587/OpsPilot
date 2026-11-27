@@ -121,6 +121,10 @@ async function main() {
   for (const [it, q] of [[filter, 10], [gas, 6], [cap, 2]]) await call('POST', '/inventory/receipts', { warehouseId: store.id, itemId: it.id, quantity: q, note: 'Opening stock (demo)' }, admin)
   for (const [it, q] of [[filter, 4], [gas, 2]]) await call('POST', '/inventory/transfers', { fromWarehouseId: store.id, toWarehouseId: van.id, itemId: it.id, quantity: q, note: 'Load van' }, admin)
   step('inventory: 3 items, main store + Tara\'s van (capacitor below its reorder level)')
+  const supplier = await call('POST', '/purchasing/suppliers', { name: 'Demo AC Spares', contactName: 'Sales desk', phone: '+91 00000 00000' }, admin)
+  const po = await call('POST', '/purchasing/orders', { supplierId: supplier.id, warehouseId: store.id, currency: 'INR', lines: [{ itemId: cap.id, quantity: 6, unitCost: 300 }] }, admin)
+  await call('POST', `/purchasing/orders/${po.id}/order`, { version: po.version }, admin)
+  step(`purchasing: supplier + ${po.number} for capacitors, ordered and waiting to be received`)
 
   // A finished job, start to end: portal request -> approve -> work order -> schedule -> technician -> invoice -> part payment
   const meera = await login(email('meera'))
