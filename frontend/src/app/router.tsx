@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AppLayout } from '@/layouts/AppLayout'
+import { HomeRoute } from '@/pages/HomePage'
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { ComingSoonPage, NotFoundPage } from '@/pages/NotFoundPage'
@@ -52,7 +53,7 @@ const CUST = ['CUSTOMER'] as const
 
 // Two areas: /platform (SUPER_ADMIN) and /app (organization users). Each later screen is a child route here.
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/app" replace /> },
+  { path: '/', element: <HomeRoute /> },
   { path: '/login', element: <AnonymousOnly><LoginPage /></AnonymousOnly> },
   { path: '/accept-invitation', element: <AcceptInvitationPage /> },
   {

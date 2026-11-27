@@ -25,6 +25,12 @@ for (const scheme of ['light', 'dark'] as const) {
       await expectNoViolations(page, 'login')
     })
 
+    test('public homepage', async ({ page }) => {
+      await page.goto('/')
+      await page.waitForTimeout(800) // let the entrance animation finish so contrast is measured on the final colours
+      await expectNoViolations(page, 'homepage')
+    })
+
     test('office screens', async ({ page }) => {
       await signIn(page, 'priya')
       for (const path of officePages) {

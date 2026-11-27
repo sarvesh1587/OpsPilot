@@ -724,3 +724,15 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 - Reorder suggestions refill to twice the reorder level minus stock minus what is already on open orders. Simple, explainable,
   and good enough without demand forecasting. Vans are not suggested: they are refilled by transfers from a store.
 - The low-stock notification (one alert when stock crosses the reorder level) already existed since Milestone 12.
+
+### D-075 A public homepage at "/"
+- "/" used to redirect to /app. It now shows a public homepage (`pages/HomePage.tsx`) to everyone; a signed-in user
+  sees "Open OpsPilot" instead of Log in / Start free, so nobody is pushed through a login screen to reach it.
+- Built from the app's own design tokens, so light and dark mode and the brand (petrol + amber) stay in one place.
+  The hero shows a "today" dispatch board, the same picture as the real schedule, instead of a generic illustration.
+- The hero's action is the organization code field: picking the code is the first real step of signing up, and the
+  code is passed to `/signup?code=` (the sign-up page arrives in Milestone 35).
+- Pricing is honest: free during the pilot, a per-technician price "announced before the pilot ends". No invented
+  numbers, logos or testimonials.
+- Plain `<a>` links instead of router links, so the same component can be rendered as a static preview page.
+- Checked by axe in light and dark mode (`e2e/a11y.spec.ts`) and by two component tests.
