@@ -2,12 +2,13 @@ import {
   AirVent, Bell, Building2, CalendarDays, ChartColumn, ClipboardList, Home, Inbox, LayoutDashboard, LogOut, Menu,
   Package, Plus, Receipt, Users, Wrench, X, type LucideIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'
 import { useAuth, useSessionUser } from '@/shared/auth/AuthProvider'
 import type { Role } from '@/shared/auth/types'
 import { ThemeSwitch } from '@/shared/ui/ThemeSwitch'
+import { LoadingPage } from '@/shared/ui/Skeleton'
 import { CommandPalette, createActions } from '@/features/search/CommandPalette'
 
 interface NavItem {
@@ -235,7 +236,10 @@ export function AppLayout() {
         </header>
 
         <main id="main" tabIndex={-1} className={`mx-auto outline-none max-w-6xl px-4 py-6 md:px-8 ${field ? 'pb-24 md:pb-6' : ''}`}>
-          <Outlet />
+          {/* pages are lazy chunks: show the page skeleton while one downloads, keep the menu usable */}
+          <Suspense fallback={<LoadingPage />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

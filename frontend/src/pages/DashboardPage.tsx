@@ -1,8 +1,12 @@
+import { Suspense } from 'react'
 import { Link } from 'react-router'
 import { useNotifications } from '@/features/notifications/api/notifications'
-import { OfficeSnapshot } from '@/features/reports/components/OfficeSnapshot'
-import { TechnicianToday } from '@/features/technician/components/TechnicianToday'
+import { lazyPage } from '@/app/lazyPage'
 import { useSessionUser } from '@/shared/auth/AuthProvider'
+
+// role-specific parts load only for that role (the office snapshot brings the charts with it)
+const OfficeSnapshot = lazyPage(() => import('@/features/reports/components/OfficeSnapshot'), 'OfficeSnapshot')
+const TechnicianToday = lazyPage(() => import('@/features/technician/components/TechnicianToday'), 'TechnicianToday')
 
 const intro: Record<string, string> = {
   ADMIN: 'You manage the organization: people, customers, jobs, billing and settings.',
@@ -24,8 +28,10 @@ export function DashboardPage() {
         <p className="mt-1 text-fg-2">{intro[user.role]}</p>
       </div>
 
-      {user.role === 'TECHNICIAN' && <TechnicianToday />}
-      {(user.role === 'ADMIN' || user.role === 'MANAGER') && <OfficeSnapshot />}
+      <Suspense fallback={null}>
+        {user.role === 'TECHNICIAN' && <TechnicianToday />}
+        {(user.role === 'ADMIN' || user.role === 'MANAGER') && <OfficeSnapshot />}
+      </Suspense>
 
       <section className="rounded-lg border border-line bg-surface p-5">
         <div className="mb-3 flex items-center justify-between">

@@ -1,32 +1,45 @@
 import { createBrowserRouter, Navigate } from 'react-router'
-import { CustomerDetailPage } from '@/features/customers/components/CustomerDetailPage'
-import { CustomersPage } from '@/features/customers/components/CustomersPage'
-import { EmployeesPage } from '@/features/employees/components/EmployeesPage'
-import { ServiceRequestDetailPage } from '@/features/service-requests/components/ServiceRequestDetailPage'
-import { ServiceRequestsPage } from '@/features/service-requests/components/ServiceRequestsPage'
-import { SchedulePage } from '@/features/work-orders/components/SchedulePage'
-import { WorkOrderDetailPage } from '@/features/work-orders/components/WorkOrderDetailPage'
-import { WorkOrdersPage } from '@/features/work-orders/components/WorkOrdersPage'
-import { MyJobPage } from '@/features/technician/components/MyJobPage'
-import { MyJobsPage } from '@/features/technician/components/MyJobsPage'
-import { MySchedulePage } from '@/features/technician/components/MySchedulePage'
-import { PortalEquipmentPage } from '@/features/portal/components/PortalEquipmentPage'
-import { PortalInvoicePage, PortalInvoicesPage } from '@/features/portal/components/PortalInvoicesPage'
-import { NewPortalRequestPage, PortalRequestPage, PortalRequestsPage } from '@/features/portal/components/PortalRequestsPage'
-import { PortalVisitPage, PortalVisitsPage } from '@/features/portal/components/PortalVisitsPage'
-import { AssetDetailPage, AssetsPage } from '@/features/assets/components/AssetsPage'
-import { InventoryLayout, ItemsPage, MovementsPage, StockPage, WarehousesPage } from '@/features/inventory/components/InventoryPages'
-import { InvoiceDetailPage } from '@/features/billing/components/InvoiceDetailPage'
-import { InvoicesPage } from '@/features/billing/components/InvoicesPage'
-import { ReportsPage } from '@/features/reports/components/ReportsPage'
-import { TenantDetailPage, TenantsPage } from '@/features/platform/components/TenantsPage'
-import { NotificationsPage } from '@/features/notifications/components/NotificationsPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage'
-import { DashboardPage } from '@/pages/DashboardPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { ComingSoonPage, NotFoundPage } from '@/pages/NotFoundPage'
 import { AnonymousOnly, RequireRole } from '@/shared/auth/guards'
+import { lazyPage } from './lazyPage'
+
+// Every screen behind login is its own chunk (D-070); login, invitation and the layout stay in the first download.
+const CustomerDetailPage = lazyPage(() => import('@/features/customers/components/CustomerDetailPage'), 'CustomerDetailPage')
+const CustomersPage = lazyPage(() => import('@/features/customers/components/CustomersPage'), 'CustomersPage')
+const EmployeesPage = lazyPage(() => import('@/features/employees/components/EmployeesPage'), 'EmployeesPage')
+const ServiceRequestDetailPage = lazyPage(() => import('@/features/service-requests/components/ServiceRequestDetailPage'), 'ServiceRequestDetailPage')
+const ServiceRequestsPage = lazyPage(() => import('@/features/service-requests/components/ServiceRequestsPage'), 'ServiceRequestsPage')
+const SchedulePage = lazyPage(() => import('@/features/work-orders/components/SchedulePage'), 'SchedulePage')
+const WorkOrderDetailPage = lazyPage(() => import('@/features/work-orders/components/WorkOrderDetailPage'), 'WorkOrderDetailPage')
+const WorkOrdersPage = lazyPage(() => import('@/features/work-orders/components/WorkOrdersPage'), 'WorkOrdersPage')
+const MyJobPage = lazyPage(() => import('@/features/technician/components/MyJobPage'), 'MyJobPage')
+const MyJobsPage = lazyPage(() => import('@/features/technician/components/MyJobsPage'), 'MyJobsPage')
+const MySchedulePage = lazyPage(() => import('@/features/technician/components/MySchedulePage'), 'MySchedulePage')
+const PortalEquipmentPage = lazyPage(() => import('@/features/portal/components/PortalEquipmentPage'), 'PortalEquipmentPage')
+const PortalInvoicePage = lazyPage(() => import('@/features/portal/components/PortalInvoicesPage'), 'PortalInvoicePage')
+const PortalInvoicesPage = lazyPage(() => import('@/features/portal/components/PortalInvoicesPage'), 'PortalInvoicesPage')
+const NewPortalRequestPage = lazyPage(() => import('@/features/portal/components/PortalRequestsPage'), 'NewPortalRequestPage')
+const PortalRequestPage = lazyPage(() => import('@/features/portal/components/PortalRequestsPage'), 'PortalRequestPage')
+const PortalRequestsPage = lazyPage(() => import('@/features/portal/components/PortalRequestsPage'), 'PortalRequestsPage')
+const PortalVisitPage = lazyPage(() => import('@/features/portal/components/PortalVisitsPage'), 'PortalVisitPage')
+const PortalVisitsPage = lazyPage(() => import('@/features/portal/components/PortalVisitsPage'), 'PortalVisitsPage')
+const AssetDetailPage = lazyPage(() => import('@/features/assets/components/AssetsPage'), 'AssetDetailPage')
+const AssetsPage = lazyPage(() => import('@/features/assets/components/AssetsPage'), 'AssetsPage')
+const InventoryLayout = lazyPage(() => import('@/features/inventory/components/InventoryPages'), 'InventoryLayout')
+const ItemsPage = lazyPage(() => import('@/features/inventory/components/InventoryPages'), 'ItemsPage')
+const MovementsPage = lazyPage(() => import('@/features/inventory/components/InventoryPages'), 'MovementsPage')
+const StockPage = lazyPage(() => import('@/features/inventory/components/InventoryPages'), 'StockPage')
+const WarehousesPage = lazyPage(() => import('@/features/inventory/components/InventoryPages'), 'WarehousesPage')
+const InvoiceDetailPage = lazyPage(() => import('@/features/billing/components/InvoiceDetailPage'), 'InvoiceDetailPage')
+const InvoicesPage = lazyPage(() => import('@/features/billing/components/InvoicesPage'), 'InvoicesPage')
+const ReportsPage = lazyPage(() => import('@/features/reports/components/ReportsPage'), 'ReportsPage')
+const TenantDetailPage = lazyPage(() => import('@/features/platform/components/TenantsPage'), 'TenantDetailPage')
+const TenantsPage = lazyPage(() => import('@/features/platform/components/TenantsPage'), 'TenantsPage')
+const NotificationsPage = lazyPage(() => import('@/features/notifications/components/NotificationsPage'), 'NotificationsPage')
+const DashboardPage = lazyPage(() => import('@/pages/DashboardPage'), 'DashboardPage')
 
 const TENANT_ROLES = ['ADMIN', 'MANAGER', 'TECHNICIAN', 'CUSTOMER'] as const
 const OFFICE = ['ADMIN', 'MANAGER'] as const

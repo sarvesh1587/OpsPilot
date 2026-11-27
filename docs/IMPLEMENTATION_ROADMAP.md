@@ -38,6 +38,7 @@ The next milestone starts only when the current one works and has been reviewed.
 | 30 | Ctrl+K search, one Create button, toast messages | **Done** (2026-11-27) |
 | 31 | Charts on dashboard and reports (real data), loading skeletons, empty states | **Done** (2026-11-27) |
 | 32 | Accessibility pass (automatic checks in browser tests), keyboard test | **Done** (2026-11-27) |
+| 33 | Code splitting: lazy page chunks, browser tests on the production build | **Done** (2026-11-27) |
 | next | Polish from real use; deploy (needs your go-ahead: AWS account, real email) | Waiting |
 | 16 | AWS deployment with Terraform | **Done as code** (2026-11-26): validated + offline tests; **not applied** (needs an AWS account and your go-ahead) |
 

@@ -699,3 +699,16 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 - Fixes it drove: search button name matched to its visible text; hint text contrast on grey; links inside sentences
   underlined (not colour only, WCAG 1.4.1); scrollable tables keyboard-focusable; skip link added (WCAG 2.4.1).
 
+
+### D-070 Pages load on demand (lazy routes)
+- Every feature page and the dashboard widgets are `React.lazy` imports through `src/app/lazyPage.ts`, so a user
+  downloads only the screens they open. A technician never downloads billing or reports code.
+- Stay in the first download: login, accept-invitation, the app layout, route guards and not-found. These are
+  needed before any page can show, and splitting them would only add a second round trip.
+- One `<Suspense>` inside `AppLayout` shows the skeleton page while a chunk loads, so the sidebar and header never
+  blink. Dashboard widgets use `fallback={null}` because the dashboard already has its own heading.
+- Result (production build): first JavaScript chunk 746.30 KB (217.30 KB gzip) before, 324.56 KB (103.35 KB gzip)
+  after. Shared chunks: HTTP client + zod 175.80 KB (55.68 KB gzip), TanStack Query hooks 74.84 KB (24.71 KB gzip).
+  Page chunks are 2-17 KB each.
+- `npm run e2e:prod` runs the browser tests against the production build (`vite preview`), so the real chunks are
+  tested, not only the dev server.

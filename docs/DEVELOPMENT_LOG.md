@@ -755,3 +755,16 @@ grey/blue; the design from the UI thread (docs/UI_DESIGN.md) was never applied.
 light and dark themes, each role has its own layout, the office has Ctrl+K search, a Create menu and confirmation
 toasts, reports have charts, and accessibility is tested on every run.
 
+
+## 2026-11-27: Milestone 33, code splitting
+
+**Done**
+- `src/app/lazyPage.ts` + `router.tsx`: every feature page is a lazy route (D-070). `<Suspense>` with the skeleton
+  page inside `AppLayout`; office snapshot and technician-today widgets on the dashboard are lazy too.
+- `playwright.config.ts`: `E2E_PREVIEW=1` (or `npm run e2e:prod`) builds and serves the production bundle and runs
+  the same tests against it.
+
+**Verified**
+- `vite build`: first chunk 746.30 KB / 217.30 KB gzip before, 324.56 KB / 103.35 KB gzip after (-53% gzip).
+- `tsc`, `oxlint` clean; `vitest` 51 passed; `npm run e2e` 12 passed on the dev server and 12 passed on the
+  production build (`npm run e2e:prod`).
