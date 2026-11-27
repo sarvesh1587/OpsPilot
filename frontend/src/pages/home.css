@@ -1,70 +1,19 @@
-/* Homepage (D-075). Always dark, like a product launch page; the app itself keeps its light/dark switch. */
+/* Homepage (D-075). Uses the app's design tokens, so light/dark follow the app's theme. Only what Tailwind can't say. */
 .hp {
-  --hp-bg: #050b0c;
-  --hp-bg-2: #091416;
-  --hp-card: rgb(255 255 255 / 0.035);
-  --hp-card-2: rgb(255 255 255 / 0.06);
-  --hp-line: rgb(255 255 255 / 0.09);
-  --hp-line-2: rgb(255 255 255 / 0.16);
-  --hp-fg: #edf5f4;
-  --hp-fg-2: #9fb3b1;
-  --hp-fg-3: #7d9391;
-  --hp-petrol: #36b3aa;
-  --hp-petrol-deep: #0b6e6e;
-  --hp-amber: #f2b13a;
   --hp-ease: cubic-bezier(0.23, 1, 0.32, 1);
-  background: var(--hp-bg);
-  color: var(--hp-fg);
-  color-scheme: dark;
   overflow-x: clip;
 }
-.hp ::selection { background: rgb(242 177 58 / 0.35); }
+.hp ::selection { background: var(--primary-soft); color: var(--fg); }
 
-/* grain over everything, so the big dark areas don't look flat */
-.hp-grain::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-
-/* hero light: two soft glows and a grid that fades out */
-.hp-aurora {
-  position: absolute;
-  inset: -10% -20% auto;
-  height: 1300px;
-  pointer-events: none;
-  background:
-    radial-gradient(38% 42% at 30% 22%, rgb(54 179 170 / 0.30), transparent 70%),
-    radial-gradient(30% 34% at 72% 18%, rgb(242 177 58 / 0.20), transparent 70%),
-    radial-gradient(50% 50% at 50% 70%, rgb(11 110 110 / 0.28), transparent 70%);
-  filter: blur(20px);
-  mask-image: linear-gradient(black 35%, transparent 75%);
-}
-.hp-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(70% 55% at 50% 30%, black, transparent 75%);
-}
-
-/* glass nav */
+/* sticky nav: transparent at the top, a solid bar with an edge once the page moves */
 .hp-nav {
-  transition: background-color 240ms var(--hp-ease), border-color 240ms var(--hp-ease), backdrop-filter 240ms;
   border-bottom: 1px solid transparent;
+  transition: background-color 200ms var(--hp-ease), border-color 200ms var(--hp-ease);
 }
 .hp-nav[data-scrolled] {
-  background: rgb(5 11 12 / 0.66);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  border-bottom-color: var(--hp-line);
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  border-bottom-color: var(--line);
+  backdrop-filter: saturate(1.4) blur(10px);
 }
 
 /* buttons */
@@ -73,104 +22,56 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 999px;
+  border-radius: 0.5rem;
   font-weight: 600;
-  transition: transform 160ms var(--hp-ease), background-color 200ms, box-shadow 200ms, color 200ms;
-  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+  transition: background-color 150ms, border-color 150ms, color 150ms, transform 120ms var(--hp-ease), box-shadow 150ms;
 }
-.hp-btn:active { transform: scale(0.97); }
-.hp-btn-amber {
-  background: var(--hp-amber);
-  color: #1a1204;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25) inset, 0 8px 30px -8px rgb(242 177 58 / 0.65);
+.hp-btn:active { transform: scale(0.98); }
+.hp-btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 1px 2px rgb(13 34 38 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
-.hp-btn-amber:hover { background: #f6c160; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35) inset, 0 10px 40px -8px rgb(242 177 58 / 0.8); }
-.hp-btn-ghost { background: rgb(255 255 255 / 0.06); color: var(--hp-fg); box-shadow: 0 0 0 1px var(--hp-line-2) inset; }
-.hp-btn-ghost:hover { background: rgb(255 255 255 / 0.1); }
-.hp-btn .hp-arrow { transition: transform 200ms var(--hp-ease); }
-.hp-btn:hover .hp-arrow { transform: translateX(3px); }
+.hp-btn-primary:hover { background: var(--primary-hover); }
+.hp-btn-quiet { border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); }
+.hp-btn-quiet:hover { border-color: var(--fg-3); }
+.hp-arrow { transition: transform 150ms var(--hp-ease); }
+.hp-btn:hover .hp-arrow { transform: translateX(2px); }
 
-/* the product shot: tilted, with depth */
-.hp-stage { perspective: 2200px; }
-.hp-tilt {
-  transform: rotateX(14deg) scale(0.96);
-  transform-origin: 50% 0;
-  transition: transform 900ms var(--hp-ease);
-}
-.hp-stage:hover .hp-tilt { transform: rotateX(6deg) scale(0.98); }
-.hp-window {
-  background: linear-gradient(180deg, #0d1b1d, #081214);
-  border: 1px solid var(--hp-line-2);
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.6),
-    0 50px 120px -30px rgb(0 0 0 / 0.9),
-    0 0 120px -20px rgb(54 179 170 / 0.25);
-}
-.hp-float { animation: hp-float 7s ease-in-out infinite; }
-.hp-float-2 { animation: hp-float 8s ease-in-out -3s infinite; }
-@keyframes hp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-.hp-glass {
-  background: rgb(14 28 30 / 0.72);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  border: 1px solid var(--hp-line-2);
-  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8), 0 1px 0 rgb(255 255 255 / 0.08) inset;
-}
-.hp-now { animation: hp-pulse 2.4s ease-in-out infinite; }
-@keyframes hp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+/* the code field behaves like one input */
+.hp-field:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.hp-field input:focus-visible { outline: none; }
 
-/* scroll reveal */
-.hp [data-reveal] {
-  opacity: 0;
-  transform: translateY(18px);
-  filter: blur(6px);
-  transition: opacity 800ms var(--hp-ease), transform 800ms var(--hp-ease), filter 800ms var(--hp-ease);
-  transition-delay: var(--d, 0ms);
-}
-.hp [data-reveal][data-shown] { opacity: 1; transform: none; filter: none; }
-
-/* bento cards with a pointer spotlight */
-.hp-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 24px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.015));
-  border: 1px solid var(--hp-line);
-  transition: border-color 300ms var(--hp-ease);
-}
-.hp-card::before {
+/* hero: a faint grid behind the product shot, cut off at the edges */
+.hp-hero::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  opacity: 0;
-  transition: opacity 300ms var(--hp-ease);
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(54 179 170 / 0.14), transparent 60%);
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: 0.55;
+  mask-image: linear-gradient(to bottom, black, transparent 55%);
 }
-.hp-card:hover { border-color: var(--hp-line-2); }
-.hp-card:hover::before { opacity: 1; }
+.hp-hero > * { position: relative; }
 
-/* the flow line draws itself when it comes into view */
-.hp-flow-line { transform: scaleX(0); transform-origin: left; transition: transform 1400ms var(--hp-ease) 200ms; }
-[data-shown] .hp-flow-line { transform: scaleX(1); }
+/* product pictures: a soft offset shadow, like a window resting on the page */
+.hp-frame { box-shadow: 0 1px 2px rgb(13 34 38 / 0.06), 0 18px 40px -22px rgb(13 34 38 / 0.28); }
+:root.dark .hp-frame { box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 48px -24px rgb(0 0 0 / 0.7); }
 
-.hp-pilot {
-  background:
-    linear-gradient(var(--hp-bg-2), var(--hp-bg-2)) padding-box,
-    linear-gradient(135deg, var(--hp-amber), rgb(54 179 170 / 0.6) 45%, var(--hp-line) 80%) border-box;
-  border: 1px solid transparent;
-  box-shadow: 0 30px 80px -40px rgb(242 177 58 / 0.45);
-}
+/* one load moment: the hero text rises in, then the product shot */
+@keyframes hp-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes hp-rise-shot { from { opacity: 0; transform: translateY(24px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.hp-in { animation: hp-rise 600ms var(--hp-ease) both; }
+.hp-in-shot { animation: hp-rise-shot 900ms var(--hp-ease) 220ms both; }
 
-.hp :focus-visible { outline: 2px solid var(--hp-amber); outline-offset: 3px; }
+/* FAQ */
+.hp-faq summary::-webkit-details-marker { display: none; }
+.hp-faq summary:hover { color: var(--primary); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hp [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
-  .hp-float, .hp-float-2, .hp-now { animation: none; }
-  .hp-tilt, .hp-stage:hover .hp-tilt { transition: none; }
-  .hp-flow-line { transform: none; transition: none; }
-}
-@media (hover: none) {
-  .hp-stage:hover .hp-tilt { transform: rotateX(14deg) scale(0.96); }
+  .hp-in, .hp-in-shot { animation: none; }
 }

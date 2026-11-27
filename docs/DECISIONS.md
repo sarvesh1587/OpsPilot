@@ -755,17 +755,19 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 ### D-075 A public homepage at "/"
 - "/" used to redirect to /app. It now shows a public homepage (`pages/HomePage.tsx`) to everyone; a signed-in user
   sees "Open OpsPilot" instead of Log in / Start free, so nobody is pushed through a login screen to reach it.
-- Redesigned after the first version felt plain: always dark like a product launch page (the app keeps its own
-  light/dark switch), petrol and amber glow with grain, a tilted product shot of the real dashboard and schedule with
-  floating cards (payment, low stock, technician phone), a bento grid of features, the job flow, pilot pricing.
-  Styles in `pages/home.css`; effects (scroll reveal, glass nav, card spotlight) are plain DOM in `homeEffects.ts`, so the
-  static preview runs the same code. Reduced motion shows everything at once.
+- Redesigned twice. The dark launch-page version (glow, grain, tilted 3D shot, bento grid) read as a generic
+  AI-made site, so the page is now a calm, professional product page in the app's own design tokens: it follows the
+  same light/dark theme as the app, and the product pictures (dashboard, request queue, technician phone, GST invoice)
+  are drawn with the real screens' colours, straight, with sample data. Sections: hero with the code field, the trades
+  it is for, office / field / billing, the rest of the features as a plain list, the job flow, security, pricing, FAQ.
+  One load animation in the hero; no scroll-triggered effects, so everything is visible at rest. Styles in
+  `pages/home.css`; `homeEffects.ts` only toggles the sticky nav's bar, so the static preview runs the same code.
 - The hero's action is the organization code field: picking the code is the first real step of signing up, and the
   code is passed to `/signup?code=` (the sign-up page arrives in Milestone 35).
 - Pricing is honest: free during the pilot, a per-technician price "announced before the pilot ends". No invented
   numbers, logos or testimonials.
 - Plain `<a>` links instead of router links, so the same component can be rendered as a static preview page.
-- Checked by axe in light and dark mode with every section shown (`e2e/a11y.spec.ts`) and by two component tests.
+- Checked by axe in light and dark mode (`e2e/a11y.spec.ts`) and by two component tests.
 
 ### D-076 Printable tax invoice from the browser, no PDF library
 - The invoice "PDF" is a print page (`/print/invoices/:id`, customers `/print/portal/invoices/:id`) with A4 print CSS;
