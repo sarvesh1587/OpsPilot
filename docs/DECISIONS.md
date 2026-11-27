@@ -725,14 +725,44 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   and good enough without demand forecasting. Vans are not suggested: they are refilled by transfers from a store.
 - The low-stock notification (one alert when stock crosses the reorder level) already existed since Milestone 12.
 
+### D-072 Forgot password by email link
+- A reset link is a random 256-bit token in the URL fragment (`/reset-password#token=`), stored only as a SHA-256 hash,
+  valid once for 1 hour. Asking for a new link revokes the older ones; using one revokes every session (refresh token).
+- The request answers `202` for every input, so the endpoint can't be used to find out who has an account. Only ACTIVE
+  users get an email (invited people use their invitation, disabled people can't sign in anyway).
+- Same outbox as invitations (D-057): the stored email has a `{{SETUP_LINK}}` placeholder and the worker creates the
+  token at send time, so a database dump holds no working link. At most one reset email per person every 2 minutes.
+- Change password (signed in) needs the current password, is throttled like login, signs out every other device and
+  gives this device a new session.
+
+### D-073 Companies sign up on their own
+- `/signup` creates the organization and its first ADMIN through the same `TenantService.create` the platform admin
+  uses, so there is one way to make an organization. The setup link goes **only** to the email address: answering the
+  email proves the person owns it. The response never contains it.
+- The organization code is chosen by the company (checked live, case-insensitive, unique). Codes that look official or
+  clash with app paths (`admin`, `api`, `platform`, ...) are reserved.
+- `opspilot.signup.enabled=false` turns it off (both endpoints `404`) for a closed pilot.
+
+### D-074 Per-IP rate limit in the application
+- A servlet filter counts requests per client IP in fixed one-minute windows, in memory. Login-type endpoints: 20 a
+  minute; other API calls: 600. Over the limit: `429` with `Retry-After`. Health and metrics are not counted.
+- In memory per instance, so with 3 instances an IP gets up to 3x the limit. That is fine for abuse protection; an exact
+  shared limit would need Redis, which D-045 keeps out. The per-account login throttle (D-044) still applies on top.
+- Behind the AWS load balancer the client IP comes from `X-Forwarded-For` (`server.forward-headers-strategy: native` in
+  prod only, so nobody can fake the header when there is no proxy). Local profile allows 300 a minute for the browser
+  tests; the test profile switches the filter off except in its own test.
+
 ### D-075 A public homepage at "/"
 - "/" used to redirect to /app. It now shows a public homepage (`pages/HomePage.tsx`) to everyone; a signed-in user
   sees "Open OpsPilot" instead of Log in / Start free, so nobody is pushed through a login screen to reach it.
-- Built from the app's own design tokens, so light and dark mode and the brand (petrol + amber) stay in one place.
-  The hero shows a "today" dispatch board, the same picture as the real schedule, instead of a generic illustration.
+- Redesigned after the first version felt plain: always dark like a product launch page (the app keeps its own
+  light/dark switch), petrol and amber glow with grain, a tilted product shot of the real dashboard and schedule with
+  floating cards (payment, low stock, technician phone), a bento grid of features, the job flow, pilot pricing.
+  Styles in `pages/home.css`; effects (scroll reveal, glass nav, card spotlight) are plain DOM in `homeEffects.ts`, so the
+  static preview runs the same code. Reduced motion shows everything at once.
 - The hero's action is the organization code field: picking the code is the first real step of signing up, and the
   code is passed to `/signup?code=` (the sign-up page arrives in Milestone 35).
 - Pricing is honest: free during the pilot, a per-technician price "announced before the pilot ends". No invented
   numbers, logos or testimonials.
 - Plain `<a>` links instead of router links, so the same component can be rendered as a static preview page.
-- Checked by axe in light and dark mode (`e2e/a11y.spec.ts`) and by two component tests.
+- Checked by axe in light and dark mode with every section shown (`e2e/a11y.spec.ts`) and by two component tests.
