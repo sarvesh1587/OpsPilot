@@ -40,6 +40,8 @@ public class AuthService {
     private final Clock clock;
     private final LoginThrottle throttle;
     private final io.micrometer.core.instrument.MeterRegistry metrics;
+    private final org.springframework.context.ApplicationEventPublisher events;
+    private final com.opspilot.user.PasswordResetService passwordResets;
 
     /**
      * A real BCrypt hash of a random value. When the user doesn't exist we still run one BCrypt check
@@ -50,7 +52,11 @@ public class AuthService {
     public AuthService(TenantRepository tenantRepository, UserRepository userRepository,
                        PasswordEncoder passwordEncoder, AccessTokenService accessTokenService,
                        RefreshTokenService refreshTokenService, Clock clock, LoginThrottle throttle,
-                       io.micrometer.core.instrument.MeterRegistry metrics) {
+                       io.micrometer.core.instrument.MeterRegistry metrics,
+                       org.springframework.context.ApplicationEventPublisher events,
+                       com.opspilot.user.PasswordResetService passwordResets) {
+        this.events = events;
+        this.passwordResets = passwordResets;
         this.tenantRepository = tenantRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -137,6 +143,45 @@ public class AuthService {
                 .orElseThrow(() -> new UnauthenticatedException("Authentication is required"));
         Tenant tenant = user.getTenantId() == null ? null : tenantRepository.findById(user.getTenantId()).orElse(null);
         return UserSummary.of(user, tenant);
+    }
+
+    /**
+     * Forgot password. Always the same silent answer, whether or not the organization or email exists (no
+     * enumeration); an email goes out only for an ACTIVE user of an ACTIVE organization (D-072).
+     */
+    @Transactional
+    public void requestPasswordReset(String organizationCode, String email) {
+        tenantRepository.findByCode(organizationCode.trim().toLowerCase(Locale.ROOT))
+                .filter(Tenant::isActive)
+                .flatMap(t -> userRepository.findByTenantIdAndEmail(t.getId(), User.normalizeEmail(email)))
+                .ifPresent(passwordResets::request);
+    }
+
+    /**
+     * Logged-in password change. Checks the current password (throttled like a login), then ends every session of
+     * the user, including other devices, and starts a fresh one for this device.
+     */
+    @Transactional(noRollbackFor = WrongPasswordException.class)
+    public LoginResult changePassword(CurrentUser me, String currentPassword, String newPassword) {
+        String throttleKey = LoginThrottle.key("password-change", me.userId().toString());
+        checkThrottle(throttleKey);
+        User user = userRepository.findById(me.userId())
+                .orElseThrow(() -> new UnauthenticatedException("Authentication is required"));
+        if (!passwordMatches(currentPassword, Optional.of(user))) {
+            throttle.recordFailure(throttleKey);
+            throw new WrongPasswordException();
+        }
+        throttle.recordSuccess(throttleKey);
+        user.changePasswordHash(passwordEncoder.encode(newPassword));
+        events.publishEvent(new com.opspilot.user.PasswordChangedEvent(user.getId())); // revokes all refresh tokens
+        Tenant tenant = user.getTenantId() == null ? null : tenantRepository.findById(user.getTenantId()).orElse(null);
+        return startSession(user, tenant);
+    }
+
+    static class WrongPasswordException extends com.opspilot.common.exception.OpsPilotException {
+        WrongPasswordException() {
+            super(com.opspilot.common.exception.ErrorCode.WRONG_PASSWORD, "Your current password is not correct");
+        }
     }
 
     private void checkThrottle(String key) {

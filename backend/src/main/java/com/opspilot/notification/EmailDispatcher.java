@@ -29,11 +29,14 @@ public class EmailDispatcher {
     private final Clock clock;
     private final io.micrometer.core.instrument.MeterRegistry metrics;
     private final com.opspilot.user.UserInvitationService invitations;
+    private final com.opspilot.user.PasswordResetService passwordResets;
 
     EmailDispatcher(OutboxEmailRepository outbox, EmailSender sender, Clock clock,
                     io.micrometer.core.instrument.MeterRegistry metrics,
-                    com.opspilot.user.UserInvitationService invitations) {
+                    com.opspilot.user.UserInvitationService invitations,
+                    com.opspilot.user.PasswordResetService passwordResets) {
         this.invitations = invitations;
+        this.passwordResets = passwordResets;
         this.outbox = outbox;
         this.sender = sender;
         this.clock = clock;
@@ -47,11 +50,14 @@ public class EmailDispatcher {
         List<OutboxEmail> due = outbox.claimDue(now, BATCH);
         for (OutboxEmail email : due) {
             String body = email.getBody();
-            if (email.isInvitation()) {
-                // a fresh one-time link, only in memory: never written back to the outbox row (D-057)
-                var link = invitations.issueLinkForEmail(email.getTenantId(), email.getRecipientId());
+            if (email.isInvitation() || email.isPasswordReset()) {
+                // a fresh one-time link, only in memory: never written back to the outbox row (D-057, D-072)
+                var link = email.isInvitation()
+                        ? invitations.issueLinkForEmail(email.getTenantId(), email.getRecipientId())
+                        : passwordResets.issueLinkForEmail(email.getTenantId(), email.getRecipientId());
                 if (link.isEmpty()) {
-                    email.cancel("Not sent: the person is no longer waiting for an invitation", clock.instant());
+                    email.cancel(email.isInvitation() ? "Not sent: the person is no longer waiting for an invitation"
+                            : "Not sent: the account is no longer active", clock.instant());
                     metrics.counter("opspilot.emails", "result", "cancelled").increment();
                     continue;
                 }

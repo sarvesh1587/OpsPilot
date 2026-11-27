@@ -283,6 +283,13 @@ Columns: `id`, `tenant_id`, `request_number`, `customer_id`, `asset_id` (optiona
 - `stock_movements.purchase_order_id` (new, nullable, composite FK): set on a RECEIPT booked against a PO
   (`CHECK (purchase_order_id IS NULL OR type = 'RECEIPT')`). The ledger stays the single source of stock. Decision: D-071.
 
+
+### 3.17 password_reset_tokens (V16, Milestone 35, D-072)
+One row per reset link: `id`, `tenant_id`, `user_id` (FK `(tenant_id, user_id)` -> users, cascade), `token_hash`
+(SHA-256, unique), `created_at`, `expires_at` (> created_at), `used_at`, `revoked_at`. A link works only while
+`used_at` and `revoked_at` are NULL and `expires_at` is in the future; confirming locks the row (`FOR UPDATE`) so a
+link can't be used twice at the same moment. `email_outbox.kind` now also allows `PASSWORD_RESET`.
+
 ## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16)
 
 ```sql

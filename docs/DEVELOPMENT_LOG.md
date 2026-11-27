@@ -789,3 +789,27 @@ toasts, reports have charts, and accessibility is tested on every run.
   (accessibility checks now include Reorder, Purchase orders and Suppliers).
 - Browser, seeded org: reorder shows the capacitor (2 on hand, 6 on order, suggest 0), receiving 4 on PO-000001 makes it
   "Partially received" and stock goes 2 -> 6.
+
+## 2026-11-27: Milestone 35, homepage, passwords, sign-up, rate limit
+
+**Done**
+- Public homepage at `/` (D-075): first a plain version, then redesigned after feedback into a dark launch page
+  (glow hero, tilted product shot, bento features, job flow, pilot pricing). Live preview published as an Artifact.
+- Forgot password by email link, change password when signed in (D-072). V16 `password_reset_tokens`, email kind
+  PASSWORD_RESET in the outbox (token created at send time, only its hash stored, at most one email per 2 minutes).
+- Company self-sign-up with its own organization code, live "code available" check, setup link by email only (D-073).
+- Per-IP rate limit filter: 20 login-type requests and 600 other API calls per minute, `429` + `Retry-After` (D-074).
+- Screens: `/signup`, `/forgot-password`, `/reset-password`, change-password dialog (key icon in the top bar),
+  "Forgot password?" and "Create a workspace" links on login.
+
+**Verified**
+- Backend: 179 tests passed (10 new: reset link works once and only for that account, old sessions revoked, silent
+  for unknown accounts and other organizations, no token in the stored email, resend gap, expired and replaced links,
+  change password, sign-up with link by email only, reserved/taken codes, a brand-new organization sees only itself,
+  429 with Retry-After per IP, sign-up switched off). The first full run found the rate-limit filter broke a web-slice
+  test (no Clock bean there); fixed with a fallback clock.
+- Frontend: `tsc`, `oxlint` clean; `vitest` 63 passed (10 new); browser tests now include sign-up from the homepage,
+  forgot password, change password, and axe checks of the homepage, sign-up and password pages in light and dark mode.
+- Browser tests: 19 passed. One failed at first: the platform list was sorted by name and every test organization has
+  the same name, so the newest one fell off page 1. The organization list is now newest first (backend default and the
+  screen), which is also what the platform admin wants once companies sign up on their own.

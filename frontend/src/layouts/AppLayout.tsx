@@ -1,4 +1,5 @@
 import {
+  KeyRound,
   AirVent, Bell, Building2, CalendarDays, ChartColumn, ClipboardList, Home, Inbox, LayoutDashboard, LogOut, Menu,
   Package, Plus, Receipt, Users, Wrench, X, type LucideIcon,
 } from 'lucide-react'
@@ -8,6 +9,7 @@ import { NotificationBell } from '@/features/notifications/components/Notificati
 import { useAuth, useSessionUser } from '@/shared/auth/AuthProvider'
 import type { Role } from '@/shared/auth/types'
 import { ThemeSwitch } from '@/shared/ui/ThemeSwitch'
+import { ChangePasswordDialog } from '@/shared/auth/ChangePasswordDialog'
 import { LoadingPage } from '@/shared/ui/Skeleton'
 import { CommandPalette, createActions } from '@/features/search/CommandPalette'
 
@@ -121,6 +123,7 @@ export function AppLayout() {
   const user = useSessionUser()
   const { logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
   const groups = navFor(user.role)
   const items = groups.flatMap((g) => g.items)
   const home = items[0].to
@@ -229,6 +232,10 @@ export function AppLayout() {
               <div className="font-medium">{user.fullName}</div>
               <div className="text-xs text-fg-2">{roleLabel[user.role]}</div>
             </div>
+            <button onClick={() => setPasswordOpen(true)} className="rounded-md p-2 text-fg-2 hover:bg-surface-2 hover:text-fg" aria-label="Change password" title="Change password">
+              <KeyRound className="h-5 w-5" aria-hidden />
+            </button>
+            <ChangePasswordDialog open={passwordOpen} onClose={() => setPasswordOpen(false)} />
             <button onClick={() => void logout()} className="rounded-md p-2 text-fg-2 hover:bg-surface-2 hover:text-fg" aria-label="Sign out">
               <LogOut className="h-5 w-5" aria-hidden />
             </button>

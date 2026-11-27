@@ -3,11 +3,13 @@ import { AppLayout } from '@/layouts/AppLayout'
 import { HomeRoute } from '@/pages/HomePage'
 import { AcceptInvitationPage } from '@/pages/AcceptInvitationPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/PasswordPages'
+import { SignupPage } from '@/pages/SignupPage'
 import { ComingSoonPage, NotFoundPage } from '@/pages/NotFoundPage'
 import { AnonymousOnly, RequireRole } from '@/shared/auth/guards'
 import { lazyPage } from './lazyPage'
 
-// Every screen behind login is its own chunk (D-070); login, invitation and the layout stay in the first download.
+// Every screen behind login is its own chunk (D-070); the public pages (home, login, sign-up, passwords) and the layout stay in the first download.
 const CustomerDetailPage = lazyPage(() => import('@/features/customers/components/CustomerDetailPage'), 'CustomerDetailPage')
 const CustomersPage = lazyPage(() => import('@/features/customers/components/CustomersPage'), 'CustomersPage')
 const EmployeesPage = lazyPage(() => import('@/features/employees/components/EmployeesPage'), 'EmployeesPage')
@@ -56,6 +58,9 @@ export const router = createBrowserRouter([
   { path: '/', element: <HomeRoute /> },
   { path: '/login', element: <AnonymousOnly><LoginPage /></AnonymousOnly> },
   { path: '/accept-invitation', element: <AcceptInvitationPage /> },
+  { path: '/forgot-password', element: <AnonymousOnly><ForgotPasswordPage /></AnonymousOnly> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/signup', element: <AnonymousOnly><SignupPage /></AnonymousOnly> },
   {
     path: '/platform',
     element: <RequireRole roles={['SUPER_ADMIN']}><AppLayout /></RequireRole>,

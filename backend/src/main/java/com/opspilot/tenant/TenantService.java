@@ -28,7 +28,8 @@ import com.opspilot.user.UserRole;
 public class TenantService {
 
     private static final Set<String> SORTABLE = Set.of("name", "code", "status", "createdAt");
-    private static final Sort DEFAULT_SORT = Sort.by("name");
+    // newest first: with self-sign-up (D-073) the platform admin mostly wants to see who just joined
+    private static final Sort DEFAULT_SORT = Sort.by(Sort.Direction.DESC, "createdAt");
 
     private final TenantRepository tenantRepository;
     private final UserInvitationService userInvitationService;

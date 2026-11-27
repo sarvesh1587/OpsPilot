@@ -42,6 +42,17 @@ opspilot:
     ttl: 72h
     # Frontend page that shows "choose your password". The token is appended as #token=...
     accept-url: ${OPSPILOT_INVITATION_ACCEPT_URL:http://localhost:5173/accept-invitation}
+  password-reset:
+    ttl: 1h
+    reset-url: ${OPSPILOT_PASSWORD_RESET_URL:http://localhost:5173/reset-password}
+  signup:
+    # Companies can create their own organization from the sign-up page (D-073). false = only the platform admin can.
+    enabled: ${OPSPILOT_SIGNUP_ENABLED:true}
+  rate-limit:
+    # Per client IP, fixed one-minute windows, in memory per instance (D-074)
+    enabled: ${OPSPILOT_RATE_LIMIT_ENABLED:true}
+    auth-per-minute: 20
+    api-per-minute: 600
   # Public address of the frontend, used for links in emails (no trailing slash needed)
   app-url: ${OPSPILOT_APP_URL:http://localhost:5173}
   mail:

@@ -12,7 +12,7 @@ export type Tenant = z.infer<typeof tenantSchema>
 export function useTenants(status: string, page: number) {
   return useQuery({
     queryKey: ['tenants', 'list', status, page],
-    queryFn: async () => pageSchema(tenantSchema).parse((await httpClient.get('/v1/platform/tenants', { params: { status: status || undefined, page, size: 20, sort: 'name,asc' } })).data),
+    queryFn: async () => pageSchema(tenantSchema).parse((await httpClient.get('/v1/platform/tenants', { params: { status: status || undefined, page, size: 20, sort: 'createdAt,desc' } })).data),
     placeholderData: keepPreviousData,
   })
 }

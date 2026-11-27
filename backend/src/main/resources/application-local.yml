@@ -10,3 +10,8 @@ management:
     health:
       # Convenient locally: see db + disk details. Never enable this in prod.
       show-details: always
+
+opspilot:
+  rate-limit:
+    # The browser tests and the demo seed script log in many times a minute from 127.0.0.1 (D-074).
+    auth-per-minute: 300

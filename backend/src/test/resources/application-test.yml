@@ -2,6 +2,9 @@
 opspilot:
   auth:
     jwt-secret: test-only-signing-key-not-used-anywhere-else-0123456789
+  rate-limit:
+    # every test logs in many times from 127.0.0.1; RateLimitIntegrationTest turns it on with a low limit
+    enabled: false
   mail:
     mode: log
     worker:

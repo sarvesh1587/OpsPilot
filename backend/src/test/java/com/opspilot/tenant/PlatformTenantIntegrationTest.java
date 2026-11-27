@@ -59,12 +59,12 @@ class PlatformTenantIntegrationTest {
     }
 
     @Test
-    void superAdminListsTenantsSortedByNameWithPageMetadata() throws Exception {
+    void superAdminListsTenantsNewestFirstWithPageMetadata() throws Exception {
         mockMvc.perform(get("/api/v1/platform/tenants").header("Authorization", superAdmin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(2))
-                .andExpect(jsonPath("$.content[0].code").value("coolair"))
-                .andExpect(jsonPath("$.content[1].code").value("liftco"))
+                .andExpect(jsonPath("$.content[0].code").value("liftco")) // registered after coolair
+                .andExpect(jsonPath("$.content[1].code").value("coolair"))
                 .andExpect(jsonPath("$.page.totalElements").value(2))
                 .andExpect(jsonPath("$.page.size").value(20));
     }

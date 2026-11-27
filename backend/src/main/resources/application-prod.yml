@@ -16,6 +16,9 @@ logging:
       console: ecs
 
 server:
+  # Trust X-Forwarded-For only from the load balancer's private network (Tomcat's default internal ranges), so the
+  # per-IP rate limit (D-074) sees the real client address. A header from the internet is not trusted.
+  forward-headers-strategy: native
   error:
     include-stacktrace: never
     include-message: never

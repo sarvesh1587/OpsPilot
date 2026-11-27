@@ -26,9 +26,16 @@ for (const scheme of ['light', 'dark'] as const) {
     })
 
     test('public homepage', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' }) // every section shown at once, so axe checks the whole page
       await page.goto('/')
-      await page.waitForTimeout(800) // let the entrance animation finish so contrast is measured on the final colours
       await expectNoViolations(page, 'homepage')
+    })
+
+    test('sign-up and password pages', async ({ page }) => {
+      for (const path of ['/signup?code=fresh-co', '/forgot-password', '/reset-password#token=x']) {
+        await page.goto(path)
+        await expectNoViolations(page, path)
+      }
     })
 
     test('office screens', async ({ page }) => {

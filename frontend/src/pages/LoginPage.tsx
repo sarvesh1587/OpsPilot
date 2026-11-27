@@ -84,6 +84,11 @@ export function LoginPage() {
           <Button type="submit" loading={isSubmitting} className="w-full">
             Sign in
           </Button>
+          {!platform && (
+            <p className="text-center text-sm">
+              <Link to="/forgot-password" className="text-primary hover:underline">Forgot password?</Link>
+            </p>
+          )}
         </form>
 
         <p className="text-center text-sm text-fg-2">
@@ -92,9 +97,13 @@ export function LoginPage() {
               Organization sign in
             </Link>
           ) : (
-            <Link to="/login?platform" className="text-primary hover:underline">
-              Platform administrator?
-            </Link>
+            <>
+              New here? <Link to="/signup" className="text-primary hover:underline">Create a workspace</Link>
+              <span aria-hidden> · </span>
+              <Link to="/login?platform" className="text-primary hover:underline">
+                Platform administrator?
+              </Link>
+            </>
           )}
         </p>
       </div>

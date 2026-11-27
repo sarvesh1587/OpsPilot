@@ -122,6 +122,33 @@ Revokes the current refresh token, clears the cookie. `204 No Content`.
 ### `GET /api/v1/auth/me`
 Bearer token required. `200` with the same `user` object as login.
 
+### Passwords (Live since Milestone 35, D-072)
+
+`POST /api/v1/auth/password-reset` (public) `{ "organizationCode", "email" }` -> always `202`, empty body, whether or
+not the account exists. For an ACTIVE account it queues one email (at most one every 2 minutes per person) with a link
+`/reset-password#token=...`, valid once for 1 hour. The token is created when the email is sent and only its hash is stored.
+
+`POST /api/v1/auth/password-reset/confirm` (public) `{ "token", "password" }` -> `204`. Password 12-128 characters.
+Unknown, used, replaced or expired link -> `400 PASSWORD_RESET_INVALID` (one answer for all). Every session of that
+user is revoked.
+
+`POST /api/v1/auth/password` (signed in) `{ "currentPassword", "newPassword" }` -> `200` with a new session (same body
+as login, new refresh cookie). Every other session is revoked. Wrong current password -> `400 WRONG_PASSWORD`; repeated
+wrong tries are throttled like logins -> `429`.
+
+### Company sign-up (Live since Milestone 35, D-073)
+
+`GET /api/v1/signup/code-available?code=cool-breeze` (public) -> `{ "code": "cool-breeze", "available": true }`.
+
+`POST /api/v1/signup` (public)
+`{ "organizationName", "code", "timeZone", "fullName", "email" }` -> `202 { "code", "message" }`. Creates the
+organization and its first ADMIN (status INVITED). The setup link is sent **by email only**, never in the response.
+Code taken or reserved -> `409`; bad code format -> `400`. With `opspilot.signup.enabled=false` both endpoints are `404`.
+
+### Rate limit (D-074)
+Per client IP, per one-minute window: login, password reset, invitation accept and sign-up together 20 requests,
+every other `/api` call 600. Over the limit -> `429 TOO_MANY_REQUESTS` with `Retry-After` (seconds).
+
 ## 4. Tenant management (Live since Milestone 3, SUPER_ADMIN only)
 
 ### `POST /api/v1/platform/tenants`: register an organization and invite its first ADMIN

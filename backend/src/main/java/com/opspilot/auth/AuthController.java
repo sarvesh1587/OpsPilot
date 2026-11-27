@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.opspilot.auth.dto.AuthResponse;
 import com.opspilot.auth.dto.LoginRequest;
+import com.opspilot.auth.dto.PasswordRequests;
 import com.opspilot.auth.dto.PlatformLoginRequest;
 import com.opspilot.auth.dto.UserSummary;
 import com.opspilot.common.security.CurrentUserProvider;
@@ -24,9 +25,11 @@ public class AuthController {
     private final AuthService authService;
     private final RefreshTokenCookies cookies;
     private final CurrentUserProvider currentUserProvider;
+    private final com.opspilot.user.PasswordResetService passwordResets;
 
     public AuthController(AuthService authService, RefreshTokenCookies cookies,
-                          CurrentUserProvider currentUserProvider) {
+                          CurrentUserProvider currentUserProvider, com.opspilot.user.PasswordResetService passwordResets) {
+        this.passwordResets = passwordResets;
         this.authService = authService;
         this.cookies = cookies;
         this.currentUserProvider = currentUserProvider;
@@ -60,6 +63,26 @@ public class AuthController {
     @GetMapping("/api/v1/auth/me")
     public UserSummary me() {
         return authService.me(currentUserProvider.require());
+    }
+
+    /** Forgot password: always 202 with no detail, whether or not the account exists (D-072). */
+    @PostMapping("/api/v1/auth/password-reset")
+    public ResponseEntity<Void> requestReset(@Valid @RequestBody PasswordRequests.ResetRequest body) {
+        authService.requestPasswordReset(body.organizationCode(), body.email());
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/api/v1/auth/password-reset/confirm")
+    public ResponseEntity<Void> confirmReset(@Valid @RequestBody PasswordRequests.ResetConfirm body) {
+        passwordResets.confirm(body.token(), body.password());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Logged in: new password; other devices are signed out, this one gets a fresh session. */
+    @PostMapping("/api/v1/auth/password")
+    public ResponseEntity<AuthResponse> changePassword(@Valid @RequestBody PasswordRequests.Change body) {
+        return withRefreshCookie(authService.changePassword(currentUserProvider.require(), body.currentPassword(),
+                body.newPassword()));
     }
 
     private ResponseEntity<AuthResponse> withRefreshCookie(AuthService.LoginResult result) {

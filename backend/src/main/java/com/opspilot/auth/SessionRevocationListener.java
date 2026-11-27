@@ -31,4 +31,11 @@ class SessionRevocationListener {
         int revoked = refreshTokens.revokeAllForUser(event.userId(), clock.instant());
         log.info("User {} disabled; revoked {} refresh token(s)", event.userId(), revoked);
     }
+
+    /** New password: sign out every device (a thief who had the old password loses access too). D-072. */
+    @EventListener
+    void onPasswordChanged(com.opspilot.user.PasswordChangedEvent event) {
+        int revoked = refreshTokens.revokeAllForUser(event.userId(), clock.instant());
+        log.info("User {} changed password; revoked {} refresh token(s)", event.userId(), revoked);
+    }
 }

@@ -20,6 +20,8 @@ public enum ErrorCode {
     BUSINESS_RULE_VIOLATION(HttpStatus.UNPROCESSABLE_CONTENT),
     /** Invitation link unknown, already used, revoked or expired. Frontend shows "ask for a new link". */
     INVITATION_INVALID(HttpStatus.BAD_REQUEST),
+    PASSWORD_RESET_INVALID(HttpStatus.BAD_REQUEST),
+    WRONG_PASSWORD(HttpStatus.BAD_REQUEST),
     TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR);
 

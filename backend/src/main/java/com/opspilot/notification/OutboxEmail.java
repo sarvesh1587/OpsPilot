@@ -65,7 +65,7 @@ public class OutboxEmail {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    /** PLAIN = body is final. INVITATION = body has {@link #SETUP_LINK} filled in at send time (D-057). */
+    /** PLAIN = body is final. INVITATION / PASSWORD_RESET = body has {@link #SETUP_LINK} filled in at send time (D-057, D-072). */
     @Column(nullable = false, length = 20, updatable = false)
     private String kind = "PLAIN";
 
@@ -83,6 +83,18 @@ public class OutboxEmail {
 
     boolean isInvitation() {
         return "INVITATION".equals(kind);
+    }
+
+    /** Like an invitation: the worker fills {@link #SETUP_LINK} with a fresh reset link at send time (D-072). */
+    static OutboxEmail passwordReset(UUID tenantId, UUID recipientId, String toAddress, String subject,
+                                     String bodyTemplate, Instant now) {
+        OutboxEmail email = invitation(tenantId, recipientId, toAddress, subject, bodyTemplate, now);
+        email.kind = "PASSWORD_RESET";
+        return email;
+    }
+
+    boolean isPasswordReset() {
+        return "PASSWORD_RESET".equals(kind);
     }
 
     void cancel(String reason, Instant at) {
