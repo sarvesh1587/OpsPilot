@@ -14,7 +14,7 @@ async function expectNoViolations(page: Page, where: string) {
 }
 
 const officePages = ['/app', '/app/service-requests', '/app/work-orders', '/app/schedule', '/app/customers', '/app/assets',
-  '/app/inventory/stock', '/app/inventory/movements', '/app/inventory/reorder', '/app/inventory/purchase-orders', '/app/inventory/suppliers', '/app/invoices', '/app/reports', '/app/employees', '/app/notifications']
+  '/app/inventory/stock', '/app/inventory/movements', '/app/inventory/reorder', '/app/inventory/purchase-orders', '/app/inventory/suppliers', '/app/invoices', '/app/reports', '/app/employees', '/app/settings/organization', '/app/notifications']
 
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`${scheme} mode`, () => {

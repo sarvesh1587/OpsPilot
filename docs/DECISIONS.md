@@ -766,3 +766,23 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   numbers, logos or testimonials.
 - Plain `<a>` links instead of router links, so the same component can be rendered as a static preview page.
 - Checked by axe in light and dark mode with every section shown (`e2e/a11y.spec.ts`) and by two component tests.
+
+### D-076 Printable tax invoice from the browser, no PDF library
+- The invoice "PDF" is a print page (`/print/invoices/:id`, customers `/print/portal/invoices/:id`) with A4 print CSS;
+  the browser's "Save as PDF" makes the file. No PDF library on the server (nothing new to patch, no fonts to ship,
+  and the PDF is exactly what the screen shows). A server-made PDF only becomes necessary for emailing invoices
+  automatically, which is not planned yet.
+- What a GST invoice needs is now stored: the organization's address, GSTIN and an invoice footer (bank details,
+  terms) on `tenants` (V17), edited by the organization's ADMIN at `/api/v1/organization` (managers and others read
+  it); and the customer's GSTIN on `customers`. All optional, because small companies may not be registered.
+- Drafts print with a "DRAFT" watermark and "Draft invoice" title, void invoices with "VOID", so neither can be
+  mistaken for a real tax invoice. Internal customer notes never appear on the printout.
+
+### D-077 CSV exports, streamed and formula-safe
+- `GET /api/v1/exports/{customers|work-orders|invoices|stock}.csv` for ADMIN and MANAGER. Plain read-only SQL like the
+  reports (D-043), every table filtered by the organization from the token, rows streamed to the response.
+- CSV, not .xlsx: Excel, Google Sheets and LibreOffice all open it, and it needs no library. A UTF-8 byte order mark
+  makes Excel show "Café" and "₹" correctly.
+- CSV injection: a cell that starts with `=`, `+`, `-`, `@`, tab or carriage return gets a leading apostrophe, so a
+  customer named `=HYPERLINK(...)` can't run a formula on the office computer. Numbers are left as numbers.
+- Times are in the organization's time zone; money is plain numbers so the spreadsheet can add them up.

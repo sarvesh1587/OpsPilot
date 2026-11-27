@@ -1,4 +1,5 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Printer } from 'lucide-react'
+import { buttonClass } from '@/shared/ui/styles'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useMyInvoice, useMyInvoices } from '@/features/portal/api/portal'
@@ -69,9 +70,10 @@ export function PortalInvoicePage() {
             {inv.workOrderReference && ` · for visit ${inv.workOrderReference}`}
           </p>
         </div>
-        <p className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={inv.status} /> {inv.overdue && <StatusBadge status="OVERDUE" />}
-        </p>
+          <Link to={`/print/portal/invoices/${inv.id}`} className={buttonClass('secondary')}><Printer className="h-4 w-4" aria-hidden /> Print / PDF</Link>
+        </div>
       </div>
       <InvoiceLines lines={inv.lines} currency={inv.currency} subtotal={inv.subtotal} taxTotal={inv.taxTotal} total={inv.total} />
       <section className="rounded-lg border border-line bg-surface p-4 text-sm">

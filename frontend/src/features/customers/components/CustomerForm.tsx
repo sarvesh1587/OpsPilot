@@ -17,6 +17,7 @@ const schema = z.object({
   postalCode: opt(20),
   countryCode: z.union([z.literal(''), z.string().trim().regex(/^[A-Za-z]{2}$/, 'Two letters, e.g. IN')]),
   notes: opt(2000),
+  taxId: opt(30),
 })
 type Values = z.infer<typeof schema>
 
@@ -43,6 +44,7 @@ export function CustomerForm({ initial, submitLabel, busy, onSubmit }: {
       postalCode: initial?.postalCode ?? '',
       countryCode: initial?.countryCode ?? 'IN',
       notes: initial?.notes ?? '',
+      taxId: initial?.taxId ?? '',
     },
   })
   const submit = handleSubmit((v) =>
@@ -58,6 +60,7 @@ export function CustomerForm({ initial, submitLabel, busy, onSubmit }: {
       postalCode: blank(v.postalCode),
       countryCode: blank(v.countryCode)?.toUpperCase() ?? null,
       notes: blank(v.notes),
+      taxId: blank(v.taxId)?.toUpperCase() ?? null,
     }),
   )
 
@@ -85,6 +88,7 @@ export function CustomerForm({ initial, submitLabel, busy, onSubmit }: {
         <TextField label="Postal code" error={errors.postalCode?.message} {...register('postalCode')} />
         <TextField label="Country" error={errors.countryCode?.message} {...register('countryCode')} />
       </div>
+      <TextField label="GSTIN / tax number (printed on invoices)" autoCapitalize="characters" className="font-mono" error={errors.taxId?.message} {...register('taxId')} />
       <div className="space-y-1">
         <label htmlFor="notes" className="block text-sm font-medium text-fg">
           Internal notes (not shown to the customer)

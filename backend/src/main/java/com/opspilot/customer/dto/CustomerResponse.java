@@ -20,6 +20,7 @@ public record CustomerResponse(
         String postalCode,
         String countryCode,
         String notes,
+        String taxId,
         CustomerStatus status,
         Instant createdAt,
         Instant updatedAt,
@@ -28,6 +29,6 @@ public record CustomerResponse(
     public static CustomerResponse from(Customer c) {
         return new CustomerResponse(c.getId(), c.getType(), c.getName(), c.getEmail(), c.getPhone(),
                 c.getAddressLine1(), c.getAddressLine2(), c.getCity(), c.getState(), c.getPostalCode(),
-                c.getCountryCode(), c.getNotes(), c.getStatus(), c.getCreatedAt(), c.getUpdatedAt(), c.getVersion());
+                c.getCountryCode(), c.getNotes(), c.getTaxId(), c.getStatus(), c.getCreatedAt(), c.getUpdatedAt(), c.getVersion());
     }
 }

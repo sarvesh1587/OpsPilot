@@ -45,6 +45,18 @@ public class Tenant extends BaseEntity {
     @Column(name = "contact_phone", length = 30)
     private String contactPhone;
 
+    /** Printed on invoices (D-076). */
+    @Column(length = 300)
+    private String address;
+
+    /** GSTIN or other tax registration number; printed on invoices. */
+    @Column(name = "tax_id", length = 30)
+    private String taxId;
+
+    /** Footer on every invoice: bank details, payment terms. */
+    @Column(name = "invoice_note", length = 1000)
+    private String invoiceNote;
+
     private Tenant(String code, String name, String timeZone, String contactEmail, String contactPhone) {
         this.code = normalize(code);
         this.name = name;
@@ -77,6 +89,21 @@ public class Tenant extends BaseEntity {
         this.timeZone = timeZone;
         this.contactEmail = normalize(contactEmail);
         this.contactPhone = contactPhone;
+    }
+
+    /** The organization's own admin edits what appears on its invoices. Name changes show everywhere at once. */
+    public void updateProfile(String name, String contactEmail, String contactPhone, String address, String taxId,
+                              String invoiceNote) {
+        this.name = name.trim();
+        this.contactEmail = normalize(blankToNull(contactEmail));
+        this.contactPhone = blankToNull(contactPhone);
+        this.address = blankToNull(address);
+        this.taxId = blankToNull(taxId) == null ? null : taxId.trim().toUpperCase(Locale.ROOT);
+        this.invoiceNote = blankToNull(invoiceNote);
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private static String normalize(String value) {

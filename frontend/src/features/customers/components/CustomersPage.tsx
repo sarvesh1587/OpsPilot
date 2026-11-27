@@ -9,6 +9,7 @@ import { Alert, Button } from '@/shared/ui/forms'
 import { Dialog, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { useDebounced } from '@/shared/useDebounced'
 import { LoadingRows } from '@/shared/ui/Skeleton'
+import { ExportButton } from '@/shared/ui/ExportButton'
 
 export function CustomersPage() {
   const [search, setSearch] = useState('')
@@ -32,9 +33,12 @@ export function CustomersPage() {
           <h1 className="text-2xl font-bold">Customers</h1>
           <p className="text-sm text-fg-2">Businesses and people you service.</p>
         </div>
-        <Button onClick={() => setCreating(true)}>
-          <Plus className="h-4 w-4" aria-hidden /> New customer
-        </Button>
+        <div className="flex gap-2">
+          <ExportButton name="customers" />
+          <Button onClick={() => setCreating(true)}>
+            <Plus className="h-4 w-4" aria-hidden /> New customer
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">

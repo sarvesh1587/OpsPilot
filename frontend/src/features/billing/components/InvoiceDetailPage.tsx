@@ -1,4 +1,4 @@
-import { ArrowLeft, Trash2 } from 'lucide-react'
+import { ArrowLeft, Printer, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import type { Invoice } from '@/features/billing/api/invoiceSchemas'
@@ -13,6 +13,7 @@ import { addDays, formatDateTime, todayIn } from '@/shared/time'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { LoadingPage } from '@/shared/ui/Skeleton'
+import { buttonClass } from '@/shared/ui/styles'
 
 export function InvoiceDetailPage() {
   const { id = '' } = useParams()
@@ -40,6 +41,7 @@ export function InvoiceDetailPage() {
           <p className="mt-1 flex gap-2"><StatusBadge status={inv.status} />{inv.overdue && <StatusBadge status="OVERDUE" />}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link to={`/print/invoices/${inv.id}`} className={buttonClass('secondary')}><Printer className="h-4 w-4" aria-hidden /> Print / PDF</Link>
           {inv.status === 'DRAFT' && <Button onClick={() => setDialog('issue')}>Issue invoice</Button>}
           {payable && <Button onClick={() => setDialog('pay')}>Record payment</Button>}
           {inv.status !== 'VOID' && inv.status !== 'PAID' && inv.payments.length === 0 && (

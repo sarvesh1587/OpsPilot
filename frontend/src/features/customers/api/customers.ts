@@ -17,6 +17,7 @@ export const customerSchema = z.object({
   postalCode: z.string().nullish(),
   countryCode: z.string().nullish(),
   notes: z.string().nullish(),
+  taxId: z.string().nullish(),
   status: z.enum(['ACTIVE', 'INACTIVE']),
   createdAt: z.string(),
   updatedAt: z.string(),

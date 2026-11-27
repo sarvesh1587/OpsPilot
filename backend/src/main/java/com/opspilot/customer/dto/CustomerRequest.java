@@ -20,10 +20,11 @@ public record CustomerRequest(
         @Size(max = 100) String state,
         @Size(max = 20) String postalCode,
         @Pattern(regexp = "^[A-Za-z]{2}$", message = "must be a 2-letter ISO country code, e.g. IN") String countryCode,
-        @Size(max = 2000) String notes) {
+        @Size(max = 2000) String notes,
+        @Size(max = 30) String taxId) {
 
     public Customer.Details toDetails() {
         return new Customer.Details(type, name, email, phone, addressLine1, addressLine2, city, state, postalCode,
-                countryCode, notes);
+                countryCode, notes, taxId);
     }
 }

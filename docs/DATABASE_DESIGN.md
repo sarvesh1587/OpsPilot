@@ -290,6 +290,11 @@ One row per reset link: `id`, `tenant_id`, `user_id` (FK `(tenant_id, user_id)` 
 `used_at` and `revoked_at` are NULL and `expires_at` is in the future; confirming locks the row (`FOR UPDATE`) so a
 link can't be used twice at the same moment. `email_outbox.kind` now also allows `PASSWORD_RESET`.
 
+### 3.18 Invoice details (V17, Milestone 36, D-076)
+`tenants.address` (300), `tenants.tax_id` (30, GSTIN), `tenants.invoice_note` (1000, bank details and terms) and
+`customers.tax_id` (30). All nullable.
+
+
 ## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16)
 
 ```sql

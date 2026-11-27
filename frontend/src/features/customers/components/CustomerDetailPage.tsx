@@ -70,6 +70,7 @@ export function CustomerDetailPage() {
         <Info label="Email" value={c.email} />
         <Info label="Phone" value={c.phone} />
         <Info label="Address" value={address} />
+        <Info label="GSTIN / tax number" value={c.taxId ?? ""} />
         <Info label="Internal notes" value={c.notes} />
       </section>
 

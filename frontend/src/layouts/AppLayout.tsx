@@ -1,5 +1,5 @@
 import {
-  KeyRound,
+  Building, KeyRound,
   AirVent, Bell, Building2, CalendarDays, ChartColumn, ClipboardList, Home, Inbox, LayoutDashboard, LogOut, Menu,
   Package, Plus, Receipt, Users, Wrench, X, type LucideIcon,
 } from 'lucide-react'
@@ -73,6 +73,7 @@ export function navFor(role: Role): NavGroup[] {
           title: 'Team',
           items: [
             { to: '/app/employees', label: 'Employees', icon: Users },
+            { to: '/app/settings/organization', label: 'Organization', icon: Building },
             { to: '/app/notifications', label: 'Notifications', icon: Bell },
           ],
         },

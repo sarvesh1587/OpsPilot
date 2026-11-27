@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AppLayout } from '@/layouts/AppLayout'
 import { HomeRoute } from '@/pages/HomePage'
@@ -46,6 +47,9 @@ const ReportsPage = lazyPage(() => import('@/features/reports/components/Reports
 const TenantDetailPage = lazyPage(() => import('@/features/platform/components/TenantsPage'), 'TenantDetailPage')
 const TenantsPage = lazyPage(() => import('@/features/platform/components/TenantsPage'), 'TenantsPage')
 const NotificationsPage = lazyPage(() => import('@/features/notifications/components/NotificationsPage'), 'NotificationsPage')
+const InvoicePrintPage = lazyPage(() => import('@/features/billing/components/InvoicePrintPage'), 'InvoicePrintPage')
+const PortalInvoicePrintPage = lazyPage(() => import('@/features/billing/components/InvoicePrintPage'), 'PortalInvoicePrintPage')
+const OrganizationPage = lazyPage(() => import('@/features/organization/OrganizationPage'), 'OrganizationPage')
 const DashboardPage = lazyPage(() => import('@/pages/DashboardPage'), 'DashboardPage')
 
 const TENANT_ROLES = ['ADMIN', 'MANAGER', 'TECHNICIAN', 'CUSTOMER'] as const
@@ -61,6 +65,9 @@ export const router = createBrowserRouter([
   { path: '/forgot-password', element: <AnonymousOnly><ForgotPasswordPage /></AnonymousOnly> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
   { path: '/signup', element: <AnonymousOnly><SignupPage /></AnonymousOnly> },
+  // print pages: no app chrome, only the sheet (D-076). Lazy, so a Suspense of their own.
+  { path: '/print/invoices/:id', element: <RequireRole roles={OFFICE}><Suspense fallback={null}><InvoicePrintPage /></Suspense></RequireRole> },
+  { path: '/print/portal/invoices/:id', element: <RequireRole roles={CUST}><Suspense fallback={null}><PortalInvoicePrintPage /></Suspense></RequireRole> },
   {
     path: '/platform',
     element: <RequireRole roles={['SUPER_ADMIN']}><AppLayout /></RequireRole>,
@@ -79,6 +86,7 @@ export const router = createBrowserRouter([
       { path: 'customers', element: <RequireRole roles={OFFICE}><CustomersPage /></RequireRole> },
       { path: 'customers/:id', element: <RequireRole roles={OFFICE}><CustomerDetailPage /></RequireRole> },
       { path: 'employees', element: <RequireRole roles={OFFICE}><EmployeesPage /></RequireRole> },
+      { path: 'settings/organization', element: <RequireRole roles={OFFICE}><OrganizationPage /></RequireRole> },
       { path: 'assets', element: <RequireRole roles={OFFICE}><AssetsPage /></RequireRole> },
       { path: 'assets/:id', element: <RequireRole roles={OFFICE}><AssetDetailPage /></RequireRole> },
       {

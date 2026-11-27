@@ -640,3 +640,18 @@ zone. Definitions of every number: D-043. Each response starts with `"period": {
 | GET | `/api/v1/reports/inventory?from=&to=` | `warehouses [ { id, code, name, stockValue } ]` (now), `mostUsedParts [ { itemId, sku, name, unit, quantityUsed, valueAtCurrentPrice } ]` (top 10 in the period) |
 
 Averages are `null` when there is nothing to average. Invalid or missing dates `400`; TECHNICIAN/CUSTOMER `403`.
+
+## 17. Organization profile and exports (Live since Milestone 36)
+
+`GET /api/v1/organization` (any organization user) -> `{ code, name, timeZone, contactEmail, contactPhone, address,
+taxId, invoiceNote, version }`, always the caller's own organization (from the token).
+
+`PUT /api/v1/organization` (ADMIN) `{ name, contactEmail, contactPhone, address, taxId, invoiceNote, version }` ->
+`200` with the profile. Tax number is stored upper-case. Stale `version` -> `409`. MANAGER -> `403`.
+
+Customers (section 7) have a new optional field `taxId` (max 30, stored upper-case), also in the portal's
+`/api/v1/portal/customer`.
+
+`GET /api/v1/exports/{name}.csv` (ADMIN, MANAGER), `name` = `customers`, `work-orders`, `invoices` or `stock`.
+`200 text/csv;charset=UTF-8` with `Content-Disposition: attachment; filename="<org>-<name>-<date>.csv"`, UTF-8 BOM,
+CRLF line ends. Unknown name -> `404`; other roles -> `403`.

@@ -41,6 +41,7 @@ The next milestone starts only when the current one works and has been reviewed.
 | 33 | Code splitting: lazy page chunks, browser tests on the production build | **Done** (2026-11-27) |
 | 34 | Suppliers, purchase orders, receiving into stock, reorder suggestions | **Done** (2026-11-27) |
 | 35 | Public homepage, forgot/change password, company sign-up, per-IP rate limit | **Done** (2026-11-27) |
+| 36 | Printable GST invoice (Save as PDF), organization details, CSV exports | **Done** (2026-11-27) |
 | next | Polish from real use; deploy (needs your go-ahead: AWS account, real email) | Waiting |
 | 16 | AWS deployment with Terraform | **Done as code** (2026-11-26): validated + offline tests; **not applied** (needs an AWS account and your go-ahead) |
 

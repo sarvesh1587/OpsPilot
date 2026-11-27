@@ -13,6 +13,7 @@ import { Dialog, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { SearchBox } from '@/shared/ui/SearchBox'
 import { useDebounced } from '@/shared/useDebounced'
 import { LoadingRows } from '@/shared/ui/Skeleton'
+import { ExportButton } from '@/shared/ui/ExportButton'
 
 export function WorkOrdersPage() {
   const tz = useTimeZone()
@@ -30,6 +31,7 @@ export function WorkOrdersPage() {
           <p className="text-sm text-fg-2">Jobs for your technicians: assign, schedule and follow them.</p>
         </div>
         <div className="flex gap-2">
+          <ExportButton name="work-orders" />
           <Link to="/app/schedule" className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-fg hover:bg-surface-2">
             <CalendarClock className="h-4 w-4" aria-hidden /> Schedule
           </Link>

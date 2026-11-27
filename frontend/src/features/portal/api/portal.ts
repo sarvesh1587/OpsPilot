@@ -31,7 +31,11 @@ export type PortalJob = z.infer<typeof portalJobSchema>
 export const useMyCustomer = () =>
   useQuery({
     queryKey: ['portal', 'customer'],
-    queryFn: async () => z.object({ id: z.string(), name: z.string(), email: z.string().nullish(), phone: z.string().nullish() }).parse((await httpClient.get('/v1/portal/customer')).data),
+    queryFn: async () => z.object({
+      id: z.string(), name: z.string(), email: z.string().nullish(), phone: z.string().nullish(),
+      addressLine1: z.string().nullish(), addressLine2: z.string().nullish(), city: z.string().nullish(), state: z.string().nullish(),
+      postalCode: z.string().nullish(), countryCode: z.string().nullish(), taxId: z.string().nullish(),
+    }).parse((await httpClient.get('/v1/portal/customer')).data),
   })
 
 export const useMyAssets = () =>

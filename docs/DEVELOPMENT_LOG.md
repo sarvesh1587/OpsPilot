@@ -813,3 +813,20 @@ toasts, reports have charts, and accessibility is tested on every run.
 - Browser tests: 19 passed. One failed at first: the platform list was sorted by name and every test organization has
   the same name, so the newest one fell off page 1. The organization list is now newest first (backend default and the
   screen), which is also what the platform admin wants once companies sign up on their own.
+
+## 2026-11-27: Milestone 36, printable invoice and CSV exports
+
+**Done**
+- V17: organization address, GSTIN and invoice footer; customer GSTIN (D-076). `Organization` page under Team
+  (admin edits, manager reads). GSTIN field on the customer form and detail page.
+- Print page for invoices with A4 print styles, "Print / PDF" button on the office and portal invoice screens; the
+  browser saves it as PDF named "<company> <invoice number>". Draft and void watermarks.
+- CSV exports for customers, work orders, invoices and stock, with "Export CSV" buttons on those screens (D-077).
+
+**Verified**
+- Backend: 183 tests passed (4 new: CSV opens in Excel with BOM and quoting, a formula in a customer name is made
+  harmless, exports contain only the caller's organization, technicians can't export, admin-only profile edit with
+  version check, the other organization untouched).
+- Frontend: `tsc`, `oxlint` clean; `vitest` 66 passed (3 new); browser tests 21 passed (new: admin sets the GSTIN and
+  it shows on the printed invoice; customers CSV downloads with the right name and content; Organization page passes
+  the accessibility check).

@@ -13,6 +13,7 @@ import { Dialog, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { SearchBox } from '@/shared/ui/SearchBox'
 import { useDebounced } from '@/shared/useDebounced'
 import { LoadingRows } from '@/shared/ui/Skeleton'
+import { ExportButton } from '@/shared/ui/ExportButton'
 
 const qty = /^\d{1,7}(\.\d{1,3})?$/
 const signedQty = /^-?\d{1,7}(\.\d{1,3})?$/
@@ -22,9 +23,12 @@ const tab = ({ isActive }: { isActive: boolean }) =>
 export function InventoryLayout() {
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Inventory</h1>
-        <p className="text-sm text-fg-2">Parts in your stores and vans, and buying them from suppliers. Every change is recorded in the ledger.</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Inventory</h1>
+          <p className="text-sm text-fg-2">Parts in your stores and vans, and buying them from suppliers. Every change is recorded in the ledger.</p>
+        </div>
+        <ExportButton name="stock" label="Export stock CSV" />
       </div>
       <nav aria-label="Inventory" className="inline-flex flex-wrap gap-1 rounded-lg bg-surface-2 p-1">
         <NavLink to="/app/inventory/stock" className={tab}>Stock</NavLink>

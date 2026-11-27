@@ -58,6 +58,10 @@ public class Customer extends BaseEntity {
     @Column(name = "country_code", length = 2)
     private String countryCode;
 
+    /** GSTIN or other tax number, printed on business invoices (D-076). */
+    @Column(name = "tax_id", length = 30)
+    private String taxId;
+
     @Column(length = 2000)
     private String notes;
 
@@ -89,6 +93,8 @@ public class Customer extends BaseEntity {
         this.state = details.state();
         this.postalCode = details.postalCode();
         this.countryCode = details.countryCode() == null ? null : details.countryCode().toUpperCase(Locale.ROOT);
+        this.taxId = details.taxId() == null || details.taxId().isBlank() ? null
+                : details.taxId().trim().toUpperCase(Locale.ROOT);
         this.notes = details.notes();
     }
 
@@ -107,6 +113,6 @@ public class Customer extends BaseEntity {
     /** The editable fields, in one value so create and update can't drift apart. */
     public record Details(CustomerType type, String name, String email, String phone, String addressLine1,
                           String addressLine2, String city, String state, String postalCode, String countryCode,
-                          String notes) {
+                          String notes, String taxId) {
     }
 }

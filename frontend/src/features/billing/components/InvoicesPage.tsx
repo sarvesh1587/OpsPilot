@@ -12,6 +12,7 @@ import { Dialog, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { SearchBox } from '@/shared/ui/SearchBox'
 import { useDebounced } from '@/shared/useDebounced'
 import { LoadingRows } from '@/shared/ui/Skeleton'
+import { ExportButton } from '@/shared/ui/ExportButton'
 
 export function InvoicesPage() {
   const [search, setSearch] = useState('')
@@ -26,7 +27,10 @@ export function InvoicesPage() {
           <h1 className="text-2xl font-bold">Invoices</h1>
           <p className="text-sm text-fg-2">Bill finished jobs, issue invoices and record payments. The server does all the maths.</p>
         </div>
-        <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" aria-hidden /> New invoice</Button>
+        <div className="flex gap-2">
+          <ExportButton name="invoices" />
+          <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" aria-hidden /> New invoice</Button>
+        </div>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <SearchBox value={search} onChange={(v) => { setSearch(v); setF({ ...f, page: 0 }) }} placeholder="Invoice number" />
