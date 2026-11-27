@@ -667,3 +667,25 @@ was to create everything by hand. The browser checks of Milestones 17-26 lived o
   ("Paid in full" instead of "Still to pay", office nav visible for a customer): the test failed, then was restored.
 - `tsc -b`, `oxlint` clean; `vitest` 38 passed; `vite build` OK. No backend code changed.
 
+## 2026-11-27: Milestone 28, design system and dark mode
+
+**Why:** Sarvesh: "if backend is done lets work on frontend". Every feature had a screen, but in Tailwind's default
+grey/blue; the design from the UI thread (docs/UI_DESIGN.md) was never applied.
+
+**Done**
+- `src/styles/tokens.css` (light + dark variables) and `@theme inline` in `index.css`; `field` utility for inputs;
+  base styles (display font for headings, focus ring, tabular numbers in tables, reduced motion, accent colour).
+- Codemod over all screens (about 500 colour classes) to semantic tokens; `Button` variants primary / secondary /
+  ghost / danger; `StatusBadge` with a dot and one tone per state; Dialog, Alert, selects on tokens; IDs (WO-, SR-,
+  SKU, store codes) in the mono font.
+- Theme switch in the top bar (device -> light -> dark), no-flash script in `index.html`. Fonts via `@fontsource`.
+- Small fixes seen while checking: "1 open invoices" -> "1 open invoice"; schedule board titles hyphenate instead of
+  breaking mid-word; schedule priority stripe colours follow the design (Medium = info, Low = muted).
+
+**Verified**
+- Contrast script over the token pairs: all >= 4.5:1 in light and dark after darkening `--fg-3` and the copy button.
+- `tsc`, `oxlint` clean; `vitest` 42 passed (new: theme follows the device, explicit choice wins, blocked storage,
+  junk value); `vite build` OK; `npm run e2e` 5 passed.
+- Browser, both themes: login, dashboard, work orders, work order detail, schedule, stock, invoice, New job dialog,
+  technician home on a phone in dark mode.
+

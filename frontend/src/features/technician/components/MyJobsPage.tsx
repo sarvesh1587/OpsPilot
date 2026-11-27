@@ -24,43 +24,43 @@ export function MyJobsPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">My jobs</h1>
-      <div role="tablist" aria-label="Job status" className="flex rounded-lg bg-slate-100 p-1 text-sm font-medium">
+      <div role="tablist" aria-label="Job status" className="flex rounded-lg bg-surface-2 p-1 text-sm font-medium">
         {tabs.map((t) => (
           <button
             key={t.value}
             role="tab"
             aria-selected={status === t.value}
             onClick={() => { setStatus(t.value); setPage(0) }}
-            className={`flex-1 rounded-md px-3 py-2 ${status === t.value ? 'bg-white shadow-sm' : 'text-slate-600'}`}
+            className={`flex-1 rounded-md px-3 py-2 ${status === t.value ? 'bg-surface shadow-sm' : 'text-fg-2'}`}
           >
             {t.label}
           </button>
         ))}
       </div>
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && data.content.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">Nothing here right now.</p>
+        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">Nothing here right now.</p>
       )}
       <ul className="space-y-3">
         {data?.content.map((j) => (
           <li key={j.id}>
-            <Link to={`/app/technician/jobs/${j.id}`} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:bg-slate-50">
+            <Link to={`/app/technician/jobs/${j.id}`} className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 hover:bg-surface-2">
               <span className="min-w-0 flex-1 space-y-1">
                 <span className="flex flex-wrap items-center gap-2">
-                  {j.myAssignment === 'PENDING' && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Needs your answer</span>}
+                  {j.myAssignment === 'PENDING' && <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning-fg">Needs your answer</span>}
                   <StatusBadge status={j.priority} />
                 </span>
                 <span className="block font-semibold">{j.title}</span>
-                <span className="block text-sm text-slate-600">
+                <span className="block text-sm text-fg-2">
                   {j.customerName}
                   {j.assetName && ` · ${j.assetName}`}
                 </span>
-                <span className="block text-sm text-slate-500">
+                <span className="block text-sm text-fg-2">
                   {j.reference} · {j.scheduledStart ? formatDateTime(j.scheduledStart, tz) : 'Time not set yet'}
                 </span>
               </span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden />
+              <ChevronRight className="h-5 w-5 shrink-0 text-fg-3" aria-hidden />
             </Link>
           </li>
         ))}

@@ -1,0 +1,64 @@
+/*
+ * OpsPilot design tokens (docs/UI_DESIGN.md). Two layers:
+ *   1. CSS variables below: the actual colours, swapped for dark mode on <html class="dark">.
+ *   2. @theme in index.css: turns each variable into Tailwind classes (bg-surface, text-fg-2, border-line ...).
+ * Components only use the semantic classes, never a hex value or a raw palette colour like slate-500.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f4f7f7;
+  --surface: #ffffff;
+  --surface-2: #edf2f2;
+  --line: #dae2e2;
+  --line-strong: #bfcccc;
+  --fg: #0f1e22;
+  --fg-2: #475a5f;
+  --fg-3: #627377;
+  --primary: #0b6e6e;
+  --primary-hover: #095a5a;
+  --primary-soft: #ddf0ee;
+  --on-primary: #ffffff;
+  --amber: #e39a0e;
+  --ink: #0d2226;
+  --ink-fg: #c9d6d8;
+  --ink-fg-active: #ffffff;
+  --ink-hover: #17343a;
+
+  /* status: -fg is text on the -soft background (AA contrast), plain is for dots, borders, stripes */
+  --info: #2c6bd3;     --info-soft: #e3ecfb;     --info-fg: #1d4fa8;
+  --success: #1e9160;  --success-soft: #e1f3ea;  --success-fg: #136b46;
+  --warning: #c77e06;  --warning-soft: #fbefd6;  --warning-fg: #8a5300;
+  --danger: #cf3f3f;   --danger-soft: #fbe5e5;   --danger-fg: #a92b2b;
+  --violet: #7353d1;   --violet-soft: #ece6fb;   --violet-fg: #5638ae;
+  --muted: #6b7b80;    --muted-soft: #e7edee;    --muted-fg: #46565a;
+  --backdrop: rgb(13 34 38 / 0.45);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --bg: #0a1315;
+  --surface: #101c1f;
+  --surface-2: #162629;
+  --line: #23363a;
+  --line-strong: #31494e;
+  --fg: #e4edee;
+  --fg-2: #a2b4b7;
+  --fg-3: #7f9498;
+  --primary: #36b3aa;
+  --primary-hover: #4cc3ba;
+  --primary-soft: #11302f;
+  --on-primary: #062022;
+  --amber: #f2b13a;
+  --ink: #071012;
+  --ink-fg: #a9bcbf;
+  --ink-fg-active: #ffffff;
+  --ink-hover: #12262a;
+
+  --info: #6e9cf0;     --info-soft: #142644;     --info-fg: #9dbcf6;
+  --success: #4cc48d;  --success-soft: #10301f;  --success-fg: #74d8a9;
+  --warning: #ebaa3a;  --warning-soft: #3a2a0c;  --warning-fg: #f2c36b;
+  --danger: #f07373;   --danger-soft: #3a1515;   --danger-fg: #f6a0a0;
+  --violet: #a68bf0;   --violet-soft: #261b45;   --violet-fg: #c4b1f6;
+  --muted: #92a3a7;    --muted-soft: #1c2a2d;    --muted-fg: #b6c4c7;
+  --backdrop: rgb(0 0 0 / 0.6);
+}

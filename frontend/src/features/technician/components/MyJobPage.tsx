@@ -18,7 +18,7 @@ export function MyJobPage() {
   const act = useJobAction()
   const [dialog, setDialog] = useState<null | 'decline' | 'complete' | 'use' | 'return'>(null)
 
-  if (isPending) return <p className="text-slate-500">Loading…</p>
+  if (isPending) return <p className="text-fg-2">Loading…</p>
   if (isError)
     return <Alert tone="error">{toProblem(error).status === 404 ? 'This job is not yours (any more), or it does not exist.' : toProblem(error).detail}</Alert>
 
@@ -29,11 +29,11 @@ export function MyJobPage() {
 
   return (
     <div className="space-y-5 pb-24">
-      <Link to="/app/technician/jobs" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
+      <Link to="/app/technician/jobs" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> My jobs
       </Link>
       <div>
-        <p className="text-sm text-slate-500">{job.reference}</p>
+        <p className="font-mono text-xs text-fg-2">{job.reference}</p>
         <h1 className="text-2xl font-bold">{job.title}</h1>
         <p className="mt-1 flex gap-2">
           <StatusBadge status={job.status} /> <StatusBadge status={job.priority} />
@@ -42,33 +42,33 @@ export function MyJobPage() {
       {act.isError && <Alert tone="error">{actionErrorMessage(act.error)}</Alert>}
       {job.status === 'COMPLETED' && <Alert tone="success">Completed {job.completedAt && formatDateTime(job.completedAt, tz)}. {job.completionNotes}</Alert>}
 
-      <section className="space-y-1 rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">When</h2>
+      <section className="space-y-1 rounded-lg border border-line bg-surface p-4">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-2">When</h2>
         <p>
           {job.scheduledStart && job.scheduledEnd
             ? `${formatDateTime(job.scheduledStart, tz)} – ${formatTime(job.scheduledEnd, tz)}`
             : 'Time not set yet. The office will schedule it.'}
         </p>
-        {job.startedAt && <p className="text-sm text-slate-500">Started {formatDateTime(job.startedAt, tz)}</p>}
+        {job.startedAt && <p className="text-sm text-fg-2">Started {formatDateTime(job.startedAt, tz)}</p>}
       </section>
 
-      <section className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Customer</h2>
+      <section className="space-y-2 rounded-lg border border-line bg-surface p-4">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-2">Customer</h2>
         <p className="font-semibold">{c.name}</p>
         {address && (
-          <a className="flex items-start gap-2 text-blue-600" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer">
+          <a className="flex items-start gap-2 text-primary" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {address}
           </a>
         )}
         {c.phone && (
-          <a className="flex items-center gap-2 text-blue-600" href={`tel:${c.phone}`}>
+          <a className="flex items-center gap-2 text-primary" href={`tel:${c.phone}`}>
             <Phone className="h-4 w-4" aria-hidden /> {c.phone}
           </a>
         )}
       </section>
 
-      <section className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">The job</h2>
+      <section className="space-y-2 rounded-lg border border-line bg-surface p-4 text-sm">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-fg-2">The job</h2>
         {job.asset && (
           <p>
             <span className="font-medium">{job.asset.name}</span>
@@ -76,13 +76,13 @@ export function MyJobPage() {
           </p>
         )}
         <p className="whitespace-pre-line">{job.description}</p>
-        {job.teammates.length > 0 && <p className="text-slate-600">With: {job.teammates.map((t) => t.name).join(', ')}</p>}
+        {job.teammates.length > 0 && <p className="text-fg-2">With: {job.teammates.map((t) => t.name).join(', ')}</p>}
       </section>
 
       {accepted && (job.status === 'IN_PROGRESS' || job.status === 'COMPLETED') && <PartsSection job={job} editable={working} onUse={() => setDialog('use')} onReturn={() => setDialog('return')} />}
 
       {/* Main action sits at the bottom of the screen, where a thumb reaches on a phone. */}
-      <div className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
+      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-surface/95 p-3 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
         <div className="mx-auto flex max-w-xl gap-2">
           {job.myAssignment === 'PENDING' && job.status !== 'COMPLETED' && (
             <>
@@ -129,8 +129,8 @@ function ReasonDialog(p: {
     <Dialog open onClose={p.onClose} title={p.title}>
       {p.error != null && <Alert tone="error">{actionErrorMessage(p.error)}</Alert>}
       <label className="block space-y-1 text-sm">
-        <span className="font-medium text-slate-700">{p.label}</span>
-        <textarea rows={4} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} className="block w-full rounded-md border border-slate-300 px-3 py-2" />
+        <span className="font-medium text-fg">{p.label}</span>
+        <textarea rows={4} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} className="field" />
       </label>
       <Button className="w-full" disabled={!text.trim()} loading={p.pending} onClick={() => p.onSubmit(text.trim(), p.onClose)}>
         {p.submit}
@@ -158,14 +158,14 @@ function PartsSection({ job, editable, onUse, onReturn }: { job: Job; editable: 
           </div>
         )}
       </div>
-      {isPending && <p className="text-sm text-slate-500">Loading…</p>}
-      {data && data.parts.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">No parts recorded.</p>}
+      {isPending && <p className="text-sm text-fg-2">Loading…</p>}
+      {data && data.parts.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-fg-2">No parts recorded.</p>}
       {data && data.parts.length > 0 && (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white text-sm">
+        <ul className="divide-y divide-line rounded-lg border border-line bg-surface text-sm">
           {data.parts.map((p) => (
             <li key={p.item.id} className="flex items-center justify-between gap-3 px-4 py-2">
               <span>
-                <span className="font-medium">{p.item.name}</span> <span className="text-slate-500">{p.item.code}</span>
+                <span className="font-medium">{p.item.name}</span> <span className="font-mono text-[0.85em] text-fg-2">{p.item.code}</span>
               </span>
               <span className="whitespace-nowrap">
                 {p.quantity} {p.unit}
@@ -214,7 +214,7 @@ function PartsDialog({ job, returning, onClose }: { job: Job; returning: boolean
         onChange={setItemId}
         options={[{ value: '', label: warehouseId || returning ? 'Choose…' : 'Choose a store first' }, ...itemOptions]}
       />
-      {!returning && warehouseId && stock && itemOptions.length === 0 && <p className="text-sm text-slate-500">Nothing in stock here.</p>}
+      {!returning && warehouseId && stock && itemOptions.length === 0 && <p className="text-sm text-fg-2">Nothing in stock here.</p>}
       <TextField label="Quantity" name="quantity" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} />
       <Button
         className="w-full"

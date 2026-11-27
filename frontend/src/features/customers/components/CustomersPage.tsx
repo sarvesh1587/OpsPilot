@@ -28,7 +28,7 @@ export function CustomersPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Customers</h1>
-          <p className="text-sm text-slate-600">Businesses and people you service.</p>
+          <p className="text-sm text-fg-2">Businesses and people you service.</p>
         </div>
         <Button onClick={() => setCreating(true)}>
           <Plus className="h-4 w-4" aria-hidden /> New customer
@@ -36,16 +36,16 @@ export function CustomersPage() {
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-56 flex-1 flex-col gap-1 text-sm font-medium text-slate-700">
+        <label className="flex min-w-56 flex-1 flex-col gap-1 text-sm font-medium text-fg">
           Search
           <span className="relative">
-            <Search className="absolute left-2 top-2.5 h-4 w-4 text-slate-400" aria-hidden />
+            <Search className="absolute left-2 top-2.5 h-4 w-4 text-fg-3" aria-hidden />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Customer name"
-              className="w-full rounded-md border border-slate-300 py-2 pl-8 pr-3 font-normal"
+              className="field pl-8 font-normal"
             />
           </span>
         </label>
@@ -71,21 +71,21 @@ export function CustomersPage() {
         />
       </div>
 
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && data.content.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">
+        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">
           {q ? `No customers match "${q}".` : 'No customers yet.'}
         </p>
       )}
       {data && data.content.length > 0 && (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+        <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
           {data.content.map((c) => (
             <li key={c.id}>
-              <Link to={`/app/customers/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50">
+              <Link to={`/app/customers/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{c.name}</span>
-                  <span className="block truncate text-sm text-slate-500">
+                  <span className="block truncate text-sm text-fg-2">
                     {[c.type === 'BUSINESS' ? 'Business' : 'Individual', c.city, c.phone].filter(Boolean).join(' · ')}
                   </span>
                 </span>

@@ -14,18 +14,18 @@ export function TechnicianToday() {
   return (
     <>
       {waiting.length > 0 && (
-        <Link to="/app/technician/jobs" className="block rounded-lg border border-amber-300 bg-amber-50 p-4 font-medium text-amber-900">
+        <Link to="/app/technician/jobs" className="block rounded-lg border border-warning/60 bg-warning-soft p-4 font-medium text-warning-fg">
           {waiting.length === 1 ? '1 new job needs' : `${waiting.length} new jobs need`} your answer →
         </Link>
       )}
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-line bg-surface p-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">Today's visits</h2>
-          <Link to="/app/technician/schedule" className="text-sm text-blue-600 hover:underline">
+          <Link to="/app/technician/schedule" className="text-sm text-primary hover:underline">
             My schedule
           </Link>
         </div>
-        {visits && visits.length === 0 && <p className="text-sm text-slate-500">No visits today.</p>}
+        {visits && visits.length === 0 && <p className="text-sm text-fg-2">No visits today.</p>}
         <ul className="space-y-2">
           {visits?.map((v) => (
             <li key={v.workOrderId}>
@@ -34,7 +34,7 @@ export function TechnicianToday() {
                   {formatTime(v.start, tz)}–{formatTime(v.end, tz)}
                 </span>
                 <span>
-                  {v.title} · <span className="text-slate-500">{v.customer.name}</span>
+                  {v.title} · <span className="text-fg-2">{v.customer.name}</span>
                 </span>
               </Link>
             </li>

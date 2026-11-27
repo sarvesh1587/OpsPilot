@@ -16,16 +16,16 @@ import { useDebounced } from '@/shared/useDebounced'
 const qty = /^\d{1,7}(\.\d{1,3})?$/
 const signedQty = /^-?\d{1,7}(\.\d{1,3})?$/
 const tab = ({ isActive }: { isActive: boolean }) =>
-  `rounded-md px-3 py-1.5 text-sm font-medium ${isActive ? 'bg-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`
+  `rounded-md px-3 py-1.5 text-sm font-medium ${isActive ? 'bg-surface shadow-sm' : 'text-fg-2 hover:text-fg'}`
 
 export function InventoryLayout() {
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Inventory</h1>
-        <p className="text-sm text-slate-600">Parts in your stores and vans. Every change is recorded in the ledger.</p>
+        <p className="text-sm text-fg-2">Parts in your stores and vans. Every change is recorded in the ledger.</p>
       </div>
-      <nav aria-label="Inventory" className="inline-flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
+      <nav aria-label="Inventory" className="inline-flex flex-wrap gap-1 rounded-lg bg-surface-2 p-1">
         <NavLink to="/app/inventory/stock" className={tab}>Stock</NavLink>
         <NavLink to="/app/inventory/items" className={tab}>Items</NavLink>
         <NavLink to="/app/inventory/warehouses" className={tab}>Stores & vans</NavLink>
@@ -67,23 +67,23 @@ export function StockPage() {
           <Button variant="ghost" onClick={() => setMove('adjustment')}><SlidersHorizontal className="h-4 w-4" aria-hidden /> Adjust</Button>
         </div>
       </div>
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">No stock here.</p>}
+      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No stock here.</p>}
       {data && data.content.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[36rem] text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+            <thead className="border-b border-line bg-surface-2 text-left text-fg-2">
               <tr><th className="px-3 py-2 font-medium">Store / van</th><th className="px-3 py-2 font-medium">Item</th><th className="px-3 py-2 text-right font-medium">On hand</th><th className="px-3 py-2 text-right font-medium">Reorder at</th><th className="px-3 py-2"></th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {data.content.map((s) => (
-                <tr key={s.warehouse.id + s.item.id} className={s.lowStock ? 'bg-red-50/50' : ''}>
+                <tr key={s.warehouse.id + s.item.id} className={s.lowStock ? 'bg-danger-soft/50' : ''}>
                   <td className="px-3 py-2">{s.warehouse.name}</td>
-                  <td className="px-3 py-2"><span className="text-slate-500">{s.item.code}</span> {s.item.name}</td>
+                  <td className="px-3 py-2"><span className="font-mono text-[0.85em] text-fg-2">{s.item.code}</span> {s.item.name}</td>
                   <td className="px-3 py-2 text-right font-medium">{s.quantity} {s.unit}</td>
-                  <td className="px-3 py-2 text-right text-slate-500">{s.reorderLevel ?? '–'}</td>
-                  <td className="px-3 py-2 text-right">{s.lowStock && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800">Low</span>}</td>
+                  <td className="px-3 py-2 text-right text-fg-2">{s.reorderLevel ?? '–'}</td>
+                  <td className="px-3 py-2 text-right">{s.lowStock && <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger-fg">Low</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -139,25 +139,25 @@ export function ItemsPage() {
         <SelectField label="Status" value={f.status} onChange={(status) => setF({ status, page: 0 })} options={[{ value: 'ACTIVE', label: 'Active' }, { value: 'INACTIVE', label: 'Inactive' }, { value: '', label: 'All' }]} />
         <Button className="ml-auto" onClick={() => setEditing('new')}><Plus className="h-4 w-4" aria-hidden /> New item</Button>
       </div>
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[36rem] text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+            <thead className="border-b border-line bg-surface-2 text-left text-fg-2">
               <tr><th className="px-3 py-2 font-medium">SKU</th><th className="px-3 py-2 font-medium">Name</th><th className="px-3 py-2 text-right font-medium">Price</th><th className="px-3 py-2 text-right font-medium">Reorder at</th><th className="px-3 py-2"></th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {data.content.map((i) => (
                 <tr key={i.id}>
                   <td className="px-3 py-2 font-mono text-xs">{i.sku}</td>
-                  <td className="px-3 py-2">{i.name} <span className="text-slate-500">/ {i.unit}</span> {i.status !== 'ACTIVE' && <StatusBadge status={i.status} />}</td>
+                  <td className="px-3 py-2">{i.name} <span className="text-fg-2">/ {i.unit}</span> {i.status !== 'ACTIVE' && <StatusBadge status={i.status} />}</td>
                   <td className="px-3 py-2 text-right">{i.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                  <td className="px-3 py-2 text-right text-slate-500">{i.reorderLevel ?? '–'}</td>
+                  <td className="px-3 py-2 text-right text-fg-2">{i.reorderLevel ?? '–'}</td>
                   <td className="px-3 py-2 text-right"><Button variant="ghost" onClick={() => setEditing(i)}>Edit</Button></td>
                 </tr>
               ))}
-              {data.content.length === 0 && <tr><td colSpan={5} className="px-3 py-6 text-center text-slate-500">No items.</td></tr>}
+              {data.content.length === 0 && <tr><td colSpan={5} className="px-3 py-6 text-center text-fg-2">No items.</td></tr>}
             </tbody>
           </table>
         </div>
@@ -204,15 +204,15 @@ export function WarehousesPage() {
   return (
     <div className="space-y-3">
       <div className="flex justify-end"><Button onClick={() => setEditing('new')}><Plus className="h-4 w-4" aria-hidden /> New store or van</Button></div>
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       <ul className="grid gap-3 sm:grid-cols-2">
         {data?.map((w) => (
-          <li key={w.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+          <li key={w.id} className="flex items-start justify-between gap-3 rounded-lg border border-line bg-surface p-4 text-sm">
             <span>
-              <span className="block font-semibold">{w.name} <span className="font-mono text-xs text-slate-500">{w.code}</span></span>
+              <span className="block font-semibold">{w.name} <span className="font-mono text-xs text-fg-2">{w.code}</span></span>
               <span className="mt-1 flex gap-2"><StatusBadge status={w.type} />{w.status !== 'ACTIVE' && <StatusBadge status={w.status} />}</span>
-              {w.address && <span className="mt-1 block text-slate-500">{w.address}</span>}
+              {w.address && <span className="mt-1 block text-fg-2">{w.address}</span>}
             </span>
             <Button variant="ghost" onClick={() => setEditing(w)}>Edit</Button>
           </li>
@@ -265,27 +265,27 @@ export function MovementsPage() {
         <SelectField label="Item" value={f.itemId} onChange={(itemId) => setF({ ...f, itemId, page: 0 })} options={[{ value: '', label: 'All' }, ...itemOptions(items).slice(1)]} />
         <SelectField label="Type" value={f.type} onChange={(type) => setF({ ...f, type, page: 0 })} options={[{ value: '', label: 'All' }, ...Object.entries(moveLabel).map(([value, label]) => ({ value, label }))]} />
       </div>
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[44rem] text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+            <thead className="border-b border-line bg-surface-2 text-left text-fg-2">
               <tr><th className="px-3 py-2 font-medium">When</th><th className="px-3 py-2 font-medium">What</th><th className="px-3 py-2 font-medium">Item</th><th className="px-3 py-2 font-medium">Store / van</th><th className="px-3 py-2 text-right font-medium">Change</th><th className="px-3 py-2 text-right font-medium">After</th><th className="px-3 py-2 font-medium">Note</th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {data.content.map((m) => (
                 <tr key={m.id}>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-500">{formatDateTime(m.createdAt, tz)}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-fg-2">{formatDateTime(m.createdAt, tz)}</td>
                   <td className="px-3 py-2">{moveLabel[m.type]}</td>
-                  <td className="px-3 py-2"><span className="text-slate-500">{m.item.code}</span> {m.item.name}</td>
+                  <td className="px-3 py-2"><span className="font-mono text-[0.85em] text-fg-2">{m.item.code}</span> {m.item.name}</td>
                   <td className="px-3 py-2">{m.warehouse.name}</td>
-                  <td className={`px-3 py-2 text-right font-medium ${m.quantityChange < 0 ? 'text-red-700' : 'text-green-700'}`}>{m.quantityChange > 0 ? '+' : ''}{m.quantityChange}</td>
+                  <td className={`px-3 py-2 text-right font-medium ${m.quantityChange < 0 ? 'text-danger-fg' : 'text-success-fg'}`}>{m.quantityChange > 0 ? '+' : ''}{m.quantityChange}</td>
                   <td className="px-3 py-2 text-right">{m.balanceAfter}</td>
-                  <td className="px-3 py-2 text-slate-500">{m.note}</td>
+                  <td className="px-3 py-2 text-fg-2">{m.note}</td>
                 </tr>
               ))}
-              {data.content.length === 0 && <tr><td colSpan={7} className="px-3 py-6 text-center text-slate-500">No movements.</td></tr>}
+              {data.content.length === 0 && <tr><td colSpan={7} className="px-3 py-6 text-center text-fg-2">No movements.</td></tr>}
             </tbody>
           </table>
         </div>

@@ -28,7 +28,7 @@ export function WorkOrderDetailPage() {
   const unschedule = useUnschedule()
   const [dialog, setDialog] = useState<null | 'edit' | 'assign' | 'schedule' | 'cancel'>(null)
 
-  if (isPending) return <p className="text-slate-500">Loading…</p>
+  if (isPending) return <p className="text-fg-2">Loading…</p>
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'This work order does not exist.' : toProblem(error).detail}</Alert>
 
   const live = wo.status === 'OPEN' || wo.status === 'IN_PROGRESS'
@@ -36,17 +36,17 @@ export function WorkOrderDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/app/work-orders" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
+      <Link to="/app/work-orders" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Work orders
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-fg-2">
             {wo.reference}
             {wo.serviceRequest && (
               <>
                 {' · from '}
-                <Link className="text-blue-600 hover:underline" to={`/app/service-requests/${wo.serviceRequest.id}`}>
+                <Link className="text-primary hover:underline" to={`/app/service-requests/${wo.serviceRequest.id}`}>
                   {wo.serviceRequest.name}
                 </Link>
               </>
@@ -62,7 +62,7 @@ export function WorkOrderDetailPage() {
             <Button variant="ghost" onClick={() => setDialog('edit')}>
               Edit
             </Button>
-            <Button variant="ghost" className="text-red-700" onClick={() => setDialog('cancel')}>
+            <Button variant="ghost" className="text-danger-fg" onClick={() => setDialog('cancel')}>
               Cancel job
             </Button>
           </div>
@@ -76,9 +76,9 @@ export function WorkOrderDetailPage() {
         </Alert>
       )}
 
-      <section className="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2">
+      <section className="grid gap-4 rounded-lg border border-line bg-surface p-5 text-sm sm:grid-cols-2">
         <Info label="Customer">
-          <Link to={`/app/customers/${wo.customer.id}`} className="text-blue-600 hover:underline">
+          <Link to={`/app/customers/${wo.customer.id}`} className="text-primary hover:underline">
             {wo.customer.name}
           </Link>
         </Info>
@@ -106,7 +106,7 @@ export function WorkOrderDetailPage() {
             </div>
           )}
         </div>
-        <p className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm">
+        <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm">
           {wo.scheduledStart && wo.scheduledEnd
             ? `${formatDateTime(wo.scheduledStart, tz)} – ${formatDateTime(wo.scheduledEnd, tz)} (${tz})`
             : 'Not scheduled yet.'}
@@ -123,17 +123,17 @@ export function WorkOrderDetailPage() {
           )}
         </div>
         {wo.assignments.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">Nobody assigned yet.</p>
+          <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-fg-2">Nobody assigned yet.</p>
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white text-sm">
+          <ul className="divide-y divide-line rounded-lg border border-line bg-surface text-sm">
             {wo.assignments.map((a) => (
               <li key={a.technician.id + a.assignedAt} className="flex flex-wrap items-center gap-3 px-4 py-2">
                 <span className="flex-1 font-medium">{a.technician.name}</span>
-                {a.declineReason && <span className="text-slate-500">“{a.declineReason}”</span>}
+                {a.declineReason && <span className="text-fg-2">“{a.declineReason}”</span>}
                 <StatusBadge status={a.status} />
                 {live && (a.status === 'PENDING' || a.status === 'ACCEPTED') && (
                   <button
-                    className="rounded p-1 text-slate-500 hover:bg-slate-100"
+                    className="rounded p-1 text-fg-2 hover:bg-surface-2"
                     aria-label={`Remove ${a.technician.name}`}
                     onClick={() => unassign.mutate({ wo, technicianId: a.technician.id })}
                   >
@@ -157,7 +157,7 @@ export function WorkOrderDetailPage() {
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="text-xs font-semibold uppercase tracking-wide text-fg-2">{label}</div>
       <div>{children}</div>
     </div>
   )
@@ -173,8 +173,8 @@ function EditDialog({ wo, onClose }: { wo: WorkOrder; onClose: () => void }) {
       {update.isError && <Alert tone="error">{actionErrorMessage(update.error)}</Alert>}
       <TextField label="Title" name="title" maxLength={150} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
       <label className="block space-y-1 text-sm">
-        <span className="font-medium text-slate-700">What needs to be done</span>
-        <textarea rows={4} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className="block w-full rounded-md border border-slate-300 px-3 py-2" />
+        <span className="font-medium text-fg">What needs to be done</span>
+        <textarea rows={4} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className="field" />
       </label>
       <SelectField label="Priority" value={f.priority} onChange={(p) => setF({ ...f, priority: p as Priority })} options={priorityOptions} />
       <Button className="w-full" loading={update.isPending} disabled={!f.title.trim() || !f.description.trim()} onClick={() => update.mutate({ wo, ...f }, { onSuccess: onClose })}>
@@ -191,7 +191,7 @@ function AssignDialog({ wo, onClose }: { wo: WorkOrder; onClose: () => void }) {
   return (
     <Dialog open onClose={onClose} title="Add technicians">
       {assign.isError && <Alert tone="error">{actionErrorMessage(assign.error)}</Alert>}
-      {wo.scheduledStart && <p className="text-sm text-slate-600">“free” / “busy” is for this job's visit time.</p>}
+      {wo.scheduledStart && <p className="text-sm text-fg-2">“free” / “busy” is for this job's visit time.</p>}
       <TechnicianChecklist selected={techs} onChange={setTechs} exclude={activeTechIds(wo)} available={free} />
       <Button className="w-full" disabled={techs.length === 0} loading={assign.isPending} onClick={() => assign.mutate({ wo, technicianIds: techs }, { onSuccess: onClose })}>
         Assign
@@ -212,12 +212,12 @@ function ScheduleDialog({ wo, onClose }: { wo: WorkOrder; onClose: () => void })
   return (
     <Dialog open onClose={onClose} title={`Schedule ${wo.reference}`}>
       {schedule.isError && <Alert tone="error">{actionErrorMessage(schedule.error)}</Alert>}
-      <p className="text-sm text-slate-600">Times are in the organization's time zone ({tz}).</p>
+      <p className="text-sm text-fg-2">Times are in the organization's time zone ({tz}).</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField label="Start" name="start" type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />
         <TextField label="End" name="end" type="datetime-local" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
       </div>
-      {start && end && !valid && <p className="text-sm text-red-600">The end must be after the start.</p>}
+      {start && end && !valid && <p className="text-sm text-danger-fg">The end must be after the start.</p>}
       <Button className="w-full" disabled={!valid} loading={schedule.isPending} onClick={() => schedule.mutate({ wo, start: startIso!, end: endIso! }, { onSuccess: onClose })}>
         Save visit time
       </Button>
@@ -232,8 +232,8 @@ function CancelDialog({ wo, onClose }: { wo: WorkOrder; onClose: () => void }) {
     <Dialog open onClose={onClose} title={`Cancel ${wo.reference}`}>
       {cancel.isError && <Alert tone="error">{actionErrorMessage(cancel.error)}</Alert>}
       <label className="block space-y-1 text-sm">
-        <span className="font-medium text-slate-700">Reason</span>
-        <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className="block w-full rounded-md border border-slate-300 px-3 py-2" />
+        <span className="font-medium text-fg">Reason</span>
+        <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className="field" />
       </label>
       <Button className="w-full" disabled={!reason.trim()} loading={cancel.isPending} onClick={() => cancel.mutate({ wo, reason: reason.trim() }, { onSuccess: onClose })}>
         Cancel job

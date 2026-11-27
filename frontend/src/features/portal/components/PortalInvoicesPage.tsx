@@ -21,23 +21,23 @@ export function PortalInvoicesPage() {
         onChange={(v) => { setStatus(v); setPage(0) }}
         options={[{ value: '', label: 'All' }, { value: 'ISSUED', label: 'To pay' }, { value: 'PARTIALLY_PAID', label: 'Partly paid' }, { value: 'PAID', label: 'Paid' }]}
       />
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">No invoices.</p>}
-      <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white empty:hidden">
+      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No invoices.</p>}
+      <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((i) => (
           <li key={i.id}>
-            <Link to={`/app/portal/invoices/${i.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-slate-50">
+            <Link to={`/app/portal/invoices/${i.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-surface-2">
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{i.number}</span>
-                <span className="block text-sm text-slate-500">
+                <span className="block text-sm text-fg-2">
                   Issued {i.issueDate} · due {i.dueDate}
                   {i.workOrderReference && ` · ${i.workOrderReference}`}
                 </span>
               </span>
               <span className="text-right text-sm">
                 <span className="block font-semibold">{formatMoney(i.total, i.currency)}</span>
-                {i.balanceDue > 0 && <span className="block text-slate-500">{formatMoney(i.balanceDue, i.currency)} open</span>}
+                {i.balanceDue > 0 && <span className="block text-fg-2">{formatMoney(i.balanceDue, i.currency)} open</span>}
               </span>
               {i.overdue ? <StatusBadge status="OVERDUE" /> : <StatusBadge status={i.status} />}
             </Link>
@@ -52,18 +52,18 @@ export function PortalInvoicesPage() {
 export function PortalInvoicePage() {
   const { id = '' } = useParams()
   const { data: inv, isPending, isError, error } = useMyInvoice(id)
-  if (isPending) return <p className="text-slate-500">Loading…</p>
+  if (isPending) return <p className="text-fg-2">Loading…</p>
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'Invoice not found.' : toProblem(error).detail}</Alert>
   const m = (n: number) => formatMoney(n, inv.currency)
   return (
     <div className="max-w-3xl space-y-4">
-      <Link to="/app/portal/invoices" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
+      <Link to="/app/portal/invoices" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Invoices
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{inv.number}</h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-fg-2">
             Issued {inv.issueDate} · due {inv.dueDate}
             {inv.workOrderReference && ` · for visit ${inv.workOrderReference}`}
           </p>
@@ -73,9 +73,9 @@ export function PortalInvoicePage() {
         </p>
       </div>
       <InvoiceLines lines={inv.lines} currency={inv.currency} subtotal={inv.subtotal} taxTotal={inv.taxTotal} total={inv.total} />
-      <section className="rounded-lg border border-slate-200 bg-white p-4 text-sm">
+      <section className="rounded-lg border border-line bg-surface p-4 text-sm">
         <h2 className="mb-2 font-semibold">Payments</h2>
-        {inv.payments.length === 0 && <p className="text-slate-500">No payments recorded yet.</p>}
+        {inv.payments.length === 0 && <p className="text-fg-2">No payments recorded yet.</p>}
         <ul className="space-y-1">
           {inv.payments.map((p, i) => (
             <li key={i} className="flex justify-between gap-3">
@@ -86,12 +86,12 @@ export function PortalInvoicePage() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 flex justify-between border-t border-slate-100 pt-2 font-semibold">
+        <p className="mt-3 flex justify-between border-t border-line pt-2 font-semibold">
           <span>Still to pay</span>
           <span>{m(inv.balanceDue)}</span>
         </p>
       </section>
-      {inv.notes && <p className="whitespace-pre-line text-sm text-slate-600">{inv.notes}</p>}
+      {inv.notes && <p className="whitespace-pre-line text-sm text-fg-2">{inv.notes}</p>}
     </div>
   )
 }

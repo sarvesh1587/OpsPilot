@@ -22,7 +22,7 @@ export function InvoicesPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Invoices</h1>
-          <p className="text-sm text-slate-600">Bill finished jobs, issue invoices and record payments. The server does all the maths.</p>
+          <p className="text-sm text-fg-2">Bill finished jobs, issue invoices and record payments. The server does all the maths.</p>
         </div>
         <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" aria-hidden /> New invoice</Button>
       </div>
@@ -34,23 +34,23 @@ export function InvoicesPage() {
           <input type="checkbox" checked={f.overdue} onChange={(e) => setF({ ...f, overdue: e.target.checked, page: 0 })} /> Only overdue
         </label>
       </div>
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">No invoices here.</p>}
-      <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white empty:hidden">
+      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No invoices here.</p>}
+      <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((i) => (
           <li key={i.id}>
-            <Link to={`/app/invoices/${i.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-slate-50">
+            <Link to={`/app/invoices/${i.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-surface-2">
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{i.number ?? 'Draft'} · {i.customer.name}</span>
-                <span className="block text-slate-500">
+                <span className="block text-fg-2">
                   {i.workOrder ? `${i.workOrder.name} · ` : ''}
                   {i.issueDate ? `issued ${i.issueDate} · due ${i.dueDate}` : 'not issued yet'}
                 </span>
               </span>
               <span className="text-right">
                 <span className="block font-semibold">{formatMoney(i.total, i.currency)}</span>
-                {i.balanceDue > 0 && i.status !== 'DRAFT' && <span className="block text-slate-500">{formatMoney(i.balanceDue, i.currency)} open</span>}
+                {i.balanceDue > 0 && i.status !== 'DRAFT' && <span className="block text-fg-2">{formatMoney(i.balanceDue, i.currency)} open</span>}
               </span>
               {i.overdue ? <StatusBadge status="OVERDUE" /> : <StatusBadge status={i.status} />}
             </Link>
@@ -93,7 +93,7 @@ function NewInvoiceDialog({ onClose }: { onClose: () => void }) {
         </>
       ) : (
         <div className="space-y-1 text-sm">
-          <span className="font-medium text-slate-700">Customer</span>
+          <span className="font-medium text-fg">Customer</span>
           <CustomerPicker value={customer} onChange={setCustomer} />
         </div>
       )}

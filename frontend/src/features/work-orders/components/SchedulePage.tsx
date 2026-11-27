@@ -43,7 +43,7 @@ export function SchedulePage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Schedule</h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-fg-2">
             Week of {formatDay(monday)} · times in {tz}
           </p>
         </div>
@@ -60,18 +60,18 @@ export function SchedulePage() {
         </div>
       </div>
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {entries && rows.size === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">No technicians and no visits this week.</p>
+        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No technicians and no visits this week.</p>
       )}
       {entries && rows.size > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[56rem] table-fixed text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-left">
+              <tr className="border-b border-line bg-surface-2 text-left">
                 <th className="w-36 px-3 py-2 font-semibold">Technician</th>
                 {days.map((d) => (
-                  <th key={d} className={`px-2 py-2 font-semibold ${d === today ? 'text-blue-700' : ''}`}>
+                  <th key={d} className={`px-2 py-2 font-semibold ${d === today ? 'text-primary' : ''}`}>
                     {formatDay(d)}
                   </th>
                 ))}
@@ -79,12 +79,12 @@ export function SchedulePage() {
             </thead>
             <tbody>
               {[...rows].map(([id, name]) => (
-                <tr key={id || 'none'} className="border-b border-slate-100 align-top last:border-0">
-                  <th scope="row" className={`px-3 py-2 text-left font-medium ${id === UNASSIGNED ? 'text-amber-700' : ''}`}>
+                <tr key={id || 'none'} className="border-b border-line align-top last:border-0">
+                  <th scope="row" className={`px-3 py-2 text-left font-medium ${id === UNASSIGNED ? 'text-warning-fg' : ''}`}>
                     {name}
                   </th>
                   {days.map((d) => (
-                    <td key={d} className={`space-y-1 px-1 py-1 ${d === today ? 'bg-blue-50/40' : ''}`}>
+                    <td key={d} className={`space-y-1 px-1 py-1 ${d === today ? 'bg-primary-soft/40' : ''}`}>
                       {cell(id, d).map((e) => (
                         <Visit key={e.workOrderId} e={e} tz={tz} />
                       ))}
@@ -96,27 +96,27 @@ export function SchedulePage() {
           </table>
         </div>
       )}
-      <p className="text-sm text-slate-500">
-        To put a job on the board, open it from <Link to="/app/work-orders" className="text-blue-600 hover:underline">Work orders</Link> and choose Schedule.
+      <p className="text-sm text-fg-2">
+        To put a job on the board, open it from <Link to="/app/work-orders" className="text-primary hover:underline">Work orders</Link> and choose Schedule.
       </p>
     </div>
   )
 }
 
-const priorityBar: Record<string, string> = { URGENT: 'border-red-500', HIGH: 'border-orange-400', MEDIUM: 'border-blue-400', LOW: 'border-slate-300' }
+const priorityBar: Record<string, string> = { URGENT: 'border-danger', HIGH: 'border-warning', MEDIUM: 'border-info', LOW: 'border-muted' }
 
 function Visit({ e, tz }: { e: CalendarEntry; tz: string }) {
   return (
     <Link
       to={`/app/work-orders/${e.workOrderId}`}
       title={`${e.reference} ${e.title} · ${e.customer.name}`}
-      className={`block rounded border-l-4 bg-slate-50 px-2 py-1 hover:bg-slate-100 ${priorityBar[e.priority] ?? ''}`}
+      className={`block rounded border-l-4 bg-surface-2 px-2 py-1 hover:bg-surface-2 ${priorityBar[e.priority] ?? ''}`}
     >
-      <span className="block text-xs text-slate-500">
+      <span className="block text-xs text-fg-2">
         {formatTime(e.start, tz)}–{formatTime(e.end, tz)}
       </span>
-      <span className="line-clamp-2 block font-medium break-words">{e.title}</span>
-      <span className="block truncate text-xs text-slate-500">{e.customer.name}</span>
+      <span className="line-clamp-3 block font-medium hyphens-auto">{e.title}</span>
+      <span className="block truncate text-xs text-fg-2">{e.customer.name}</span>
     </Link>
   )
 }

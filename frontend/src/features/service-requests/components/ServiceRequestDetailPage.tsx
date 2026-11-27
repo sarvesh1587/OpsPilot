@@ -18,17 +18,17 @@ export function ServiceRequestDetailPage() {
   const review = useReviewServiceRequest()
   const [dialog, setDialog] = useState<null | 'approve' | 'reject' | 'convert'>(null)
 
-  if (isPending) return <p className="text-slate-500">Loading…</p>
+  if (isPending) return <p className="text-fg-2">Loading…</p>
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'This request does not exist.' : toProblem(error).detail}</Alert>
 
   return (
     <div className="space-y-6">
-      <Link to="/app/service-requests" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
+      <Link to="/app/service-requests" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Service requests
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-slate-500">{sr.reference}</p>
+          <p className="font-mono text-xs text-fg-2">{sr.reference}</p>
           <h1 className="text-2xl font-bold">{sr.title}</h1>
           <p className="mt-1 flex gap-2">
             <StatusBadge status={sr.status} /> <StatusBadge status={sr.priority} />
@@ -38,7 +38,7 @@ export function ServiceRequestDetailPage() {
           {sr.status === 'SUBMITTED' && (
             <>
               <Button onClick={() => setDialog('approve')}>Approve</Button>
-              <Button variant="ghost" className="text-red-700" onClick={() => setDialog('reject')}>
+              <Button variant="ghost" className="text-danger-fg" onClick={() => setDialog('reject')}>
                 Reject
               </Button>
               <Button variant="ghost" loading={review.isPending} onClick={() => review.mutate({ sr, action: 'cancel' })}>
@@ -52,9 +52,9 @@ export function ServiceRequestDetailPage() {
       {review.isError && <Alert tone="error">{actionErrorMessage(review.error)}</Alert>}
       {sr.status === 'REJECTED' && <Alert tone="info">Rejected: {sr.rejectionReason}</Alert>}
 
-      <section className="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2">
+      <section className="grid gap-4 rounded-lg border border-line bg-surface p-5 text-sm sm:grid-cols-2">
         <Info label="Customer">
-          <Link to={`/app/customers/${sr.customer.id}`} className="text-blue-600 hover:underline">
+          <Link to={`/app/customers/${sr.customer.id}`} className="text-primary hover:underline">
             {sr.customer.name}
           </Link>
         </Info>
@@ -78,7 +78,7 @@ export function ServiceRequestDetailPage() {
 function Info({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="text-xs font-semibold uppercase tracking-wide text-fg-2">{label}</div>
       <div>{children}</div>
     </div>
   )
@@ -91,7 +91,7 @@ function ApproveDialog({ sr, onClose }: { sr: ServiceRequest; onClose: () => voi
     <Dialog open onClose={onClose} title={`Approve ${sr.reference}`}>
       {review.isError && <Alert tone="error">{actionErrorMessage(review.error)}</Alert>}
       <SelectField label="Priority" value={priority} onChange={(p) => setPriority(p as Priority)} options={priorityOptions} />
-      <p className="text-sm text-slate-600">The customer is told it was approved. You can create the work order next.</p>
+      <p className="text-sm text-fg-2">The customer is told it was approved. You can create the work order next.</p>
       <Button className="w-full" loading={review.isPending} onClick={() => review.mutate({ sr, action: 'approve', priority }, { onSuccess: onClose })}>
         Approve
       </Button>
@@ -106,8 +106,8 @@ function RejectDialog({ sr, onClose }: { sr: ServiceRequest; onClose: () => void
     <Dialog open onClose={onClose} title={`Reject ${sr.reference}`}>
       {review.isError && <Alert tone="error">{actionErrorMessage(review.error)}</Alert>}
       <label className="block space-y-1 text-sm">
-        <span className="font-medium text-slate-700">Reason (the customer will see this)</span>
-        <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className="block w-full rounded-md border border-slate-300 px-3 py-2" />
+        <span className="font-medium text-fg">Reason (the customer will see this)</span>
+        <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className="field" />
       </label>
       <Button className="w-full" disabled={!reason.trim()} loading={review.isPending} onClick={() => review.mutate({ sr, action: 'reject', reason: reason.trim() }, { onSuccess: onClose })}>
         Reject request
@@ -127,7 +127,7 @@ function ConvertDialog({ sr, onClose }: { sr: ServiceRequest; onClose: () => voi
           {toProblem(convert.error).status === 409 ? 'A work order already exists for this request. Find it under Work orders.' : actionErrorMessage(convert.error)}
         </Alert>
       )}
-      <p className="text-sm text-slate-600">Customer, equipment, title, details and priority are copied from the request.</p>
+      <p className="text-sm text-fg-2">Customer, equipment, title, details and priority are copied from the request.</p>
       <TechnicianChecklist selected={techs} onChange={setTechs} />
       <Button className="w-full" loading={convert.isPending} onClick={() => convert.mutate({ serviceRequestId: sr.id, technicianIds: techs }, { onSuccess: (wo) => navigate(`/app/work-orders/${wo.id}`) })}>
         Create work order{techs.length ? ` with ${techs.length} technician${techs.length > 1 ? 's' : ''}` : ''}

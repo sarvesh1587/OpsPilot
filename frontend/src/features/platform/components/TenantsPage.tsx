@@ -28,27 +28,27 @@ export function TenantsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Organizations</h1>
-          <p className="text-sm text-slate-600">Companies using OpsPilot. You manage access; their data stays theirs.</p>
+          <p className="text-sm text-fg-2">Companies using OpsPilot. You manage access; their data stays theirs.</p>
         </div>
         <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" aria-hidden /> New organization</Button>
       </div>
       <SelectField label="Status" value={status} onChange={(v) => { setStatus(v); setPage(0) }} options={[{ value: '', label: 'All' }, { value: 'ACTIVE', label: 'Active' }, { value: 'SUSPENDED', label: 'Suspended' }]} />
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white empty:hidden">
+      <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((t) => (
           <li key={t.id}>
-            <Link to={`/platform/tenants/${t.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-slate-50">
+            <Link to={`/platform/tenants/${t.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-surface-2">
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{t.name}</span>
-                <span className="block text-slate-500">code <span className="font-mono">{t.code}</span> · {t.timeZone}</span>
+                <span className="block text-fg-2">code <span className="font-mono">{t.code}</span> · {t.timeZone}</span>
               </span>
               <StatusBadge status={t.status} />
             </Link>
           </li>
         ))}
       </ul>
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">No organizations.</p>}
+      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No organizations.</p>}
       {data && <Pager page={page} totalPages={data.page.totalPages} onChange={setPage} />}
       <BackendStatusCard />
       {creating && <NewTenantDialog onClose={() => setCreating(false)} />}
@@ -70,7 +70,7 @@ function NewTenantDialog({ onClose }: { onClose: () => void }) {
       <Dialog open onClose={onClose} title="Organization created">
         <p className="text-sm">{register.data.tenant.name} is ready. Send this link to {register.data.adminInvitation.email} so they can set a password (an email is also queued).</p>
         <InvitationLinkBox setupUrl={register.data.adminInvitation.setupUrl} expiresAt={register.data.adminInvitation.expiresAt} />
-        <p className="text-sm text-slate-600">They sign in with organization code <span className="font-mono font-semibold">{register.data.tenant.code}</span>.</p>
+        <p className="text-sm text-fg-2">They sign in with organization code <span className="font-mono font-semibold">{register.data.tenant.code}</span>.</p>
         <Button className="w-full" onClick={onClose}>Done</Button>
       </Dialog>
     )
@@ -88,8 +88,8 @@ function NewTenantDialog({ onClose }: { onClose: () => void }) {
         <TextField label="Contact email (optional)" name="contactEmail" type="email" value={f.contactEmail} onChange={set('contactEmail')} error={field('contactEmail')} />
         <TextField label="Contact phone (optional)" name="contactPhone" type="tel" value={f.contactPhone} onChange={set('contactPhone')} error={field('contactPhone')} />
       </div>
-      <fieldset className="space-y-3 rounded-md border border-slate-200 p-3">
-        <legend className="px-1 text-sm font-medium text-slate-700">First admin</legend>
+      <fieldset className="space-y-3 rounded-md border border-line p-3">
+        <legend className="px-1 text-sm font-medium text-fg">First admin</legend>
         <TextField label="Full name" name="adminName" maxLength={150} value={f.adminName} onChange={set('adminName')} error={field('admin.fullName')} />
         <TextField label="Email" name="adminEmail" type="email" value={f.adminEmail} onChange={set('adminEmail')} error={field('admin.email')} />
       </fieldset>
@@ -109,32 +109,32 @@ export function TenantDetailPage() {
   const { data: t, isPending, isError, error } = useTenant(id)
   const setStatus = useSetTenantStatus()
   const [confirming, setConfirming] = useState(false)
-  if (isPending) return <p className="text-slate-500">Loading…</p>
+  if (isPending) return <p className="text-fg-2">Loading…</p>
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'Organization not found.' : toProblem(error).detail}</Alert>
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
   return (
     <div className="max-w-2xl space-y-5">
-      <Link to="/platform" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
+      <Link to="/platform" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Organizations
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{t.name}</h1>
-          <p className="mt-1 flex items-center gap-2 text-sm text-slate-600"><span className="font-mono">{t.code}</span> <StatusBadge status={t.status} /></p>
+          <p className="mt-1 flex items-center gap-2 text-sm text-fg-2"><span className="font-mono">{t.code}</span> <StatusBadge status={t.status} /></p>
         </div>
         {t.status === 'ACTIVE' ? (
-          <Button variant="ghost" className="text-red-700" onClick={() => setConfirming(true)}>Suspend</Button>
+          <Button variant="ghost" className="text-danger-fg" onClick={() => setConfirming(true)}>Suspend</Button>
         ) : (
           <Button loading={setStatus.isPending} onClick={() => setStatus.mutate({ t, status: 'ACTIVE' })}>Reactivate</Button>
         )}
       </div>
       {setStatus.isError && <Alert tone="error">{actionErrorMessage(setStatus.error)}</Alert>}
       {t.status === 'SUSPENDED' && <Alert tone="info">Suspended: nobody in this organization can sign in. Their data is kept.</Alert>}
-      <dl className="grid gap-3 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2">
-        <div><dt className="text-xs font-semibold uppercase text-slate-500">Time zone</dt><dd>{t.timeZone}</dd></div>
-        <div><dt className="text-xs font-semibold uppercase text-slate-500">Contact</dt><dd>{[t.contactEmail, t.contactPhone].filter(Boolean).join(' · ') || '–'}</dd></div>
-        <div><dt className="text-xs font-semibold uppercase text-slate-500">Created</dt><dd>{formatDateTime(t.createdAt, tz)}</dd></div>
-        <div><dt className="text-xs font-semibold uppercase text-slate-500">Last change</dt><dd>{formatDateTime(t.updatedAt, tz)}</dd></div>
+      <dl className="grid gap-3 rounded-lg border border-line bg-surface p-5 text-sm sm:grid-cols-2">
+        <div><dt className="text-xs font-semibold uppercase text-fg-2">Time zone</dt><dd>{t.timeZone}</dd></div>
+        <div><dt className="text-xs font-semibold uppercase text-fg-2">Contact</dt><dd>{[t.contactEmail, t.contactPhone].filter(Boolean).join(' · ') || '–'}</dd></div>
+        <div><dt className="text-xs font-semibold uppercase text-fg-2">Created</dt><dd>{formatDateTime(t.createdAt, tz)}</dd></div>
+        <div><dt className="text-xs font-semibold uppercase text-fg-2">Last change</dt><dd>{formatDateTime(t.updatedAt, tz)}</dd></div>
       </dl>
       <Dialog open={confirming} onClose={() => setConfirming(false)} title={`Suspend ${t.name}?`}>
         <p className="text-sm">Everyone in this organization is signed out within 15 minutes and can't sign in until you reactivate it. Nothing is deleted.</p>

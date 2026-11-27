@@ -52,8 +52,8 @@ export function AcceptInvitationPage() {
   })
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-sm space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="flex min-h-screen items-center justify-center bg-bg px-4">
+      <div className="w-full max-w-sm space-y-4 rounded-lg border border-line bg-surface p-6 shadow-sm">
         <h1 className="text-xl font-bold">Set your password</h1>
         {!token && <Alert tone="error">This link is incomplete. Open the link from your invitation email again.</Alert>}
         {done && (

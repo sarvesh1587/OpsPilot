@@ -636,3 +636,17 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 - Not in CI yet: CI would need PostgreSQL + the backend jar started first. Kept as a follow-up so the workflow stays
   simple until there is a remote to run it on.
 
+### D-065 Adopt the OpsPilot design system through semantic tokens
+- Options: (a) keep Tailwind's default slate/blue, (b) override Tailwind's palette (`--color-slate-*`) with our colours,
+  (c) semantic tokens (`surface`, `fg-2`, `line`, `success-soft` ...) defined as CSS variables and exposed through
+  Tailwind v4 `@theme inline`. Chosen: (c).
+- Why: components say what a colour *means*, not which shade it is, so dark mode is one variable swap on
+  `<html class="dark">` and a future per-tenant brand colour (customer portal) only overrides `--primary`. (b) would
+  have been a smaller diff but keeps misleading names (`slate-500` that is actually petrol-grey in dark mode).
+- Migration was a codemod with a fixed mapping table (e.g. `text-slate-500` -> `text-fg-2`, `bg-red-50` ->
+  `bg-danger-soft`), then a manual pass on buttons, inputs (`field` utility) and badges (dot + label, never colour only).
+- Contrast: every text/background token pair is checked against WCAG AA 4.5:1 in both themes (script in the dev log).
+- Fonts self-hosted with `@fontsource` (Inter, Manrope, JetBrains Mono): no request to Google at runtime.
+- Theme choice is stored in `localStorage` only as a convenience; blocked storage falls back to the device setting.
+  A tiny inline script in `index.html` sets the class before the first paint so dark mode does not flash white.
+

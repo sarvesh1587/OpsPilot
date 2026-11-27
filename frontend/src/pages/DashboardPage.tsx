@@ -21,27 +21,27 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Hello, {user.fullName.split(' ')[0]}</h1>
-        <p className="mt-1 text-slate-600">{intro[user.role]}</p>
+        <p className="mt-1 text-fg-2">{intro[user.role]}</p>
       </div>
 
       {user.role === 'TECHNICIAN' && <TechnicianToday />}
       {(user.role === 'ADMIN' || user.role === 'MANAGER') && <OfficeSnapshot />}
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-line bg-surface p-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">Unread notifications</h2>
-          <Link to="/app/notifications" className="text-sm text-blue-600 hover:underline">
+          <Link to="/app/notifications" className="text-sm text-primary hover:underline">
             View all
           </Link>
         </div>
         {latest.length === 0 ? (
-          <p className="text-sm text-slate-500">You're all caught up.</p>
+          <p className="text-sm text-fg-2">You're all caught up.</p>
         ) : (
           <ul className="space-y-2">
             {latest.map((n) => (
               <li key={n.id} className="text-sm">
                 <span className="font-medium">{n.title}</span>
-                <span className="text-slate-600">: {n.body}</span>
+                <span className="text-fg-2">: {n.body}</span>
               </li>
             ))}
           </ul>

@@ -25,10 +25,10 @@ export function WorkOrdersPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Work orders</h1>
-          <p className="text-sm text-slate-600">Jobs for your technicians: assign, schedule and follow them.</p>
+          <p className="text-sm text-fg-2">Jobs for your technicians: assign, schedule and follow them.</p>
         </div>
         <div className="flex gap-2">
-          <Link to="/app/schedule" className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+          <Link to="/app/schedule" className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-fg hover:bg-surface-2">
             <CalendarClock className="h-4 w-4" aria-hidden /> Schedule
           </Link>
           <Button onClick={() => setCreating(true)}>
@@ -52,23 +52,23 @@ export function WorkOrdersPage() {
         />
       </div>
 
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && data.content.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">No work orders here.</p>
+        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No work orders here.</p>
       )}
       {data && data.content.length > 0 && (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+        <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
           {data.content.map((w) => {
             const team = w.assignments.filter((a) => a.status === 'PENDING' || a.status === 'ACCEPTED').map((a) => a.technician.name)
             return (
               <li key={w.id}>
-                <Link to={`/app/work-orders/${w.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-slate-50">
+                <Link to={`/app/work-orders/${w.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-surface-2">
                   <span className="min-w-0 basis-full sm:basis-auto sm:flex-1">
                     <span className="block font-medium sm:truncate">
-                      <span className="text-slate-500">{w.reference}</span> {w.title}
+                      <span className="font-mono text-[0.85em] text-fg-2">{w.reference}</span> {w.title}
                     </span>
-                    <span className="block text-sm text-slate-500 sm:truncate">
+                    <span className="block text-sm text-fg-2 sm:truncate">
                       {w.customer.name} · {team.length ? team.join(', ') : 'Nobody assigned'} ·{' '}
                       {w.scheduledStart ? formatDateTime(w.scheduledStart, tz) : 'Not scheduled'}
                     </span>
@@ -110,16 +110,16 @@ function NewJobDialog({ onClose }: { onClose: () => void }) {
       >
         {create.isError && <Alert tone="error">{actionErrorMessage(create.error)}</Alert>}
         <div className="space-y-1 text-sm">
-          <span className="font-medium text-slate-700">Customer</span>
+          <span className="font-medium text-fg">Customer</span>
           <CustomerPicker value={customer} onChange={(c) => { setCustomer(c); setF({ ...f, assetId: '' }) }} />
         </div>
         <AssetSelect customerId={customer?.id ?? null} value={f.assetId} onChange={(assetId) => setF({ ...f, assetId })} />
         <TextField label="Title" name="title" maxLength={150} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
         <div className="space-y-1">
-          <label htmlFor="wo-description" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="wo-description" className="block text-sm font-medium text-fg">
             What needs to be done
           </label>
-          <textarea id="wo-description" rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className="block w-full rounded-md border border-slate-300 px-3 py-2" />
+          <textarea id="wo-description" rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className="field" />
         </div>
         <SelectField label="Priority" value={f.priority} onChange={(p) => setF({ ...f, priority: p as Priority })} options={priorityOptions} />
         <TechnicianChecklist selected={techs} onChange={setTechs} />

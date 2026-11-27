@@ -25,7 +25,7 @@ export function NotificationsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Notifications</h1>
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-slate-700">
+          <label className="flex items-center gap-2 text-sm text-fg">
             <input
               type="checkbox"
               checked={unreadOnly}
@@ -42,28 +42,28 @@ export function NotificationsPage() {
         </div>
       </div>
 
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
 
       {data && data.content.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">
+        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">
           {unreadOnly ? 'No unread notifications.' : 'No notifications yet.'}
         </p>
       )}
 
       {data && data.content.length > 0 && (
-        <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
+        <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
           {data.content.map((n) => (
             <li key={n.id}>
-              <button onClick={() => open(n)} className="flex w-full gap-3 px-4 py-3 text-left hover:bg-slate-50">
+              <button onClick={() => open(n)} className="flex w-full gap-3 px-4 py-3 text-left hover:bg-surface-2">
                 <span
-                  className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.readAt ? 'bg-transparent' : 'bg-blue-600'}`}
+                  className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.readAt ? 'bg-transparent' : 'bg-primary'}`}
                   aria-label={n.readAt ? undefined : 'unread'}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className={`block ${n.readAt ? 'text-slate-700' : 'font-semibold'}`}>{n.title}</span>
-                  <span className="block text-sm text-slate-600">{n.body}</span>
-                  <span className="block text-xs text-slate-400">{time.format(new Date(n.createdAt))}</span>
+                  <span className={`block ${n.readAt ? 'text-fg' : 'font-semibold'}`}>{n.title}</span>
+                  <span className="block text-sm text-fg-2">{n.body}</span>
+                  <span className="block text-xs text-fg-3">{time.format(new Date(n.createdAt))}</span>
                 </span>
               </button>
             </li>
@@ -76,7 +76,7 @@ export function NotificationsPage() {
           <Button variant="ghost" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
             Previous
           </Button>
-          <span className="text-slate-600">
+          <span className="text-fg-2">
             Page {data.page.number + 1} of {data.page.totalPages}
           </span>
           <Button variant="ghost" disabled={page + 1 >= data.page.totalPages} onClick={() => setPage((p) => p + 1)}>

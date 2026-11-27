@@ -41,7 +41,7 @@ export function AssetForm({ initial, fixedCustomer, submitLabel, busy, onSubmit 
     >
       {!fixedCustomer && (
         <div className="space-y-1 text-sm">
-          <span className="font-medium text-slate-700">Customer</span>
+          <span className="font-medium text-fg">Customer</span>
           <CustomerPicker value={customer} onChange={setCustomer} />
         </div>
       )}
@@ -57,8 +57,8 @@ export function AssetForm({ initial, fixedCustomer, submitLabel, busy, onSubmit 
           error={datesWrong ? 'Warranty can’t end before installation' : undefined} />
       </div>
       <label className="block space-y-1 text-sm">
-        <span className="font-medium text-slate-700">Internal notes (customer doesn't see these)</span>
-        <textarea rows={2} maxLength={2000} value={f.notes} onChange={set('notes')} className="block w-full rounded-md border border-slate-300 px-3 py-2" />
+        <span className="font-medium text-fg">Internal notes (customer doesn't see these)</span>
+        <textarea rows={2} maxLength={2000} value={f.notes} onChange={set('notes')} className="field" />
       </label>
       <Button type="submit" className="w-full" disabled={!ready} loading={busy}>
         {submitLabel}

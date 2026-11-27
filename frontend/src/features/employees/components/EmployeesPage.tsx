@@ -38,7 +38,7 @@ export function EmployeesPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Employees</h1>
-          <p className="text-sm text-slate-600">Admins, managers and technicians of your organization.</p>
+          <p className="text-sm text-fg-2">Admins, managers and technicians of your organization.</p>
         </div>
         {isAdmin && (
           <Button onClick={() => setInviting(true)}>
@@ -67,16 +67,16 @@ export function EmployeesPage() {
         />
       </div>
 
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && data.content.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">No employees match.</p>
+        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No employees match.</p>
       )}
 
       {data && data.content.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="border-b border-line bg-surface-2 text-xs uppercase tracking-wide text-fg-2">
               <tr>
                 <th className="px-4 py-2">Name</th>
                 <th className="hidden px-4 py-2 md:table-cell">Email</th>
@@ -86,21 +86,21 @@ export function EmployeesPage() {
                 {isAdmin && <th className="px-4 py-2 text-right">Actions</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {data.content.map((e) => (
                 <tr key={e.id}>
                   <td className="px-4 py-2">
                     <div className="font-medium">
-                      {e.fullName} {e.id === me.id && <span className="text-xs text-slate-500">(you)</span>}
+                      {e.fullName} {e.id === me.id && <span className="text-xs text-fg-2">(you)</span>}
                     </div>
-                    <div className="text-xs text-slate-500 md:hidden">{e.email}</div>
+                    <div className="text-xs text-fg-2 md:hidden">{e.email}</div>
                   </td>
-                  <td className="hidden px-4 py-2 text-slate-600 md:table-cell">{e.email}</td>
+                  <td className="hidden px-4 py-2 text-fg-2 md:table-cell">{e.email}</td>
                   <td className="px-4 py-2">{roleLabel[e.role]}</td>
                   <td className="px-4 py-2">
                     <StatusBadge status={e.status} />
                   </td>
-                  <td className="hidden px-4 py-2 text-slate-600 lg:table-cell">
+                  <td className="hidden px-4 py-2 text-fg-2 lg:table-cell">
                     {e.lastLoginAt ? dateFmt.format(new Date(e.lastLoginAt)) : 'Never'}
                   </td>
                   {isAdmin && (
@@ -165,9 +165,9 @@ function InviteEmployeeDialog({ open, onClose }: { open: boolean; onClose: () =>
           <TextField label="Full name" error={errors.fullName?.message} {...register('fullName')} />
           <TextField label="Email" type="email" error={errors.email?.message} {...register('email')} />
           <TextField label="Phone (optional)" type="tel" error={errors.phone?.message} {...register('phone')} />
-          <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+          <label className="flex flex-col gap-1 text-sm font-medium text-fg">
             Role
-            <select {...register('role')} className="rounded-md border border-slate-300 bg-white px-2 py-2 font-normal">
+            <select {...register('role')} className="field w-auto px-2 font-normal">
               {roleOptions.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -211,7 +211,7 @@ function ManageEmployeeDialog({ employee, isSelf, onClose }: { employee: Employe
 
   return (
     <Dialog open onClose={onClose} title={employee.fullName}>
-      <p className="-mt-2 text-sm text-slate-600">
+      <p className="-mt-2 text-sm text-fg-2">
         {employee.email} · <StatusBadge status={employee.status} />
       </p>
       {failure && <Alert tone="error">{actionErrorMessage(failure)}</Alert>}
@@ -220,13 +220,13 @@ function ManageEmployeeDialog({ employee, isSelf, onClose }: { employee: Employe
       <form onSubmit={onSubmit} noValidate className="space-y-3">
         <TextField label="Full name" error={errors.fullName?.message} {...register('fullName')} />
         <TextField label="Phone" type="tel" error={errors.phone?.message} {...register('phone')} />
-        <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+        <label className="flex flex-col gap-1 text-sm font-medium text-fg">
           Role
           <select
             {...register('role')}
             disabled={isSelf}
             title={isSelf ? 'You cannot change your own role' : undefined}
-            className="rounded-md border border-slate-300 bg-white px-2 py-2 font-normal disabled:bg-slate-100"
+            className="field w-auto px-2 font-normal"
           >
             {roleOptions.map((o) => (
               <option key={o.value} value={o.value}>
@@ -240,7 +240,7 @@ function ManageEmployeeDialog({ employee, isSelf, onClose }: { employee: Employe
         </Button>
       </form>
 
-      <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-3">
+      <div className="flex flex-wrap gap-2 border-t border-line pt-3">
         {employee.status === 'INVITED' && (
           <Button
             variant="ghost"
@@ -251,7 +251,7 @@ function ManageEmployeeDialog({ employee, isSelf, onClose }: { employee: Employe
           </Button>
         )}
         {employee.status === 'ACTIVE' && !isSelf && (
-          <Button variant="ghost" className="text-red-700" loading={setEnabled.isPending} onClick={() => setEnabled.mutate({ e: employee, enabled: false }, { onSuccess: onClose })}>
+          <Button variant="ghost" className="text-danger-fg" loading={setEnabled.isPending} onClick={() => setEnabled.mutate({ e: employee, enabled: false }, { onSuccess: onClose })}>
             Disable account
           </Button>
         )}

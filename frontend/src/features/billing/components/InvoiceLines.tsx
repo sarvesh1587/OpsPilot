@@ -9,22 +9,22 @@ export function InvoiceLines({ lines, currency, subtotal, taxTotal, total }: { l
   const m = (n: number) => formatMoney(n, currency)
   const tax = (l: Line) => (l.taxRate ? `${l.taxRate}%` : '–')
   return (
-    <section className="rounded-lg border border-slate-200 bg-white text-sm" aria-label="Invoice lines">
-      <ul className="divide-y divide-slate-100 sm:hidden">
+    <section className="rounded-lg border border-line bg-surface text-sm" aria-label="Invoice lines">
+      <ul className="divide-y divide-line sm:hidden">
         {lines.map((l) => (
           <li key={l.position} className="space-y-0.5 px-4 py-3">
             <div className="flex justify-between gap-3">
               <span className="font-medium">{l.description}</span>
               <span className="whitespace-nowrap">{m(l.lineSubtotal)}</span>
             </div>
-            <div className="text-slate-500">
+            <div className="text-fg-2">
               {l.quantity} × {m(l.unitPrice)} · tax {tax(l)} · {l.kind.toLowerCase()}
             </div>
           </li>
         ))}
       </ul>
       <table className="hidden w-full sm:table">
-        <thead className="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
+        <thead className="border-b border-line bg-surface-2 text-left text-fg-2">
           <tr>
             <th className="px-3 py-2 font-medium">Item</th>
             <th className="px-3 py-2 text-right font-medium">Qty</th>
@@ -33,11 +33,11 @@ export function InvoiceLines({ lines, currency, subtotal, taxTotal, total }: { l
             <th className="px-3 py-2 text-right font-medium">Amount</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {lines.map((l) => (
             <tr key={l.position}>
               <td className="px-3 py-2">
-                {l.description} <span className="text-xs text-slate-500">{l.kind.toLowerCase()}</span>
+                {l.description} <span className="text-xs text-fg-2">{l.kind.toLowerCase()}</span>
               </td>
               <td className="px-3 py-2 text-right">{l.quantity}</td>
               <td className="px-3 py-2 text-right">{m(l.unitPrice)}</td>
@@ -47,9 +47,9 @@ export function InvoiceLines({ lines, currency, subtotal, taxTotal, total }: { l
           ))}
         </tbody>
       </table>
-      <dl className="space-y-1 border-t border-slate-200 px-4 py-3">
-        <div className="flex justify-between text-slate-600"><dt>Subtotal</dt><dd>{m(subtotal)}</dd></div>
-        <div className="flex justify-between text-slate-600"><dt>Tax</dt><dd>{m(taxTotal)}</dd></div>
+      <dl className="space-y-1 border-t border-line px-4 py-3">
+        <div className="flex justify-between text-fg-2"><dt>Subtotal</dt><dd>{m(subtotal)}</dd></div>
+        <div className="flex justify-between text-fg-2"><dt>Tax</dt><dd>{m(taxTotal)}</dd></div>
         <div className="flex justify-between font-semibold"><dt>Total</dt><dd>{m(total)}</dd></div>
       </dl>
     </section>

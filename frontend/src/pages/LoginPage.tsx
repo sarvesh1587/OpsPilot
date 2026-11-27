@@ -53,16 +53,16 @@ export function LoginPage() {
   })
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-bg px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
           <span className="inline-flex items-center gap-2 text-2xl font-bold">
-            <Wrench className="h-6 w-6 text-blue-600" aria-hidden /> OpsPilot
+            <Wrench className="h-6 w-6 text-primary" aria-hidden /> OpsPilot
           </span>
-          <p className="mt-1 text-sm text-slate-600">{platform ? 'Platform administrator sign in' : 'Sign in to your organization'}</p>
+          <p className="mt-1 text-sm text-fg-2">{platform ? 'Platform administrator sign in' : 'Sign in to your organization'}</p>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-lg border border-line bg-surface p-6 shadow-sm">
           {formError && <Alert tone="error">{formError}</Alert>}
           {!platform && (
             <TextField
@@ -86,13 +86,13 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <p className="text-center text-sm text-slate-600">
+        <p className="text-center text-sm text-fg-2">
           {platform ? (
-            <Link to="/login" className="text-blue-600 hover:underline">
+            <Link to="/login" className="text-primary hover:underline">
               Organization sign in
             </Link>
           ) : (
-            <Link to="/login?platform" className="text-blue-600 hover:underline">
+            <Link to="/login?platform" className="text-primary hover:underline">
               Platform administrator?
             </Link>
           )}

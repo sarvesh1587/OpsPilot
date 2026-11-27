@@ -26,15 +26,15 @@ export function ReportsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Reports</h1>
-          <p className="text-sm text-slate-600">{range.from} to {range.to}, days in the organization's time zone.</p>
+          <p className="text-sm text-fg-2">{range.from} to {range.to}, days in the organization's time zone.</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <SelectField label="Period" value={preset} onChange={setPreset}
             options={[{ value: 'month', label: 'This month' }, { value: '30', label: 'Last 30 days' }, { value: 'year', label: 'This year' }, { value: 'custom', label: 'Custom' }]} />
           {preset === 'custom' && (
             <>
-              <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">From<input type="date" value={custom.from} max={custom.to} onChange={(e) => setCustom({ ...custom, from: e.target.value })} className="rounded-md border border-slate-300 px-2 py-2 font-normal" /></label>
-              <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">To<input type="date" value={custom.to} min={custom.from} onChange={(e) => setCustom({ ...custom, to: e.target.value })} className="rounded-md border border-slate-300 px-2 py-2 font-normal" /></label>
+              <label className="flex flex-col gap-1 text-sm font-medium text-fg">From<input type="date" value={custom.from} max={custom.to} onChange={(e) => setCustom({ ...custom, from: e.target.value })} className="field w-auto px-2 font-normal" /></label>
+              <label className="flex flex-col gap-1 text-sm font-medium text-fg">To<input type="date" value={custom.to} min={custom.from} onChange={(e) => setCustom({ ...custom, to: e.target.value })} className="field w-auto px-2 font-normal" /></label>
             </>
           )}
         </div>
@@ -115,7 +115,7 @@ function Section({ title, q, children }: { title: string; q: { isPending: boolea
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">{title}</h2>
-      {q.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {q.isPending && <p className="text-sm text-fg-2">Loading…</p>}
       {q.isError && <Alert tone="error">{toProblem(q.error).detail}</Alert>}
       {children}
     </section>
@@ -124,24 +124,24 @@ function Section({ title, q, children }: { title: string; q: { isPending: boolea
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
-      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
+    <div className="rounded-lg border border-line bg-surface p-4">
+      <div className="text-xs font-semibold uppercase tracking-wide text-fg-2">{label}</div>
       <div className="mt-1 text-2xl font-bold tabular-nums">{value}</div>
-      {hint && <div className="text-xs text-slate-500">{hint}</div>}
+      {hint && <div className="text-xs text-fg-2">{hint}</div>}
     </div>
   )
 }
 
-const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">{children}</p>
+const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-fg-2">{children}</p>
 
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+        <thead className="border-b border-line bg-surface-2 text-fg-2">
           <tr>{head.map((h, i) => <th key={h} className={`whitespace-nowrap px-3 py-2 font-medium ${i ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-line">
           {rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={`whitespace-nowrap px-3 py-2 tabular-nums ${j ? 'text-right' : ''}`}>{c}</td>)}</tr>)}
         </tbody>
       </table>

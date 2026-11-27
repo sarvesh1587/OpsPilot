@@ -1,2 +1,75 @@
 /* Tailwind CSS v4: one import replaces the old @tailwind base/components/utilities lines */
 @import "tailwindcss";
+@import "./styles/tokens.css";
+
+/* "dark:" classes follow the class on <html> (set by the theme switch), not only the OS setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-amber: var(--amber);
+  --color-ink: var(--ink);
+  --color-ink-fg: var(--ink-fg);
+  --color-ink-fg-active: var(--ink-fg-active);
+  --color-ink-hover: var(--ink-hover);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-fg: var(--info-fg);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-fg: var(--success-fg);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-fg: var(--warning-fg);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-fg: var(--danger-fg);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-violet-fg: var(--violet-fg);
+  --color-muted: var(--muted);
+  --color-muted-soft: var(--muted-soft);
+  --color-muted-fg: var(--muted-fg);
+  --color-backdrop: var(--backdrop);
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+  }
+  h1, h2 {
+    @apply font-display tracking-tight;
+  }
+  /* one visible focus ring for every control (WCAG 2.4.7) */
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  /* money, counts and times line up in columns */
+  table { font-variant-numeric: tabular-nums; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+/* Text inputs, selects, textareas: one look everywhere (usable as a class on plain elements too) */
+@utility field {
+  @apply block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-fg outline-none transition-colors placeholder:text-fg-3 focus:border-primary focus:ring-2 focus:ring-primary-soft disabled:bg-surface-2 disabled:text-fg-3;
+}

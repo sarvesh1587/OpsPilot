@@ -20,27 +20,27 @@ export function MySchedulePage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">My schedule</h1>
-        <p className="text-sm text-slate-600">Next two weeks · times in {tz}</p>
+        <p className="text-sm text-fg-2">Next two weeks · times in {tz}</p>
       </div>
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">No visits planned.</p>}
+      {data && data.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No visits planned.</p>}
       {data && data.length > 0 && (
         <ol className="space-y-4">
           {days.filter((d) => on(d).length > 0).map((d) => (
             <li key={d}>
-              <h2 className="mb-1 text-sm font-semibold text-slate-600">{d === today ? `Today · ${formatDay(d)}` : formatDay(d)}</h2>
+              <h2 className="mb-1 text-sm font-semibold text-fg-2">{d === today ? `Today · ${formatDay(d)}` : formatDay(d)}</h2>
               <ul className="space-y-2">
                 {on(d).map((e) => (
                   <li key={e.workOrderId}>
-                    <Link to={`/app/technician/jobs/${e.workOrderId}`} className="flex gap-3 rounded-lg border border-slate-200 bg-white p-3 hover:bg-slate-50">
+                    <Link to={`/app/technician/jobs/${e.workOrderId}`} className="flex gap-3 rounded-lg border border-line bg-surface p-3 hover:bg-surface-2">
                       <span className="w-20 shrink-0 text-sm font-semibold">
                         {formatTime(e.start, tz)}
-                        <span className="block font-normal text-slate-500">{formatTime(e.end, tz)}</span>
+                        <span className="block font-normal text-fg-2">{formatTime(e.end, tz)}</span>
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium">{e.title}</span>
-                        <span className="block text-sm text-slate-500">{e.customer.name}</span>
+                        <span className="block text-sm text-fg-2">{e.customer.name}</span>
                       </span>
                       <StatusBadge status={e.status} />
                     </Link>

@@ -14,23 +14,23 @@ export function PortalEquipmentPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Your equipment</h1>
-        <p className="text-sm text-slate-600">What we look after for you. Something wrong? <Link to="/app/portal/requests/new" className="text-blue-600 hover:underline">Send a request</Link>.</p>
+        <p className="text-sm text-fg-2">What we look after for you. Something wrong? <Link to="/app/portal/requests/new" className="text-primary hover:underline">Send a request</Link>.</p>
       </div>
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">No equipment registered yet.</p>}
+      {data && data.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No equipment registered yet.</p>}
       <ul className="grid gap-3 sm:grid-cols-2">
         {data?.map((a) => (
-          <li key={a.id} className="space-y-1 rounded-lg border border-slate-200 bg-white p-4 text-sm">
+          <li key={a.id} className="space-y-1 rounded-lg border border-line bg-surface p-4 text-sm">
             <div className="flex items-start justify-between gap-2">
               <span className="font-semibold">{a.name}</span>
               {a.status !== 'ACTIVE' && <StatusBadge status={a.status} />}
             </div>
-            <p className="text-slate-600">{[a.category, a.manufacturer, a.model].filter(Boolean).join(' · ')}</p>
-            {a.location && <p className="text-slate-600">{a.location}</p>}
-            {a.serialNumber && <p className="text-slate-500">S/N {a.serialNumber}</p>}
+            <p className="text-fg-2">{[a.category, a.manufacturer, a.model].filter(Boolean).join(' · ')}</p>
+            {a.location && <p className="text-fg-2">{a.location}</p>}
+            {a.serialNumber && <p className="text-fg-2">S/N {a.serialNumber}</p>}
             {a.warrantyExpiresOn && (
-              <p className={a.warrantyExpiresOn < today ? 'text-slate-500' : 'text-green-700'}>
+              <p className={a.warrantyExpiresOn < today ? 'text-fg-2' : 'text-success-fg'}>
                 Warranty {a.warrantyExpiresOn < today ? 'ended' : 'until'} {a.warrantyExpiresOn}
               </p>
             )}

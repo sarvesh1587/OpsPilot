@@ -64,7 +64,7 @@ export function CustomerForm({ initial, submitLabel, busy, onSubmit }: {
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
       <fieldset className="flex gap-4 text-sm">
-        <legend className="mb-1 font-medium text-slate-700">Type</legend>
+        <legend className="mb-1 font-medium text-fg">Type</legend>
         <label className="flex items-center gap-2">
           <input type="radio" value="BUSINESS" {...register('type')} /> Business
         </label>
@@ -86,10 +86,10 @@ export function CustomerForm({ initial, submitLabel, busy, onSubmit }: {
         <TextField label="Country" error={errors.countryCode?.message} {...register('countryCode')} />
       </div>
       <div className="space-y-1">
-        <label htmlFor="notes" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="notes" className="block text-sm font-medium text-fg">
           Internal notes (not shown to the customer)
         </label>
-        <textarea id="notes" rows={3} className="block w-full rounded-md border border-slate-300 px-3 py-2" {...register('notes')} />
+        <textarea id="notes" rows={3} className="field" {...register('notes')} />
       </div>
       <Button type="submit" loading={busy} className="w-full">
         {submitLabel}

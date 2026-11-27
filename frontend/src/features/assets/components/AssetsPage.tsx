@@ -14,8 +14,8 @@ import { useDebounced } from '@/shared/useDebounced'
 
 function Warranty({ until }: { until?: string | null }) {
   const today = todayIn(useTimeZone())
-  if (!until) return <span className="text-slate-400">No warranty date</span>
-  return until < today ? <span className="text-slate-500">Warranty ended {until}</span> : <span className="text-green-700">Warranty until {until}</span>
+  if (!until) return <span className="text-fg-3">No warranty date</span>
+  return until < today ? <span className="text-fg-2">Warranty ended {until}</span> : <span className="text-success-fg">Warranty until {until}</span>
 }
 
 /** Equipment list; with `customer` it is the block on a customer's page. */
@@ -38,16 +38,16 @@ export function AssetsList({ customer }: { customer?: NamedRef }) {
           <Plus className="h-4 w-4" aria-hidden /> Add equipment
         </Button>
       </div>
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-slate-500">No equipment here.</p>}
-      <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white empty:hidden">
+      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No equipment here.</p>}
+      <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((a) => (
           <li key={a.id}>
-            <Link to={`/app/assets/${a.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-slate-50">
+            <Link to={`/app/assets/${a.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm hover:bg-surface-2">
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{a.name}</span>
-                <span className="block text-slate-500">
+                <span className="block text-fg-2">
                   {[!customer && a.customer.name, a.category, a.model, a.location].filter(Boolean).join(' · ')}
                 </span>
               </span>
@@ -74,7 +74,7 @@ export function AssetsPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Equipment</h1>
-        <p className="text-sm text-slate-600">Machines you service at your customers' sites.</p>
+        <p className="text-sm text-fg-2">Machines you service at your customers' sites.</p>
       </div>
       <AssetsList />
     </div>
@@ -87,17 +87,17 @@ export function AssetDetailPage() {
   const [editing, setEditing] = useState(false)
   const update = useUpdateAsset()
   const retire = useRetireAsset()
-  if (isPending) return <p className="text-slate-500">Loading…</p>
+  if (isPending) return <p className="text-fg-2">Loading…</p>
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'This equipment does not exist.' : toProblem(error).detail}</Alert>
   return (
     <div className="space-y-5">
-      <Link to="/app/assets" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
+      <Link to="/app/assets" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Equipment
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm">
-            <Link to={`/app/customers/${a.customer.id}`} className="text-blue-600 hover:underline">{a.customer.name}</Link>
+            <Link to={`/app/customers/${a.customer.id}`} className="text-primary hover:underline">{a.customer.name}</Link>
           </p>
           <h1 className="text-2xl font-bold">{a.name}</h1>
           <p className="mt-1"><StatusBadge status={a.status} /></p>
@@ -111,7 +111,7 @@ export function AssetDetailPage() {
       </div>
       {retire.isError && <Alert tone="error">{actionErrorMessage(retire.error)}</Alert>}
       {a.status === 'RETIRED' && <Alert tone="info">Retired: it is no longer offered for new requests or jobs, and its history stays.</Alert>}
-      <section className="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2">
+      <section className="grid gap-4 rounded-lg border border-line bg-surface p-5 text-sm sm:grid-cols-2">
         <Info label="Category">{a.category}</Info>
         <Info label="Make / model">{[a.manufacturer, a.model].filter(Boolean).join(' ') || '–'}</Info>
         <Info label="Serial number">{a.serialNumber ?? '–'}</Info>
@@ -135,7 +135,7 @@ const EditForm = ({ a, busy, onSubmit }: { a: Asset; busy: boolean; onSubmit: Pa
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="text-xs font-semibold uppercase tracking-wide text-fg-2">{label}</div>
       <div>{children}</div>
     </div>
   )

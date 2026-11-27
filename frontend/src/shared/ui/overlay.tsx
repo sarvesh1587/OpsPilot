@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { inputClass } from './styles'
 
 /**
  * Modal built on the native <dialog>: focus trap, Esc to close and the backdrop come from the browser for free.
@@ -17,7 +18,7 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
       ref={ref}
       onClose={onClose}
       aria-labelledby="dialog-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg p-0 shadow-xl backdrop:bg-slate-900/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-[10px] border border-line bg-surface p-0 text-fg shadow-xl backdrop:bg-backdrop"
     >
       {open && (
         <div className="space-y-4 p-5">
@@ -25,7 +26,7 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
             <h2 id="dialog-title" className="text-lg font-semibold">
               {title}
             </h2>
-            <button onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label="Close">
+            <button onClick={onClose} className="rounded p-1 text-fg-2 hover:bg-surface-2" aria-label="Close">
               <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
@@ -36,29 +37,36 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
   )
 }
 
-const green = 'bg-green-100 text-green-800'
-const amber = 'bg-amber-100 text-amber-800'
-const grey = 'bg-slate-200 text-slate-700'
-const blue = 'bg-blue-100 text-blue-800'
-const red = 'bg-red-100 text-red-800'
-const badgeTone: Record<string, string> = {
-  ACTIVE: green, INVITED: amber, DISABLED: grey, INACTIVE: grey, RETIRED: grey,
+type Tone = 'success' | 'warning' | 'muted' | 'info' | 'danger' | 'violet'
+const toneClass: Record<Tone, { pill: string; dot: string }> = {
+  success: { pill: 'bg-success-soft text-success-fg', dot: 'bg-success' },
+  warning: { pill: 'bg-warning-soft text-warning-fg', dot: 'bg-warning' },
+  muted: { pill: 'bg-muted-soft text-muted-fg', dot: 'bg-muted' },
+  info: { pill: 'bg-info-soft text-info-fg', dot: 'bg-info' },
+  danger: { pill: 'bg-danger-soft text-danger-fg', dot: 'bg-danger' },
+  violet: { pill: 'bg-violet-soft text-violet-fg', dot: 'bg-violet' },
+}
+/** Colour means status (UI_DESIGN.md): every state maps to one tone and is always shown with its text label too. */
+const badgeTone: Record<string, Tone> = {
+  ACTIVE: 'success', INVITED: 'warning', DISABLED: 'muted', INACTIVE: 'muted', RETIRED: 'muted', SUSPENDED: 'danger',
   // service requests
-  SUBMITTED: amber, APPROVED: green, REJECTED: red, CANCELLED: grey,
+  SUBMITTED: 'warning', APPROVED: 'success', REJECTED: 'danger', CANCELLED: 'muted',
   // work orders and assignments
-  OPEN: blue, IN_PROGRESS: amber, COMPLETED: green, PENDING: amber, ACCEPTED: green, DECLINED: red, REMOVED: grey,
+  OPEN: 'info', IN_PROGRESS: 'warning', COMPLETED: 'success', PENDING: 'warning', ACCEPTED: 'success', DECLINED: 'danger', REMOVED: 'muted',
   // priorities
-  LOW: grey, MEDIUM: blue, HIGH: amber, URGENT: red,
+  LOW: 'muted', MEDIUM: 'info', HIGH: 'warning', URGENT: 'danger',
   // invoices
-  DRAFT: grey, ISSUED: blue, PARTIALLY_PAID: amber, PAID: green, VOID: grey, OVERDUE: red,
+  DRAFT: 'muted', ISSUED: 'info', PARTIALLY_PAID: 'warning', PAID: 'success', VOID: 'muted', OVERDUE: 'danger',
   // warehouses
-  WAREHOUSE: grey, VAN: blue,
+  WAREHOUSE: 'muted', VAN: 'violet',
 }
 
 export function StatusBadge({ status }: { status: string }) {
+  const tone = toneClass[badgeTone[status] ?? 'muted']
   return (
-    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${badgeTone[status] ?? 'bg-slate-100 text-slate-700'}`}>
-      {(status.charAt(0) + status.slice(1).toLowerCase()).replace('_', ' ')}
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${tone.pill}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden />
+      {(status.charAt(0) + status.slice(1).toLowerCase()).replaceAll('_', ' ')}
     </span>
   )
 }
@@ -67,14 +75,14 @@ export function Pager({ page, totalPages, onChange }: { page: number; totalPages
   if (totalPages <= 1) return null
   return (
     <div className="flex items-center justify-between text-sm">
-      <button className="rounded px-3 py-1.5 hover:bg-slate-100 disabled:text-slate-400" disabled={page === 0} onClick={() => onChange(page - 1)}>
+      <button className="rounded px-3 py-1.5 hover:bg-surface-2 disabled:text-fg-3" disabled={page === 0} onClick={() => onChange(page - 1)}>
         Previous
       </button>
-      <span className="text-slate-600">
+      <span className="text-fg-2">
         Page {page + 1} of {totalPages}
       </span>
       <button
-        className="rounded px-3 py-1.5 hover:bg-slate-100 disabled:text-slate-400"
+        className="rounded px-3 py-1.5 hover:bg-surface-2 disabled:text-fg-3"
         disabled={page + 1 >= totalPages}
         onClick={() => onChange(page + 1)}
       >
@@ -87,13 +95,13 @@ export function Pager({ page, totalPages, onChange }: { page: number; totalPages
 /** Shows a one-time setup link once, with a copy button. The email is also on its way (D-057). */
 export function InvitationLinkBox({ setupUrl, expiresAt }: { setupUrl: string; expiresAt: string }) {
   return (
-    <div className="space-y-2 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-900">
+    <div className="space-y-2 rounded-md border border-success/40 bg-success-soft p-3 text-sm text-success-fg">
       <p>An invitation email is on its way. You can also share this one-time link yourself:</p>
       <div className="flex gap-2">
-        <input readOnly value={setupUrl} aria-label="Setup link" className="min-w-0 flex-1 rounded border border-green-300 bg-white px-2 py-1 font-mono text-xs" />
+        <input readOnly value={setupUrl} aria-label="Setup link" className="min-w-0 flex-1 rounded border border-success/60 bg-surface px-2 py-1 font-mono text-xs" />
         <button
           type="button"
-          className="rounded bg-green-700 px-3 py-1 text-xs font-semibold text-white hover:bg-green-800"
+          className="rounded bg-success-fg px-3 py-1 text-xs font-semibold text-on-primary hover:opacity-90"
           onClick={() => void navigator.clipboard?.writeText(setupUrl)}
         >
           Copy
@@ -116,12 +124,12 @@ export function SelectField({
   options: { value: string; label: string }[]
 }) {
   return (
-    <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+    <label className="flex flex-col gap-1 text-sm font-medium text-fg">
       {label}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-md border border-slate-300 bg-white px-2 py-2 font-normal text-slate-900"
+        className={`${inputClass} font-normal`}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>

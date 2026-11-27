@@ -24,7 +24,7 @@ export function CustomerDetailPage() {
   const update = useUpdateCustomer()
   const setActive = useSetCustomerActive()
 
-  if (isPending) return <p className="text-slate-500">Loading…</p>
+  if (isPending) return <p className="text-fg-2">Loading…</p>
   if (isError) {
     return <Alert tone="error">{toProblem(error).status === 404 ? 'This customer does not exist.' : toProblem(error).detail}</Alert>
   }
@@ -35,14 +35,14 @@ export function CustomerDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link to="/app/customers" className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
+      <Link to="/app/customers" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Customers
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{c.name}</h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-fg-2">
             {c.type === 'BUSINESS' ? 'Business' : 'Individual'} · <StatusBadge status={c.status} />
           </p>
         </div>
@@ -52,7 +52,7 @@ export function CustomerDetailPage() {
           </Button>
           <Button
             variant="ghost"
-            className={c.status === 'ACTIVE' ? 'text-red-700' : ''}
+            className={c.status === 'ACTIVE' ? 'text-danger-fg' : ''}
             loading={setActive.isPending}
             onClick={() => setActive.mutate({ c, active: c.status !== 'ACTIVE' })}
           >
@@ -65,7 +65,7 @@ export function CustomerDetailPage() {
         <Alert tone="info">Inactive: its logins can't sign in. Activating does not re-enable logins; enable the ones you trust below.</Alert>
       )}
 
-      <section className="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-2">
+      <section className="grid gap-4 rounded-lg border border-line bg-surface p-5 text-sm sm:grid-cols-2">
         <Info label="Email" value={c.email} />
         <Info label="Phone" value={c.phone} />
         <Info label="Address" value={address} />
@@ -95,8 +95,8 @@ export function CustomerDetailPage() {
 function Info({ label, value }: { label: string; value?: string | null }) {
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
-      <div className="whitespace-pre-line">{value || <span className="text-slate-400">Not set</span>}</div>
+      <div className="text-xs font-semibold uppercase tracking-wide text-fg-2">{label}</div>
+      <div className="whitespace-pre-line">{value || <span className="text-fg-3">Not set</span>}</div>
     </div>
   )
 }
@@ -128,19 +128,19 @@ function LoginsSection({ customer }: { customer: Customer }) {
       </div>
       {action.isError && <Alert tone="error">{actionErrorMessage(action.error)}</Alert>}
       {invitation && !inviting && <InvitationLinkBox {...invitation} />}
-      {isPending && <p className="text-slate-500">Loading…</p>}
+      {isPending && <p className="text-fg-2">Loading…</p>}
       {logins && logins.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">
+        <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-fg-2">
           Nobody from this customer can sign in yet.
         </p>
       )}
       {logins && logins.length > 0 && (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+        <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
           {logins.map((l) => (
             <li key={l.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{l.fullName}</span>
-                <span className="block text-slate-500">{l.email}</span>
+                <span className="block text-fg-2">{l.email}</span>
               </span>
               <StatusBadge status={l.status} />
               {l.status === 'INVITED' && (
@@ -149,7 +149,7 @@ function LoginsSection({ customer }: { customer: Customer }) {
                 </Button>
               )}
               {l.status === 'ACTIVE' && (
-                <Button variant="ghost" className="text-red-700" onClick={() => action.mutate({ customerId: customer.id, login: l, action: 'disable' })}>
+                <Button variant="ghost" className="text-danger-fg" onClick={() => action.mutate({ customerId: customer.id, login: l, action: 'disable' })}>
                   Disable
                 </Button>
               )}

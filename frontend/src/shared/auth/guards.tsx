@@ -12,7 +12,7 @@ export function homePathFor(role: Role): string {
 
 function FullPageSpinner() {
   return (
-    <div className="flex min-h-screen items-center justify-center text-slate-500" role="status">
+    <div className="flex min-h-screen items-center justify-center text-fg-2" role="status">
       <LoaderCircle className="h-6 w-6 animate-spin" aria-hidden />
       <span className="sr-only">Loading</span>
     </div>
