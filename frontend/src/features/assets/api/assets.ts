@@ -1,3 +1,4 @@
+import type { SuccessMessage } from '@/shared/ui/toast'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { httpClient } from '@/shared/api/httpClient'
@@ -34,16 +35,16 @@ export function useAssets(f: AssetFilter) {
 export const useAsset = (id: string) =>
   useQuery({ queryKey: ['assets', 'detail', id], queryFn: async () => assetSchema.parse((await httpClient.get(`/v1/assets/${id}`)).data) })
 
-function useAssetMutation<I>(fn: (i: I) => Promise<{ data: unknown }>) {
+function useAssetMutation<I>(fn: (i: I) => Promise<{ data: unknown }>, success?: SuccessMessage<I>) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (i: I) => assetSchema.parse((await fn(i)).data),
+    meta: { success }, mutationFn: async (i: I) => assetSchema.parse((await fn(i)).data),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['assets'] }),
   })
 }
 
-export const useCreateAsset = () => useAssetMutation((i: AssetInput) => httpClient.post('/v1/assets', i))
+export const useCreateAsset = () => useAssetMutation((i: AssetInput) => httpClient.post('/v1/assets', i), 'Equipment added')
 export const useUpdateAsset = () =>
-  useAssetMutation(({ a, input }: { a: Asset; input: AssetInput }) => httpClient.put(`/v1/assets/${a.id}`, { ...input, version: a.version }))
+  useAssetMutation(({ a, input }: { a: Asset; input: AssetInput }) => httpClient.put(`/v1/assets/${a.id}`, { ...input, version: a.version }), 'Equipment saved')
 export const useRetireAsset = () =>
-  useAssetMutation(({ a, retire }: { a: Asset; retire: boolean }) => httpClient.post(`/v1/assets/${a.id}/${retire ? 'retire' : 'reactivate'}`, { version: a.version }))
+  useAssetMutation(({ a, retire }: { a: Asset; retire: boolean }) => httpClient.post(`/v1/assets/${a.id}/${retire ? 'retire' : 'reactivate'}`, { version: a.version }), (i) => (i.retire ? 'Equipment retired' : 'Equipment back in use'))

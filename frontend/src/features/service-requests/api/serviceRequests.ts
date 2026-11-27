@@ -1,3 +1,4 @@
+import type { SuccessMessage } from '@/shared/ui/toast'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { httpClient } from '@/shared/api/httpClient'
@@ -51,10 +52,10 @@ export function useServiceRequest(id: string) {
   })
 }
 
-function useSrMutation<I, R>(fn: (i: I) => Promise<R>) {
+function useSrMutation<I, R>(fn: (i: I) => Promise<R>, success?: SuccessMessage<I>) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: fn,
+    meta: { success }, mutationFn: fn,
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.all })
       void qc.invalidateQueries({ queryKey: ['work-orders'] })
@@ -72,11 +73,11 @@ export interface LogInput {
 }
 
 export const useLogServiceRequest = () =>
-  useSrMutation(async (i: LogInput) => serviceRequestSchema.parse((await httpClient.post('/v1/service-requests', i)).data))
+  useSrMutation(async (i: LogInput) => serviceRequestSchema.parse((await httpClient.post('/v1/service-requests', i)).data), 'Request logged')
 
 export const useReviewServiceRequest = () =>
   useSrMutation(async ({ sr, action, reason, priority }: { sr: ServiceRequest; action: 'approve' | 'reject' | 'cancel'; reason?: string; priority?: Priority }) =>
     serviceRequestSchema.parse(
       (await httpClient.post(`/v1/service-requests/${sr.id}/${action}`, { version: sr.version, ...(reason ? { reason } : {}), ...(priority ? { priority } : {}) })).data,
-    ),
+    ), (i) => ({ approve: 'Request approved', reject: 'Request rejected', cancel: 'Request cancelled' })[i.action]
   )

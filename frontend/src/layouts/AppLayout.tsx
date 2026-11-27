@@ -1,6 +1,6 @@
 import {
   AirVent, Bell, Building2, CalendarDays, ChartColumn, ClipboardList, Home, Inbox, LayoutDashboard, LogOut, Menu,
-  Package, Receipt, Users, Wrench, X, type LucideIcon,
+  Package, Plus, Receipt, Users, Wrench, X, type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
@@ -8,6 +8,7 @@ import { NotificationBell } from '@/features/notifications/components/Notificati
 import { useAuth, useSessionUser } from '@/shared/auth/AuthProvider'
 import type { Role } from '@/shared/auth/types'
 import { ThemeSwitch } from '@/shared/ui/ThemeSwitch'
+import { CommandPalette, createActions } from '@/features/search/CommandPalette'
 
 interface NavItem {
   to: string
@@ -99,6 +100,7 @@ export function navFor(role: Role): NavGroup[] {
   }
 }
 
+const isOffice = (role: Role) => role === 'ADMIN' || role === 'MANAGER'
 const isFieldRole = (role: Role) => role === 'TECHNICIAN' || role === 'CUSTOMER'
 
 /** Dark sidebar link: amber marker on the active page (the design's one use of amber in the chrome). */
@@ -209,6 +211,12 @@ export function AppLayout() {
               ))}
             </nav>
           )}
+          {isOffice(user.role) && (
+            <div className="flex flex-1 items-center gap-2 md:gap-3">
+              <CommandPalette pages={items.map((i) => ({ group: 'Pages', label: i.label, to: i.to }))} />
+              <CreateMenu />
+            </div>
+          )}
           <div className="ml-auto flex items-center gap-1">
             <ThemeSwitch />
             {!platform && <NotificationBell to="/app/notifications" />}
@@ -240,6 +248,40 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
+      )}
+    </div>
+  )
+}
+
+/** The one "+ Create" button (UI_DESIGN.md: top bar holds search, Create, notifications and user menu). */
+function CreateMenu() {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="relative" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover sm:px-3"
+      >
+        <Plus className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Create</span>
+        <span className="sr-only sm:hidden">Create</span>
+      </button>
+      {open && (
+        <div role="menu" className="absolute left-0 top-11 z-40 w-56 rounded-[10px] border border-line bg-surface p-1 shadow-lg">
+          {createActions.map((a) => (
+            <NavLink
+              key={a.to}
+              to={a.to}
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="block rounded-md px-3 py-2 text-sm text-fg hover:bg-surface-2"
+            >
+              {a.label}
+            </NavLink>
+          ))}
+        </div>
       )}
     </div>
   )

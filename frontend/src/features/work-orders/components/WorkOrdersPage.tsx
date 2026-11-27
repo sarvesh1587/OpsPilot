@@ -1,6 +1,7 @@
 import { CalendarClock, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useCreateParam } from '@/shared/useCreateParam'
 import { useCreateWorkOrder, useWorkOrders } from '@/features/work-orders/api/workOrders'
 import { actionErrorMessage, toProblem } from '@/shared/api/problem'
 import { useTimeZone } from '@/shared/auth/useTimeZone'
@@ -18,7 +19,7 @@ export function WorkOrdersPage() {
   const q = useDebounced(search.trim())
   const [filter, setFilter] = useState({ status: 'OPEN', technicianId: '', page: 0 })
   const { data, isPending, isError, error } = useWorkOrders({ ...filter, q })
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useCreateParam()
 
   return (
     <div className="space-y-4">

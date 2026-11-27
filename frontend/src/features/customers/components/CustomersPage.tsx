@@ -1,6 +1,7 @@
 import { Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useCreateParam } from '@/shared/useCreateParam'
 import { useCreateCustomer, useCustomers } from '@/features/customers/api/customers'
 import { CustomerForm } from '@/features/customers/components/CustomerForm'
 import { actionErrorMessage, toProblem } from '@/shared/api/problem'
@@ -19,7 +20,7 @@ export function CustomersPage() {
     setFilter({ ...filter, page: 0 })
   }
   const { data, isPending, isError, error } = useCustomers({ ...filter, q })
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useCreateParam()
   const create = useCreateCustomer()
   const navigate = useNavigate()
 

@@ -56,6 +56,10 @@ export function useMySchedule(fromIso: string, toIso: string) {
 export function useJobAction() {
   const qc = useQueryClient()
   return useMutation({
+    meta: {
+      success: (i: { action: 'accept' | 'decline' | 'start' | 'complete' }) =>
+        ({ accept: 'Job accepted', decline: 'Job declined', start: 'Work started', complete: 'Job completed. Well done!' })[i.action],
+    },
     mutationFn: async ({ id, action, body }: { id: string; action: 'accept' | 'decline' | 'start' | 'complete'; body?: object }) =>
       (await httpClient.post(`/v1/technician/work-orders/${id}/${action}`, body)).data,
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['my-jobs'] }),
@@ -73,4 +77,5 @@ export function useMyJobParts(id: string, enabled: boolean) {
 export const usePartsChange = () =>
   useInventoryMutation(async ({ id, returning, ...body }: { id: string; returning: boolean; warehouseId: string; itemId: string; quantity: number; note?: string }) =>
     jobPartsSchema.parse((await httpClient.post(`/v1/technician/work-orders/${id}/parts${returning ? '/returns' : ''}`, body)).data),
+    (i) => (i.returning ? 'Parts returned' : 'Parts added to the job'),
   )

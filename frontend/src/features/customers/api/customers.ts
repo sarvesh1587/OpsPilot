@@ -1,3 +1,4 @@
+import type { SuccessMessage } from '@/shared/ui/toast'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { httpClient } from '@/shared/api/httpClient'
@@ -74,33 +75,33 @@ export function useCustomerLogins(id: string) {
   })
 }
 
-function useCustomerMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult>) {
+function useCustomerMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult>, success?: SuccessMessage<TInput>) {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: keys.all }) })
+  return useMutation({ meta: { success }, mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: keys.all }) })
 }
 
 export const useCreateCustomer = () =>
-  useCustomerMutation(async (input: CustomerInput) => customerSchema.parse((await httpClient.post('/v1/customers', input)).data))
+  useCustomerMutation(async (input: CustomerInput) => customerSchema.parse((await httpClient.post('/v1/customers', input)).data), 'Customer added')
 
 export const useUpdateCustomer = () =>
   useCustomerMutation(async ({ id, version, input }: { id: string; version: number; input: CustomerInput }) =>
-    customerSchema.parse((await httpClient.put(`/v1/customers/${id}`, { ...input, version })).data),
+    customerSchema.parse((await httpClient.put(`/v1/customers/${id}`, { ...input, version })).data), 'Customer saved'
   )
 
 export const useSetCustomerActive = () =>
   useCustomerMutation(async ({ c, active }: { c: Customer; active: boolean }) =>
-    customerSchema.parse((await httpClient.post(`/v1/customers/${c.id}/${active ? 'activate' : 'deactivate'}`, { version: c.version })).data),
+    customerSchema.parse((await httpClient.post(`/v1/customers/${c.id}/${active ? 'activate' : 'deactivate'}`, { version: c.version })).data), (i) => (i.active ? 'Customer activated' : 'Customer deactivated, logins locked')
   )
 
 const invitedLoginSchema = z.object({ login: loginSchema, invitation: invitationSchema })
 
 export const useInviteLogin = () =>
   useCustomerMutation(async ({ customerId, ...body }: { customerId: string; fullName: string; email: string; phone: string | null }) =>
-    invitedLoginSchema.parse((await httpClient.post(`/v1/customers/${customerId}/logins`, body)).data),
+    invitedLoginSchema.parse((await httpClient.post(`/v1/customers/${customerId}/logins`, body)).data), 'Portal login invited'
   )
 
 export const useLoginAction = () =>
   useCustomerMutation(async ({ customerId, login, action }: { customerId: string; login: CustomerLogin; action: 'disable' | 'enable' | 'invitation' }) => {
     const { data } = await httpClient.post(`/v1/customers/${customerId}/logins/${login.id}/${action}`, action === 'invitation' ? undefined : { version: login.version })
     return action === 'invitation' ? invitedLoginSchema.parse(data) : { login: loginSchema.parse(data), invitation: null }
-  })
+  }, (i) => ({ disable: 'Login disabled', enable: 'Login enabled', invitation: 'New invitation link created' })[i.action])

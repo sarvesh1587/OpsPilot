@@ -662,3 +662,16 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   tap for technicians on every screen). One component with a role switch keeps the header, theme switch and bell in
   one place.
 
+### D-067 Search palette, Create menu and toasts
+- **Search (Ctrl/Cmd+K, office only):** calls the existing list endpoints with `?q=&size=5` in parallel instead of a
+  new search endpoint. The server still applies tenant and role to every call, so the palette can never find more
+  than the pages show; `Promise.allSettled` keeps the other lists when one fails. A dedicated search endpoint (one
+  SQL union, ranking) is worth it only when five small requests become noticeable. Debounced 250 ms, at least two
+  letters. ARIA combobox pattern (input + listbox + `aria-activedescendant`), arrows + Enter.
+- **Create menu:** opens the existing page with `?new=1`; the page's create dialog reads that flag
+  (`useCreateParam`) instead of private state. One dialog per thing, reachable from the header, the palette and the
+  page button.
+- **Toasts:** a mutation hook declares `meta.success` (text or a function of what was sent); one `MutationCache`
+  `onSuccess` shows it. Errors are not toasts: they stay inside the form that caused them, where the user can fix
+  them. Toasts are `role="status"`/`aria-live="polite"`, max three, 4 s, dismissable; above the tab bar on phones.
+

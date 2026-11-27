@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useCreateParam } from '@/shared/useCreateParam'
 import { useCreateInvoice, useInvoiceFromJob, useInvoices } from '@/features/billing/api/invoices'
 import { useWorkOrders } from '@/features/work-orders/api/workOrders'
 import { actionErrorMessage, toProblem } from '@/shared/api/problem'
@@ -16,7 +17,7 @@ export function InvoicesPage() {
   const q = useDebounced(search.trim())
   const [f, setF] = useState({ status: '', overdue: false, page: 0 })
   const { data, isPending, isError, error } = useInvoices({ ...f, q, customerId: '' })
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useCreateParam()
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">

@@ -1,3 +1,4 @@
+import type { SuccessMessage } from '@/shared/ui/toast'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { httpClient } from '@/shared/api/httpClient'
@@ -42,9 +43,9 @@ export function useEmployees(f: EmployeeFilter) {
 }
 
 /** All employee mutations refresh every employee list afterwards. */
-function useEmployeeMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult>) {
+function useEmployeeMutation<TInput, TResult>(fn: (input: TInput) => Promise<TResult>, success?: SuccessMessage<TInput>) {
   const qc = useQueryClient()
-  return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: keys.all }) })
+  return useMutation({ meta: { success }, mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: keys.all }) })
 }
 
 export interface InviteInput {
@@ -57,17 +58,17 @@ export interface InviteInput {
 const invitedSchema = z.object({ employee: employeeSchema, invitation: invitationSchema })
 
 export const useInviteEmployee = () =>
-  useEmployeeMutation(async (input: InviteInput) => invitedSchema.parse((await httpClient.post('/v1/users', input)).data))
+  useEmployeeMutation(async (input: InviteInput) => invitedSchema.parse((await httpClient.post('/v1/users', input)).data), 'Invitation created')
 
 export const useUpdateEmployee = () =>
   useEmployeeMutation(async ({ id, ...body }: { id: string; fullName: string; phone: string | null; role: EmployeeRole; version: number }) =>
-    employeeSchema.parse((await httpClient.put(`/v1/users/${id}`, body)).data),
+    employeeSchema.parse((await httpClient.put(`/v1/users/${id}`, body)).data), 'Employee saved'
   )
 
 export const useSetEmployeeEnabled = () =>
   useEmployeeMutation(async ({ e, enabled }: { e: Employee; enabled: boolean }) =>
-    employeeSchema.parse((await httpClient.post(`/v1/users/${e.id}/${enabled ? 'enable' : 'disable'}`, { version: e.version })).data),
+    employeeSchema.parse((await httpClient.post(`/v1/users/${e.id}/${enabled ? 'enable' : 'disable'}`, { version: e.version })).data), (i) => (i.enabled ? 'Employee enabled' : 'Employee disabled, sessions ended')
   )
 
 export const useResendInvitation = () =>
-  useEmployeeMutation(async (e: Employee) => invitedSchema.parse((await httpClient.post(`/v1/users/${e.id}/invitation`)).data))
+  useEmployeeMutation(async (e: Employee) => invitedSchema.parse((await httpClient.post(`/v1/users/${e.id}/invitation`)).data), 'New invitation link created')

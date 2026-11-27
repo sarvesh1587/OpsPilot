@@ -1,3 +1,4 @@
+import type { SuccessMessage } from '@/shared/ui/toast'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { httpClient } from '@/shared/api/httpClient'
@@ -87,10 +88,10 @@ export function useMovements(f: { itemId: string; warehouseId: string; type: str
 }
 
 /** Any stock change: refresh every inventory view (stock, ledger, parts on jobs). */
-export function useInventoryMutation<I, O>(fn: (i: I) => Promise<O>) {
+export function useInventoryMutation<I, O>(fn: (i: I) => Promise<O>, success?: SuccessMessage<I>) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: fn,
+    meta: { success }, mutationFn: fn,
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['inventory'] })
       void qc.invalidateQueries({ queryKey: ['parts'] })
@@ -117,7 +118,7 @@ export const useSaveItem = () =>
         ? await httpClient.put(`/v1/inventory/items/${item.id}`, { ...input, status: status ?? item.status, version: item.version })
         : await httpClient.post('/v1/inventory/items', input)
       ).data,
-    ),
+    ), (i) => (i.item ? 'Item saved' : 'Item added')
   )
 
 export const useSaveWarehouse = () =>
@@ -127,7 +128,7 @@ export const useSaveWarehouse = () =>
         ? await httpClient.put(`/v1/inventory/warehouses/${w.id}`, { ...input, status: status ?? w.status, version: w.version })
         : await httpClient.post('/v1/inventory/warehouses', input)
       ).data,
-    ),
+    ), (i) => (i.w ? 'Store saved' : 'Store added')
   )
 
 export type StockMove =
@@ -137,5 +138,5 @@ export type StockMove =
 
 export const useStockMove = () =>
   useInventoryMutation(async ({ kind, ...body }: StockMove) =>
-    z.object({ movements: z.array(movementSchema) }).parse((await httpClient.post(`/v1/inventory/${kind}s`, body)).data),
+    z.object({ movements: z.array(movementSchema) }).parse((await httpClient.post(`/v1/inventory/${kind}s`, body)).data), (i) => ({ receipt: 'Stock received', transfer: 'Stock moved', adjustment: 'Stock adjusted' })[i.kind]
   )

@@ -1,3 +1,4 @@
+import type { SuccessMessage } from '@/shared/ui/toast'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { httpClient } from '@/shared/api/httpClient'
@@ -95,10 +96,10 @@ export function useAvailableTechnicians(startIso: string | null, endIso: string 
   })
 }
 
-function useWoMutation<I>(fn: (i: I) => Promise<unknown>) {
+function useWoMutation<I>(fn: (i: I) => Promise<unknown>, success?: SuccessMessage<I>) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (i: I) => workOrderSchema.parse(await fn(i)),
+    meta: { success }, mutationFn: async (i: I) => workOrderSchema.parse(await fn(i)),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['work-orders'] })
       void qc.invalidateQueries({ queryKey: ['service-requests'] })
@@ -109,21 +110,21 @@ const data = async (p: Promise<{ data: unknown }>) => (await p).data
 
 export const useCreateWorkOrder = () =>
   useWoMutation((i: { customerId: string; assetId: string | null; title: string; description: string; priority: Priority; technicianIds: string[] }) =>
-    data(httpClient.post('/v1/work-orders', i)),
+    data(httpClient.post('/v1/work-orders', i)), 'Work order created'
   )
 export const useConvertServiceRequest = () =>
-  useWoMutation((i: { serviceRequestId: string; technicianIds: string[] }) => data(httpClient.post('/v1/work-orders/from-service-request', i)))
+  useWoMutation((i: { serviceRequestId: string; technicianIds: string[] }) => data(httpClient.post('/v1/work-orders/from-service-request', i)), 'Work order created')
 export const useUpdateWorkOrder = () =>
   useWoMutation(({ wo, ...b }: { wo: WorkOrder; title: string; description: string; priority: Priority }) =>
-    data(httpClient.put(`/v1/work-orders/${wo.id}`, { ...b, version: wo.version })),
+    data(httpClient.put(`/v1/work-orders/${wo.id}`, { ...b, version: wo.version })), 'Changes saved'
   )
 export const useAssign = () =>
-  useWoMutation(({ wo, technicianIds }: { wo: WorkOrder; technicianIds: string[] }) => data(httpClient.post(`/v1/work-orders/${wo.id}/assignments`, { technicianIds })))
+  useWoMutation(({ wo, technicianIds }: { wo: WorkOrder; technicianIds: string[] }) => data(httpClient.post(`/v1/work-orders/${wo.id}/assignments`, { technicianIds })), 'Technicians added')
 export const useUnassign = () =>
-  useWoMutation(({ wo, technicianId }: { wo: WorkOrder; technicianId: string }) => data(httpClient.delete(`/v1/work-orders/${wo.id}/assignments/${technicianId}`)))
+  useWoMutation(({ wo, technicianId }: { wo: WorkOrder; technicianId: string }) => data(httpClient.delete(`/v1/work-orders/${wo.id}/assignments/${technicianId}`)), 'Technician removed')
 export const useCancelWorkOrder = () =>
-  useWoMutation(({ wo, reason }: { wo: WorkOrder; reason: string }) => data(httpClient.post(`/v1/work-orders/${wo.id}/cancel`, { version: wo.version, reason })))
+  useWoMutation(({ wo, reason }: { wo: WorkOrder; reason: string }) => data(httpClient.post(`/v1/work-orders/${wo.id}/cancel`, { version: wo.version, reason })), 'Work order cancelled')
 export const useSchedule = () =>
-  useWoMutation(({ wo, start, end }: { wo: WorkOrder; start: string; end: string }) => data(httpClient.put(`/v1/work-orders/${wo.id}/schedule`, { start, end, version: wo.version })))
+  useWoMutation(({ wo, start, end }: { wo: WorkOrder; start: string; end: string }) => data(httpClient.put(`/v1/work-orders/${wo.id}/schedule`, { start, end, version: wo.version })), 'Visit time saved')
 export const useUnschedule = () =>
-  useWoMutation(({ wo }: { wo: WorkOrder }) => data(httpClient.post(`/v1/work-orders/${wo.id}/unschedule`, { version: wo.version })))
+  useWoMutation(({ wo }: { wo: WorkOrder }) => data(httpClient.post(`/v1/work-orders/${wo.id}/unschedule`, { version: wo.version })), 'Visit time removed')

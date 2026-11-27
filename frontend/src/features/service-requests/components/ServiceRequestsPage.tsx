@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useCreateParam } from '@/shared/useCreateParam'
 import { useLogServiceRequest, useServiceRequests } from '@/features/service-requests/api/serviceRequests'
 import { actionErrorMessage, toProblem } from '@/shared/api/problem'
 import { priorityOptions, type Priority } from '@/shared/pickers/data'
@@ -19,7 +20,7 @@ export function ServiceRequestsPage() {
   const q = useDebounced(search.trim())
   const [filter, setFilter] = useState({ status: 'SUBMITTED', priority: '', page: 0 })
   const { data, isPending, isError, error } = useServiceRequests({ ...filter, q })
-  const [logging, setLogging] = useState(false)
+  const [logging, setLogging] = useCreateParam()
 
   return (
     <div className="space-y-4">

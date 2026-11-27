@@ -703,3 +703,20 @@ grey/blue; the design from the UI thread (docs/UI_DESIGN.md) was never applied.
 - Browser: office desktop light, office phone with menu open, technician job on a phone (action bar + tabs both
   visible), customer desktop top nav and phone tabs in dark mode, platform sidebar.
 
+## 2026-11-27: Milestone 30, search palette, Create menu, toasts
+
+**Done**
+- `features/search`: `CommandPalette` (Ctrl/Cmd+K or the header box) over customers, work orders, service requests,
+  equipment, invoices, plus pages and create actions (D-067).
+- Header "+ Create" menu (New job, Log a phone request, New invoice, New customer) via `?new=1` (`useCreateParam` in
+  the four list pages).
+- Toasts: `shared/ui/toast.ts` store + `Toaster`; `meta.success` on 33 mutation hooks (work orders, requests,
+  invoices, customers, employees, equipment, inventory, technician job actions and parts).
+
+**Verified**
+- `tsc`, `oxlint` clean; `vitest` 51 passed (new: palette opens with Ctrl+K and focuses the box; searches every list
+  with q, survives one list failing, keyboard Enter navigates; toast cap and timeout; manual dismiss);
+  `npm run e2e` 5 passed.
+- Browser: palette results for "lake"; Create -> New invoice opens the invoice dialog (dark); "Changes saved" toast
+  after editing a work order; office phone header (search icon, + button, no overflow at 390 px).
+
