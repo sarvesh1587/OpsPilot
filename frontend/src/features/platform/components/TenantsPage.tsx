@@ -7,6 +7,7 @@ import { actionErrorMessage, toProblem } from '@/shared/api/problem'
 import { formatDateTime } from '@/shared/time'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, InvitationLinkBox, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
+import { LoadingRows, LoadingPage } from '@/shared/ui/Skeleton'
 
 const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 const zones: string[] = (() => {
@@ -33,7 +34,7 @@ export function TenantsPage() {
         <Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" aria-hidden /> New organization</Button>
       </div>
       <SelectField label="Status" value={status} onChange={(v) => { setStatus(v); setPage(0) }} options={[{ value: '', label: 'All' }, { value: 'ACTIVE', label: 'Active' }, { value: 'SUSPENDED', label: 'Suspended' }]} />
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((t) => (
@@ -48,7 +49,7 @@ export function TenantsPage() {
           </li>
         ))}
       </ul>
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No organizations.</p>}
+      {data && data.content.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No organizations.</p>}
       {data && <Pager page={page} totalPages={data.page.totalPages} onChange={setPage} />}
       <BackendStatusCard />
       {creating && <NewTenantDialog onClose={() => setCreating(false)} />}
@@ -109,7 +110,7 @@ export function TenantDetailPage() {
   const { data: t, isPending, isError, error } = useTenant(id)
   const setStatus = useSetTenantStatus()
   const [confirming, setConfirming] = useState(false)
-  if (isPending) return <p className="text-fg-2">Loading…</p>
+  if (isPending) return <LoadingPage />
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'Organization not found.' : toProblem(error).detail}</Alert>
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
   return (

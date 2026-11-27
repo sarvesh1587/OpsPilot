@@ -10,6 +10,7 @@ import { TechnicianChecklist } from '@/shared/pickers/pickers'
 import { formatDateTime } from '@/shared/time'
 import { Alert, Button } from '@/shared/ui/forms'
 import { Dialog, SelectField, StatusBadge } from '@/shared/ui/overlay'
+import { LoadingPage } from '@/shared/ui/Skeleton'
 
 export function ServiceRequestDetailPage() {
   const { id = '' } = useParams()
@@ -18,7 +19,7 @@ export function ServiceRequestDetailPage() {
   const review = useReviewServiceRequest()
   const [dialog, setDialog] = useState<null | 'approve' | 'reject' | 'convert'>(null)
 
-  if (isPending) return <p className="text-fg-2">Loading…</p>
+  if (isPending) return <LoadingPage />
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'This request does not exist.' : toProblem(error).detail}</Alert>
 
   return (

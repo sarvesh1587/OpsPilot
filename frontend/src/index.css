@@ -46,6 +46,8 @@
   --color-muted-soft: var(--muted-soft);
   --color-muted-fg: var(--muted-fg);
   --color-backdrop: var(--backdrop);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
 }
 
 @layer base {

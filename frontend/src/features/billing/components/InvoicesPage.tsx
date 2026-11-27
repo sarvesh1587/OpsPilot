@@ -11,6 +11,7 @@ import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { SearchBox } from '@/shared/ui/SearchBox'
 import { useDebounced } from '@/shared/useDebounced'
+import { LoadingRows } from '@/shared/ui/Skeleton'
 
 export function InvoicesPage() {
   const [search, setSearch] = useState('')
@@ -35,9 +36,9 @@ export function InvoicesPage() {
           <input type="checkbox" checked={f.overdue} onChange={(e) => setF({ ...f, overdue: e.target.checked, page: 0 })} /> Only overdue
         </label>
       </div>
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No invoices here.</p>}
+      {data && data.content.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No invoices here.</p>}
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((i) => (
           <li key={i.id}>

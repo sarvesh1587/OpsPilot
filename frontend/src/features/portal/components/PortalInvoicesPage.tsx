@@ -7,6 +7,7 @@ import { formatMoney } from '@/shared/money'
 import { Alert } from '@/shared/ui/forms'
 import { Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { InvoiceLines } from '@/features/billing/components/InvoiceLines'
+import { LoadingRows, LoadingPage } from '@/shared/ui/Skeleton'
 
 export function PortalInvoicesPage() {
   const [status, setStatus] = useState('')
@@ -21,9 +22,9 @@ export function PortalInvoicesPage() {
         onChange={(v) => { setStatus(v); setPage(0) }}
         options={[{ value: '', label: 'All' }, { value: 'ISSUED', label: 'To pay' }, { value: 'PARTIALLY_PAID', label: 'Partly paid' }, { value: 'PAID', label: 'Paid' }]}
       />
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No invoices.</p>}
+      {data && data.content.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No invoices.</p>}
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((i) => (
           <li key={i.id}>
@@ -52,7 +53,7 @@ export function PortalInvoicesPage() {
 export function PortalInvoicePage() {
   const { id = '' } = useParams()
   const { data: inv, isPending, isError, error } = useMyInvoice(id)
-  if (isPending) return <p className="text-fg-2">Loading…</p>
+  if (isPending) return <LoadingPage />
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'Invoice not found.' : toProblem(error).detail}</Alert>
   const m = (n: number) => formatMoney(n, inv.currency)
   return (

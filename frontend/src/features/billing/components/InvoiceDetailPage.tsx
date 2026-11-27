@@ -12,13 +12,14 @@ import { formatMoney } from '@/shared/money'
 import { addDays, formatDateTime, todayIn } from '@/shared/time'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, SelectField, StatusBadge } from '@/shared/ui/overlay'
+import { LoadingPage } from '@/shared/ui/Skeleton'
 
 export function InvoiceDetailPage() {
   const { id = '' } = useParams()
   const tz = useTimeZone()
   const { data: inv, isPending, isError, error } = useInvoice(id)
   const [dialog, setDialog] = useState<null | 'issue' | 'pay' | 'void'>(null)
-  if (isPending) return <p className="text-fg-2">Loading…</p>
+  if (isPending) return <LoadingPage />
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'This invoice does not exist.' : toProblem(error).detail}</Alert>
   const m = (n: number) => formatMoney(n, inv.currency)
   const payable = inv.status === 'ISSUED' || inv.status === 'PARTIALLY_PAID'

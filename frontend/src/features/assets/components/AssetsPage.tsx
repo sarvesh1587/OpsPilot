@@ -11,6 +11,7 @@ import { Alert, Button } from '@/shared/ui/forms'
 import { Dialog, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { SearchBox } from '@/shared/ui/SearchBox'
 import { useDebounced } from '@/shared/useDebounced'
+import { LoadingRows, LoadingPage } from '@/shared/ui/Skeleton'
 
 function Warranty({ until }: { until?: string | null }) {
   const today = todayIn(useTimeZone())
@@ -38,9 +39,9 @@ export function AssetsList({ customer }: { customer?: NamedRef }) {
           <Plus className="h-4 w-4" aria-hidden /> Add equipment
         </Button>
       </div>
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No equipment here.</p>}
+      {data && data.content.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No equipment here.</p>}
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((a) => (
           <li key={a.id}>
@@ -87,7 +88,7 @@ export function AssetDetailPage() {
   const [editing, setEditing] = useState(false)
   const update = useUpdateAsset()
   const retire = useRetireAsset()
-  if (isPending) return <p className="text-fg-2">Loading…</p>
+  if (isPending) return <LoadingPage />
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'This equipment does not exist.' : toProblem(error).detail}</Alert>
   return (
     <div className="space-y-5">

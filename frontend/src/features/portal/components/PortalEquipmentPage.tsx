@@ -5,6 +5,7 @@ import { useTimeZone } from '@/shared/auth/useTimeZone'
 import { todayIn } from '@/shared/time'
 import { Alert } from '@/shared/ui/forms'
 import { StatusBadge } from '@/shared/ui/overlay'
+import { LoadingRows } from '@/shared/ui/Skeleton'
 
 export function PortalEquipmentPage() {
   const tz = useTimeZone()
@@ -16,9 +17,9 @@ export function PortalEquipmentPage() {
         <h1 className="text-2xl font-bold">Your equipment</h1>
         <p className="text-sm text-fg-2">What we look after for you. Something wrong? <Link to="/app/portal/requests/new" className="text-primary hover:underline">Send a request</Link>.</p>
       </div>
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No equipment registered yet.</p>}
+      {data && data.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No equipment registered yet.</p>}
       <ul className="grid gap-3 sm:grid-cols-2">
         {data?.map((a) => (
           <li key={a.id} className="space-y-1 rounded-lg border border-line bg-surface p-4 text-sm">

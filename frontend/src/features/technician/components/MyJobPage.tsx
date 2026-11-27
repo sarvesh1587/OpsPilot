@@ -8,6 +8,7 @@ import { useTimeZone } from '@/shared/auth/useTimeZone'
 import { formatDateTime, formatTime } from '@/shared/time'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, SelectField, StatusBadge } from '@/shared/ui/overlay'
+import { LoadingRows, LoadingPage } from '@/shared/ui/Skeleton'
 
 const money = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -18,7 +19,7 @@ export function MyJobPage() {
   const act = useJobAction()
   const [dialog, setDialog] = useState<null | 'decline' | 'complete' | 'use' | 'return'>(null)
 
-  if (isPending) return <p className="text-fg-2">Loading…</p>
+  if (isPending) return <LoadingPage />
   if (isError)
     return <Alert tone="error">{toProblem(error).status === 404 ? 'This job is not yours (any more), or it does not exist.' : toProblem(error).detail}</Alert>
 
@@ -158,8 +159,8 @@ function PartsSection({ job, editable, onUse, onReturn }: { job: Job; editable: 
           </div>
         )}
       </div>
-      {isPending && <p className="text-sm text-fg-2">Loading…</p>}
-      {data && data.parts.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-fg-2">No parts recorded.</p>}
+      {isPending && <LoadingRows rows={2} />}
+      {data && data.parts.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-4 py-6 text-center text-sm text-fg-2">No parts recorded.</p>}
       {data && data.parts.length > 0 && (
         <ul className="divide-y divide-line rounded-lg border border-line bg-surface text-sm">
           {data.parts.map((p) => (

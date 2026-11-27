@@ -19,6 +19,7 @@ import { TechnicianChecklist } from '@/shared/pickers/pickers'
 import { formatDateTime, utcToZonedLocal, zonedToUtcIso } from '@/shared/time'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, SelectField, StatusBadge } from '@/shared/ui/overlay'
+import { LoadingPage } from '@/shared/ui/Skeleton'
 
 export function WorkOrderDetailPage() {
   const { id = '' } = useParams()
@@ -28,7 +29,7 @@ export function WorkOrderDetailPage() {
   const unschedule = useUnschedule()
   const [dialog, setDialog] = useState<null | 'edit' | 'assign' | 'schedule' | 'cancel'>(null)
 
-  if (isPending) return <p className="text-fg-2">Loading…</p>
+  if (isPending) return <LoadingPage />
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'This work order does not exist.' : toProblem(error).detail}</Alert>
 
   const live = wo.status === 'OPEN' || wo.status === 'IN_PROGRESS'
@@ -123,7 +124,7 @@ export function WorkOrderDetailPage() {
           )}
         </div>
         {wo.assignments.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-fg-2">Nobody assigned yet.</p>
+          <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-4 py-6 text-center text-sm text-fg-2">Nobody assigned yet.</p>
         ) : (
           <ul className="divide-y divide-line rounded-lg border border-line bg-surface text-sm">
             {wo.assignments.map((a) => (

@@ -714,9 +714,26 @@ grey/blue; the design from the UI thread (docs/UI_DESIGN.md) was never applied.
   invoices, customers, employees, equipment, inventory, technician job actions and parts).
 
 **Verified**
-- `tsc`, `oxlint` clean; `vitest` 51 passed (new: palette opens with Ctrl+K and focuses the box; searches every list
+- `tsc`, `oxlint` clean; `vitest` 49 passed (new: palette opens with Ctrl+K and focuses the box; searches every list
   with q, survives one list failing, keyboard Enter navigates; toast cap and timeout; manual dismiss);
   `npm run e2e` 5 passed.
 - Browser: palette results for "lake"; Create -> New invoice opens the invoice dialog (dark); "Changes saved" toast
   after editing a work order; office phone header (search icon, + button, no overflow at 390 px).
+
+## 2026-11-27: Milestone 31, charts, skeletons, empty states
+
+**Done**
+- `shared/ui/charts.tsx` (D-068): revenue per month (invoiced vs collected) on Reports and, for the last six months,
+  on the office dashboard; receivables by how late and jobs completed per technician as bar lists. Tables moved under
+  "Show as table". Chart colour tokens `--chart-1/2` per theme.
+- `shared/ui/Skeleton.tsx`: 32 "Loading…" lines replaced by skeleton rows (lists) or a skeleton page (details).
+- Empty states: roomier dashed panels. Plurals fixed ("1 invoices").
+
+**Verified**
+- Palette validator: light #0A918C/#C26A1B and dark #36B3AA/#D9822F pass all checks (first light petrol #0B6E6E
+  failed the chroma floor, so the chart teal is a little brighter than the button colour).
+- `tsc`, `oxlint` clean; `vitest` 51 passed (new: chart reads every value as its accessible name, legend for two
+  series; bar list prints values and scales to the largest); `npm run e2e` 5 passed.
+- Browser: dashboard chart (light), reports with chart, aging bars and table toggle (dark), technician jobs list
+  with the API delayed 3 s shows skeleton rows on a phone.
 

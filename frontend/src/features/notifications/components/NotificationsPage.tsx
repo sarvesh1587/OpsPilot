@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { useMarkAllRead, useMarkRead, useNotifications, type AppNotification } from '@/features/notifications/api/notifications'
 import { toProblem } from '@/shared/api/problem'
 import { Alert, Button } from '@/shared/ui/forms'
+import { LoadingRows } from '@/shared/ui/Skeleton'
 
 const time = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -42,11 +43,11 @@ export function NotificationsPage() {
         </div>
       </div>
 
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
 
       {data && data.content.length === 0 && (
-        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">
+        <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">
           {unreadOnly ? 'No unread notifications.' : 'No notifications yet.'}
         </p>
       )}

@@ -7,6 +7,7 @@ import { useTimeZone } from '@/shared/auth/useTimeZone'
 import { formatDateTime, formatTime } from '@/shared/time'
 import { Alert } from '@/shared/ui/forms'
 import { Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
+import { LoadingRows, LoadingPage } from '@/shared/ui/Skeleton'
 
 const when = (start: string | null | undefined, end: string | null | undefined, tz: string) =>
   start && end ? `${formatDateTime(start, tz)} – ${formatTime(end, tz)}` : 'Time to be confirmed'
@@ -28,9 +29,9 @@ export function PortalVisitsPage() {
         onChange={(v) => { setStatus(v); setPage(0) }}
         options={[{ value: '', label: 'All' }, { value: 'OPEN', label: 'Planned' }, { value: 'IN_PROGRESS', label: 'In progress' }, { value: 'COMPLETED', label: 'Completed' }]}
       />
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No visits yet.</p>}
+      {data && data.content.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No visits yet.</p>}
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((j) => (
           <li key={j.id}>
@@ -55,7 +56,7 @@ export function PortalVisitPage() {
   const { id = '' } = useParams()
   const tz = useTimeZone()
   const { data: j, isPending, isError, error } = useMyVisit(id)
-  if (isPending) return <p className="text-fg-2">Loading…</p>
+  if (isPending) return <LoadingPage />
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'Visit not found.' : toProblem(error).detail}</Alert>
   return (
     <div className="max-w-2xl space-y-4">

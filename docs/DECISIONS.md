@@ -675,3 +675,18 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   `onSuccess` shows it. Errors are not toasts: they stay inside the form that caused them, where the user can fix
   them. Toasts are `role="status"`/`aria-live="polite"`, max three, 4 s, dismissable; above the tab bar on phones.
 
+### D-068 Charts: small own SVG/HTML components, not a chart library
+- Options: Recharts (as the draft design suggested), Chart.js, or two small components. Chosen: own `ColumnChart`
+  (SVG) and `BarList` (HTML) in `shared/ui/charts.tsx`, about 150 lines.
+- Why: the reports API gives a handful of numbers (months, aging buckets, jobs per technician); a library would add
+  ~100 KB to every office page for two chart shapes, and would need theming work to follow the dark mode tokens.
+  Revisit if we need line charts with many points, zoom or brushing.
+- Rules followed (dataviz checklist): one y axis from zero, columns <= 24px with a rounded data end, hairline grid,
+  legend only with two series, series colours in fixed order (`--chart-1` invoiced, `--chart-2` collected), text in
+  text colours, hover on the whole month band, and an accessible name that reads every value. The exact numbers stay
+  available under "Show as table". The two chart colours passed the palette validator (lightness band, chroma,
+  colour-blind separation, 3:1 against the surface) in light and dark.
+- Dashboard shows six calendar months; a month the report doesn't list had no invoices or payments, so it is drawn
+  as zero, not skipped (skipping would make gaps look like a shorter period).
+- Loading: skeleton rows/pages instead of "Loading…" text, so pages don't jump when data arrives.
+

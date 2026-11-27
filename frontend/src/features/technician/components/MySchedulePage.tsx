@@ -5,6 +5,7 @@ import { useTimeZone } from '@/shared/auth/useTimeZone'
 import { addDays, formatDay, formatTime, todayIn, utcToZonedLocal, zonedToUtcIso } from '@/shared/time'
 import { Alert } from '@/shared/ui/forms'
 import { StatusBadge } from '@/shared/ui/overlay'
+import { LoadingRows } from '@/shared/ui/Skeleton'
 
 const DAYS = 14
 
@@ -22,9 +23,9 @@ export function MySchedulePage() {
         <h1 className="text-2xl font-bold">My schedule</h1>
         <p className="text-sm text-fg-2">Next two weeks · times in {tz}</p>
       </div>
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No visits planned.</p>}
+      {data && data.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No visits planned.</p>}
       {data && data.length > 0 && (
         <ol className="space-y-4">
           {days.filter((d) => on(d).length > 0).map((d) => (

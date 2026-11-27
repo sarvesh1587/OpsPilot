@@ -7,6 +7,7 @@ import { useTimeZone } from '@/shared/auth/useTimeZone'
 import { formatDateTime } from '@/shared/time'
 import { Alert } from '@/shared/ui/forms'
 import { Pager, StatusBadge } from '@/shared/ui/overlay'
+import { LoadingRows } from '@/shared/ui/Skeleton'
 
 const tabs = [
   { value: 'OPEN', label: 'To do' },
@@ -37,10 +38,10 @@ export function MyJobsPage() {
           </button>
         ))}
       </div>
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && data.content.length === 0 && (
-        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">Nothing here right now.</p>
+        <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">Nothing here right now.</p>
       )}
       <ul className="space-y-3">
         {data?.content.map((j) => (

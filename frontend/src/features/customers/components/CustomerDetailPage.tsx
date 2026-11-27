@@ -16,6 +16,7 @@ import type { Invitation } from '@/shared/api/page'
 import { actionErrorMessage, toProblem } from '@/shared/api/problem'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, InvitationLinkBox, StatusBadge } from '@/shared/ui/overlay'
+import { LoadingRows, LoadingPage } from '@/shared/ui/Skeleton'
 
 export function CustomerDetailPage() {
   const { id = '' } = useParams()
@@ -24,7 +25,7 @@ export function CustomerDetailPage() {
   const update = useUpdateCustomer()
   const setActive = useSetCustomerActive()
 
-  if (isPending) return <p className="text-fg-2">Loading…</p>
+  if (isPending) return <LoadingPage />
   if (isError) {
     return <Alert tone="error">{toProblem(error).status === 404 ? 'This customer does not exist.' : toProblem(error).detail}</Alert>
   }
@@ -128,9 +129,9 @@ function LoginsSection({ customer }: { customer: Customer }) {
       </div>
       {action.isError && <Alert tone="error">{actionErrorMessage(action.error)}</Alert>}
       {invitation && !inviting && <InvitationLinkBox {...invitation} />}
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {logins && logins.length === 0 && (
-        <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-fg-2">
+        <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-4 py-6 text-center text-sm text-fg-2">
           Nobody from this customer can sign in yet.
         </p>
       )}

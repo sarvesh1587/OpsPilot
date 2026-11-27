@@ -36,7 +36,7 @@ The next milestone starts only when the current one works and has been reviewed.
 | 28 | Design system: petrol/amber tokens, fonts, dark mode, every screen restyled | **Done** (2026-11-27) |
 | 29 | Role layouts: dark office sidebar, technician bottom tabs, customer portal top nav | **Done** (2026-11-27) |
 | 30 | Ctrl+K search, one Create button, toast messages | **Done** (2026-11-27) |
-| 31 | Charts on dashboard and reports (real data), loading skeletons, empty states | Planned |
+| 31 | Charts on dashboard and reports (real data), loading skeletons, empty states | **Done** (2026-11-27) |
 | 32 | Accessibility pass (automatic checks in browser tests), final walkthrough | Planned |
 | next | Polish from real use; deploy (needs your go-ahead: AWS account, real email) | Waiting |
 | 16 | AWS deployment with Terraform | **Done as code** (2026-11-26): validated + offline tests; **not applied** (needs an AWS account and your go-ahead) |

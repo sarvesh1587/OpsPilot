@@ -32,6 +32,9 @@
   --violet: #7353d1;   --violet-soft: #ece6fb;   --violet-fg: #5638ae;
   --muted: #6b7b80;    --muted-soft: #e7edee;    --muted-fg: #46565a;
   --backdrop: rgb(13 34 38 / 0.45);
+  /* chart series (validated: lightness band, chroma, colour-blind separation, 3:1 vs surface) */
+  --chart-1: #0a918c;
+  --chart-2: #c26a1b;
 }
 
 :root.dark {
@@ -61,4 +64,6 @@
   --violet: #a68bf0;   --violet-soft: #261b45;   --violet-fg: #c4b1f6;
   --muted: #92a3a7;    --muted-soft: #1c2a2d;    --muted-fg: #b6c4c7;
   --backdrop: rgb(0 0 0 / 0.6);
+  --chart-1: #36b3aa;
+  --chart-2: #d9822f;
 }

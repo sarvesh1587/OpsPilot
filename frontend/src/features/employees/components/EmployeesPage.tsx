@@ -19,6 +19,7 @@ import { useSessionUser } from '@/shared/auth/AuthProvider'
 import { useHasRole } from '@/shared/auth/useHasRole'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, InvitationLinkBox, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
+import { LoadingRows } from '@/shared/ui/Skeleton'
 
 const roleLabel: Record<EmployeeRole, string> = { ADMIN: 'Admin', MANAGER: 'Manager', TECHNICIAN: 'Technician' }
 const roleOptions = employeeRoles.map((r) => ({ value: r, label: roleLabel[r] }))
@@ -67,10 +68,10 @@ export function EmployeesPage() {
         />
       </div>
 
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && data.content.length === 0 && (
-        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No employees match.</p>
+        <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No employees match.</p>
       )}
 
       {data && data.content.length > 0 && (

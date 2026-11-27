@@ -12,6 +12,7 @@ import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { SearchBox } from '@/shared/ui/SearchBox'
 import { useDebounced } from '@/shared/useDebounced'
+import { LoadingRows } from '@/shared/ui/Skeleton'
 
 const qty = /^\d{1,7}(\.\d{1,3})?$/
 const signedQty = /^-?\d{1,7}(\.\d{1,3})?$/
@@ -67,9 +68,9 @@ export function StockPage() {
           <Button variant="ghost" onClick={() => setMove('adjustment')}><SlidersHorizontal className="h-4 w-4" aria-hidden /> Adjust</Button>
         </div>
       </div>
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No stock here.</p>}
+      {data && data.content.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No stock here.</p>}
       {data && data.content.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="w-full min-w-[36rem] text-sm">
@@ -139,7 +140,7 @@ export function ItemsPage() {
         <SelectField label="Status" value={f.status} onChange={(status) => setF({ status, page: 0 })} options={[{ value: 'ACTIVE', label: 'Active' }, { value: 'INACTIVE', label: 'Inactive' }, { value: '', label: 'All' }]} />
         <Button className="ml-auto" onClick={() => setEditing('new')}><Plus className="h-4 w-4" aria-hidden /> New item</Button>
       </div>
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && (
         <div className="overflow-x-auto rounded-lg border border-line bg-surface">
@@ -204,7 +205,7 @@ export function WarehousesPage() {
   return (
     <div className="space-y-3">
       <div className="flex justify-end"><Button onClick={() => setEditing('new')}><Plus className="h-4 w-4" aria-hidden /> New store or van</Button></div>
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       <ul className="grid gap-3 sm:grid-cols-2">
         {data?.map((w) => (
@@ -265,7 +266,7 @@ export function MovementsPage() {
         <SelectField label="Item" value={f.itemId} onChange={(itemId) => setF({ ...f, itemId, page: 0 })} options={[{ value: '', label: 'All' }, ...itemOptions(items).slice(1)]} />
         <SelectField label="Type" value={f.type} onChange={(type) => setF({ ...f, type, page: 0 })} options={[{ value: '', label: 'All' }, ...Object.entries(moveLabel).map(([value, label]) => ({ value, label }))]} />
       </div>
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && (
         <div className="overflow-x-auto rounded-lg border border-line bg-surface">

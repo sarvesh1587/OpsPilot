@@ -12,6 +12,7 @@ import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { SearchBox } from '@/shared/ui/SearchBox'
 import { useDebounced } from '@/shared/useDebounced'
+import { LoadingRows } from '@/shared/ui/Skeleton'
 
 export function WorkOrdersPage() {
   const tz = useTimeZone()
@@ -53,10 +54,10 @@ export function WorkOrdersPage() {
         />
       </div>
 
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {data && data.content.length === 0 && (
-        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No work orders here.</p>
+        <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No work orders here.</p>
       )}
       {data && data.content.length > 0 && (
         <ul className="divide-y divide-line rounded-lg border border-line bg-surface">

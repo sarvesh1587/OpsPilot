@@ -6,6 +6,12 @@ import { formatMoney } from '@/shared/money'
 import { addDays, todayIn } from '@/shared/time'
 import { Alert } from '@/shared/ui/forms'
 import { SelectField } from '@/shared/ui/overlay'
+import { BarList, ColumnChart } from '@/shared/ui/charts'
+import { LoadingRows } from '@/shared/ui/Skeleton'
+
+const monthLabel = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleString(undefined, { month: 'short', year: '2-digit' })
+const compactMoney = (currency: string) => (n: number) =>
+  new Intl.NumberFormat(undefined, { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }).format(n)
 
 const hours = (h: number | null) => (h == null ? '–' : h > 0 && h * 60 < 1 ? 'under 1 min' : h < 1 ? `${Math.round(h * 60)} min` : `${h.toFixed(1)} h`)
 
@@ -70,11 +76,23 @@ function Sections({ from, to }: { from: string; to: string }) {
         {revenue.data?.currencies.map((c) => (
           <div key={c.currency} className="space-y-3">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Stat label="Invoiced" value={formatMoney(c.invoiced, c.currency)} hint={`${c.invoicesIssued} invoices`} />
+              <Stat label="Invoiced" value={formatMoney(c.invoiced, c.currency)} hint={`${c.invoicesIssued} invoice${c.invoicesIssued === 1 ? "" : "s"}`} />
               <Stat label="of which tax" value={formatMoney(c.tax, c.currency)} />
               <Stat label="Collected" value={formatMoney(c.collected, c.currency)} hint="payments received in the period" />
             </div>
-            <Table head={['Month', 'Invoiced', 'Collected']} rows={c.months.map((m) => [m.month, formatMoney(m.invoiced, c.currency), formatMoney(m.collected, c.currency)])} />
+            {c.months.length > 0 && (
+              <div className="rounded-[10px] border border-line bg-surface p-4">
+                <ColumnChart title={`Invoiced and collected per month (${c.currency})`} categories={c.months.map((m) => monthLabel(m.month))}
+                  format={compactMoney(c.currency)}
+                  series={[
+                    { name: 'Invoiced', color: 'var(--chart-1)', values: c.months.map((m) => m.invoiced) },
+                    { name: 'Collected', color: 'var(--chart-2)', values: c.months.map((m) => m.collected) },
+                  ]} />
+              </div>
+            )}
+            <TableToggle>
+              <Table head={['Month', 'Invoiced', 'Collected']} rows={c.months.map((m) => [m.month, formatMoney(m.invoiced, c.currency), formatMoney(m.collected, c.currency)])} />
+            </TableToggle>
           </div>
         ))}
       </Section>
@@ -82,17 +100,29 @@ function Sections({ from, to }: { from: string; to: string }) {
       <Section title="Money owed to you (today)" q={recv}>
         {recv.data && recv.data.currencies.length === 0 && <Empty>Nothing outstanding.</Empty>}
         {recv.data?.currencies.map((c) => (
-          <Table key={c.currency}
+          <div key={c.currency} className="space-y-3">
+          <div className="rounded-[10px] border border-line bg-surface p-4">
+            <BarList title={`${formatMoney(c.outstanding, c.currency)} outstanding on ${c.invoices} invoice${c.invoices === 1 ? '' : 's'}, by how late`}
+              rows={[['Not due yet', c.notDue], ['1–30 days late', c.days1To30], ['31–60 days late', c.days31To60], ['61–90 days late', c.days61To90], ['Over 90 days late', c.over90]]
+                .map(([label, value]) => ({ label: label as string, value: value as number, display: formatMoney(value as number, c.currency) }))} />
+          </div>
+          <TableToggle><Table
             head={['Currency', 'Invoices', 'Outstanding', 'Not due', '1–30 days late', '31–60', '61–90', 'Over 90']}
-            rows={[[c.currency, String(c.invoices), formatMoney(c.outstanding, c.currency), formatMoney(c.notDue, c.currency), formatMoney(c.days1To30, c.currency), formatMoney(c.days31To60, c.currency), formatMoney(c.days61To90, c.currency), formatMoney(c.over90, c.currency)]]} />
+            rows={[[c.currency, String(c.invoices), formatMoney(c.outstanding, c.currency), formatMoney(c.notDue, c.currency), formatMoney(c.days1To30, c.currency), formatMoney(c.days31To60, c.currency), formatMoney(c.days61To90, c.currency), formatMoney(c.over90, c.currency)]]} /></TableToggle>
+          </div>
         ))}
       </Section>
 
       <Section title="Technicians" q={techs}>
         {techs.data && techs.data.technicians.length === 0 && <Empty>No technician activity in this period.</Empty>}
         {techs.data && techs.data.technicians.length > 0 && (
+          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="rounded-[10px] border border-line bg-surface p-4">
+            <BarList title="Jobs completed" rows={techs.data.technicians.map((t) => ({ label: t.name, value: t.jobsCompleted, display: String(t.jobsCompleted) }))} />
+          </div>
           <Table head={['Technician', 'Jobs completed', 'Avg time on site', 'Declined', 'Active now']}
             rows={techs.data.technicians.map((t) => [t.name + (t.status !== 'ACTIVE' ? ' (disabled)' : ''), String(t.jobsCompleted), hours(t.avgHoursOnSite), String(t.declined), String(t.activeJobsNow)])} />
+          </div>
         )}
       </Section>
 
@@ -115,7 +145,7 @@ function Section({ title, q, children }: { title: string; q: { isPending: boolea
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-semibold">{title}</h2>
-      {q.isPending && <p className="text-sm text-fg-2">Loading…</p>}
+      {q.isPending && <LoadingRows rows={2} />}
       {q.isError && <Alert tone="error">{toProblem(q.error).detail}</Alert>}
       {children}
     </section>
@@ -124,15 +154,25 @@ function Section({ title, q, children }: { title: string; q: { isPending: boolea
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-lg border border-line bg-surface p-4">
+    <div className="h-full rounded-[10px] border border-line bg-surface p-4 transition-colors hover:border-line-strong">
       <div className="text-xs font-semibold uppercase tracking-wide text-fg-2">{label}</div>
-      <div className="mt-1 text-2xl font-bold tabular-nums">{value}</div>
+      <div className="mt-1 font-display text-2xl font-bold tabular-nums">{value}</div>
       {hint && <div className="text-xs text-fg-2">{hint}</div>}
     </div>
   )
 }
 
-const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-lg border border-dashed border-line-strong p-4 text-center text-sm text-fg-2">{children}</p>
+/** Charts first (summary before detail); the exact numbers stay one click away for reading or copying. */
+function TableToggle({ children }: { children: ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="cursor-pointer text-sm font-medium text-primary">Show as table</summary>
+      <div className="mt-2">{children}</div>
+    </details>
+  )
+}
+
+const Empty = ({ children }: { children: ReactNode }) => <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-4 py-6 text-center text-sm text-fg-2">{children}</p>
 
 function Table({ head, rows }: { head: string[]; rows: string[][] }) {
   return (

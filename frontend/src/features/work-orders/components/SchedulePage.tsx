@@ -7,6 +7,7 @@ import { useTimeZone } from '@/shared/auth/useTimeZone'
 import { useActiveTechnicians } from '@/shared/pickers/data'
 import { addDays, formatDay, formatTime, mondayOf, todayIn, utcToZonedLocal, zonedToUtcIso } from '@/shared/time'
 import { Alert, Button } from '@/shared/ui/forms'
+import { LoadingRows } from '@/shared/ui/Skeleton'
 
 const UNASSIGNED = ''
 
@@ -60,9 +61,9 @@ export function SchedulePage() {
         </div>
       </div>
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {entries && rows.size === 0 && (
-        <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No technicians and no visits this week.</p>
+        <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No technicians and no visits this week.</p>
       )}
       {entries && rows.size > 0 && (
         <div className="overflow-x-auto rounded-lg border border-line bg-surface">

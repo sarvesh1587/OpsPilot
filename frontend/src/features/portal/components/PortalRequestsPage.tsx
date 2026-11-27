@@ -8,6 +8,7 @@ import { priorityOptions, type Priority } from '@/shared/pickers/data'
 import { formatDateTime, todayIn } from '@/shared/time'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
+import { LoadingRows, LoadingPage } from '@/shared/ui/Skeleton'
 
 /** Customer words for the request states. */
 const requestStatusText: Record<string, string> = {
@@ -39,9 +40,9 @@ export function PortalRequestsPage() {
         onChange={(v) => { setStatus(v); setPage(0) }}
         options={[{ value: '', label: 'All' }, { value: 'SUBMITTED', label: 'Waiting for review' }, { value: 'APPROVED', label: 'Approved' }, { value: 'REJECTED', label: 'Not accepted' }, { value: 'CANCELLED', label: 'Cancelled' }]}
       />
-      {isPending && <p className="text-fg-2">Loading…</p>}
+      {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-lg border border-dashed border-line-strong p-6 text-center text-fg-2">No requests yet.</p>}
+      {data && data.content.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No requests yet.</p>}
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((r) => (
           <li key={r.id}>
@@ -116,7 +117,7 @@ export function PortalRequestPage() {
   const tz = useTimeZone()
   const { data: r, isPending, isError, error } = useMyRequest(id)
   const cancel = useCancelMyRequest()
-  if (isPending) return <p className="text-fg-2">Loading…</p>
+  if (isPending) return <LoadingPage />
   if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'Request not found.' : toProblem(error).detail}</Alert>
   return (
     <div className="max-w-2xl space-y-4">
