@@ -294,8 +294,15 @@ link can't be used twice at the same moment. `email_outbox.kind` now also allows
 `tenants.address` (300), `tenants.tax_id` (30, GSTIN), `tenants.invoice_note` (1000, bank details and terms) and
 `customers.tax_id` (30). All nullable.
 
+### 3.19 work_order_attachments (V18, Milestone 37, D-078)
+`id`, `tenant_id`, `work_order_id` (FK `(tenant_id, work_order_id)` -> work_orders, cascade), `kind`
+(`PHOTO`/`FILE`/`SIGNATURE`), `file_name` (200, display only), `content_type` (detected from the bytes),
+`size_bytes` (> 0; the service caps it at 10 MB), `sha256`, `storage_key` (unique, where the bytes are in `FileStorage`), `signed_by_name`
+(150, set exactly when `kind = SIGNATURE`), `uploaded_by`, `created_at`. Index `(tenant_id, work_order_id,
+created_at)`; a partial unique index allows one signature per job.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16)
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16, V16-V18 in 3.17-3.19)
 
 ```sql
 CREATE TABLE tenants (

@@ -27,6 +27,12 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  servlet:
+    multipart:
+      # job photos, files and signatures (D-078); AttachmentService enforces the 10 MB per file rule itself too
+      max-file-size: 10MB
+      max-request-size: 11MB
+
 server:
   port: ${SERVER_PORT:8080}
 
@@ -62,6 +68,9 @@ opspilot:
     worker:
       enabled: true
       interval: 10s
+  storage:
+    # Folder for uploaded job photos, files and signatures (D-078). Must survive restarts and deploys.
+    dir: ${OPSPILOT_STORAGE_DIR}
   bootstrap:
     # Optional: creates the first SUPER_ADMIN on startup if it doesn't exist (see SuperAdminBootstrap)
     super-admin:

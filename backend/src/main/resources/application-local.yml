@@ -15,3 +15,6 @@ opspilot:
   rate-limit:
     # The browser tests and the demo seed script log in many times a minute from 127.0.0.1 (D-074).
     auth-per-minute: 300
+  storage:
+    # repo-root data/ folder (git-ignored); OPSPILOT_STORAGE_DIR in .env wins
+    dir: ${OPSPILOT_STORAGE_DIR:../data/uploads}

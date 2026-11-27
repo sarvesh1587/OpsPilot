@@ -23,3 +23,6 @@ jar.txt
 frontend/e2e/.org
 frontend/test-results/
 frontend/playwright-report/
+
+# Uploaded files in local development (D-078)
+data/

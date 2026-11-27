@@ -1,6 +1,7 @@
 import { ArrowLeft, MapPin, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { JobAttachments } from '@/features/attachments/JobAttachments'
 import { useWarehouses, useStock } from '@/features/inventory/api/inventory'
 import { useJobAction, useMyJob, useMyJobParts, usePartsChange, type Job } from '@/features/technician/api/technician'
 import { actionErrorMessage, toProblem } from '@/shared/api/problem'
@@ -81,6 +82,15 @@ export function MyJobPage() {
       </section>
 
       {accepted && (job.status === 'IN_PROGRESS' || job.status === 'COMPLETED') && <PartsSection job={job} editable={working} onUse={() => setDialog('use')} onReturn={() => setDialog('return')} />}
+
+      {accepted && (
+        <JobAttachments
+          workOrderId={job.id}
+          canAddPhotos={job.status !== 'CANCELLED'}
+          canAddFiles={false}
+          canSign={job.status === 'IN_PROGRESS' || job.status === 'COMPLETED'}
+        />
+      )}
 
       {/* Main action sits at the bottom of the screen, where a thumb reaches on a phone. */}
       <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t border-line bg-surface/95 p-3 backdrop-blur md:bottom-0 md:left-60 lg:static lg:border-0 lg:bg-transparent lg:p-0">

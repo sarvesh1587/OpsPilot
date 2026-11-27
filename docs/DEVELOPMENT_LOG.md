@@ -830,3 +830,23 @@ toasts, reports have charts, and accessibility is tested on every run.
 - Frontend: `tsc`, `oxlint` clean; `vitest` 66 passed (3 new); browser tests 21 passed (new: admin sets the GSTIN and
   it shows on the printed invoice; customers CSV downloads with the right name and content; Organization page passes
   the accessibility check).
+
+## 2026-11-27: Milestone 37, job photos, files and customer signature
+
+**Done**
+- V18 `work_order_attachments`; bytes in `FileStorage` (`LocalFileStorage`, folder from `OPSPILOT_STORAGE_DIR`,
+  Docker volume `opspilot-uploads`); type from magic bytes, 10 MB limit, safe download headers (D-078).
+- `AttachmentService` holds every rule (office / technician on the job / customer of the job, else 404).
+- One attachments panel used on three screens: office job page (photos, PDF files, signature), technician job screen
+  (photos shrunk to 1600 px in the browser, signature pad with signer name), customer visit page (photos and
+  signature only).
+- Known gap written down: AWS Fargate has no persistent disk; S3 storage needed before uploads are used there.
+
+**Verified**
+- Backend: 192 tests passed (9 new: photo stored and served with nosniff/inline, other organization / other
+  technician / other customer get 404 on list, content, delete and upload, customers never see office files and
+  can't upload, HTML renamed .jpg refused and a mislabelled PNG stored as PNG, over 10 MB refused, signature only
+  after start and replacing the old one with its file removed, technician delete rules, cancelled job, file name
+  cleaning). A real 12 MB upload to the running server returns 413.
+- Frontend: `tsc`, `oxlint` clean; `vitest` 71 passed (5 new); browser tests 22 passed (new: Tara adds a photo and
+  takes Meera's signature on her phone screen, Ravi attaches a PDF, Meera sees the photo and signature but not the PDF).

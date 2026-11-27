@@ -10,3 +10,6 @@ opspilot:
     worker:
       # tests call EmailDispatcher.dispatchDue() themselves, so no background thread races them
       enabled: false
+  storage:
+    # throwaway folder; tests never read files written by an earlier run
+    dir: ${java.io.tmpdir}/opspilot-test-uploads

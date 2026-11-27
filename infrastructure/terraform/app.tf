@@ -88,6 +88,9 @@ resource "aws_ecs_task_definition" "backend" {
       { name = "DB_USERNAME", value = aws_db_instance.main.username },
       { name = "OPSPILOT_APP_URL", value = var.app_url },
       { name = "OPSPILOT_MAIL_MODE", value = "log" },
+      # KNOWN GAP (D-078): Fargate task disk is thrown away on every restart/deploy, so uploads are lost there.
+      # Before real customers use uploads on AWS, add an S3 implementation of FileStorage (or mount EFS here).
+      { name = "OPSPILOT_STORAGE_DIR", value = "/data/uploads" },
       # safe here: the tasks accept traffic only from the load balancer, which overwrites X-Forwarded-* (D-048)
       { name = "SERVER_FORWARD_HEADERS_STRATEGY", value = "framework" },
     ]

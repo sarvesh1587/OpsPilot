@@ -655,3 +655,28 @@ Customers (section 7) have a new optional field `taxId` (max 30, stored upper-ca
 `GET /api/v1/exports/{name}.csv` (ADMIN, MANAGER), `name` = `customers`, `work-orders`, `invoices` or `stock`.
 `200 text/csv;charset=UTF-8` with `Content-Disposition: attachment; filename="<org>-<name>-<date>.csv"`, UTF-8 BOM,
 CRLF line ends. Unknown name -> `404`; other roles -> `403`.
+
+## 18. Job photos, files and signatures (Live since Milestone 37)
+
+One path family for every organization role; `AttachmentService` decides what each caller may do (D-078). A job the
+caller may not see, an attachment of another job or organization, or an office file asked for by a customer -> `404`.
+
+`GET /api/v1/work-orders/{id}/attachments` -> `[{ id, kind, fileName, contentType, sizeBytes, signedByName,
+uploadedBy, uploadedByName, createdAt, canDelete }]`, oldest first. Customers get no `FILE` rows and no
+`uploadedByName`.
+
+`POST /api/v1/work-orders/{id}/attachments` (`multipart/form-data`: `file`, `kind` = `PHOTO` | `FILE` | `SIGNATURE`,
+`signedByName` for a signature) -> `201` with the row.
+- Office (ADMIN, MANAGER): all kinds. Technician on the job (pending or accepted): `PHOTO`, and `SIGNATURE` once the
+  job is started. Customers: `404`.
+- `400`: empty, over 10 MB, a type that is not JPEG/PNG/WebP (or PDF for `FILE`) judged from the bytes, a photo or
+  signature that is not a picture, missing/too long signer name. Over the servlet limit -> `413`.
+- `422`: cancelled job, technician sending `FILE`, signature before the job is started, more than 30 photos and files.
+- A second `SIGNATURE` replaces the first.
+
+`GET /api/v1/work-orders/{id}/attachments/{attachmentId}/content` -> the bytes with the detected `Content-Type`,
+`Content-Disposition: inline` for pictures and `attachment` otherwise, `X-Content-Type-Options: nosniff`,
+`Content-Security-Policy: default-src 'none'; sandbox`, `Cache-Control: no-store`.
+
+`DELETE /api/v1/work-orders/{id}/attachments/{attachmentId}` -> `204`. Office: anything. Technician: only their own
+photo while the job is open or in progress (else `422`). The file is removed from storage after the commit.

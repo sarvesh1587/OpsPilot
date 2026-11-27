@@ -16,7 +16,8 @@ RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q package -DskipTests \
 
 FROM eclipse-temurin:21-jre-alpine
 # never run as root inside the container
-RUN addgroup -S opspilot && adduser -S -G opspilot opspilot
+RUN addgroup -S opspilot && adduser -S -G opspilot opspilot \
+ && mkdir -p /data/uploads && chown -R opspilot:opspilot /data
 WORKDIR /app
 # layers ordered from "changes rarely" to "changes every commit", so a code change re-uploads only the last layer
 COPY --from=build --chown=opspilot:opspilot /extracted/dependencies/ ./
@@ -25,6 +26,7 @@ COPY --from=build --chown=opspilot:opspilot /extracted/snapshot-dependencies/ ./
 COPY --from=build --chown=opspilot:opspilot /extracted/application/ ./
 USER opspilot
 ENV SPRING_PROFILES_ACTIVE=prod \
+    OPSPILOT_STORAGE_DIR=/data/uploads \
     JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 # 8080 = API (behind the load balancer), 8081 = actuator/metrics (internal only)
 EXPOSE 8080 8081

@@ -17,6 +17,7 @@ import { useTimeZone } from '@/shared/auth/useTimeZone'
 import { priorityOptions, type Priority } from '@/shared/pickers/data'
 import { TechnicianChecklist } from '@/shared/pickers/pickers'
 import { formatDateTime, utcToZonedLocal, zonedToUtcIso } from '@/shared/time'
+import { JobAttachments } from '@/features/attachments/JobAttachments'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { LoadingPage } from '@/shared/ui/Skeleton'
@@ -146,6 +147,13 @@ export function WorkOrderDetailPage() {
           </ul>
         )}
       </section>
+
+      <JobAttachments
+        workOrderId={wo.id}
+        canAddPhotos={wo.status !== 'CANCELLED'}
+        canAddFiles={wo.status !== 'CANCELLED'}
+        canSign={wo.status === 'IN_PROGRESS' || wo.status === 'COMPLETED'}
+      />
 
       {dialog === 'edit' && <EditDialog wo={wo} onClose={() => setDialog(null)} />}
       {dialog === 'assign' && <AssignDialog wo={wo} onClose={() => setDialog(null)} />}

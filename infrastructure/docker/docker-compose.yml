@@ -51,6 +51,9 @@ services:
       OPSPILOT_MAIL_MODE: ${OPSPILOT_MAIL_MODE:-log}
       OPSPILOT_BOOTSTRAP_SUPER_ADMIN_EMAIL: ${OPSPILOT_BOOTSTRAP_SUPER_ADMIN_EMAIL:-}
       OPSPILOT_BOOTSTRAP_SUPER_ADMIN_PASSWORD: ${OPSPILOT_BOOTSTRAP_SUPER_ADMIN_PASSWORD:-}
+    volumes:
+      # job photos, files and signatures (D-078); survives "down", deleted only with "down -v"
+      - opspilot-uploads:/data/uploads
     ports:
       # only the API port is published; 8081 (metrics) stays inside the compose network for Prometheus
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
@@ -86,5 +89,6 @@ services:
 
 volumes:
   opspilot-postgres-data:
+  opspilot-uploads:
   opspilot-prometheus-data:
   opspilot-grafana-data:

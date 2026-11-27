@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { JobAttachments } from '@/features/attachments/JobAttachments'
 import { useMyVisit, useMyVisits } from '@/features/portal/api/portal'
 import { toProblem } from '@/shared/api/problem'
 import { useTimeZone } from '@/shared/auth/useTimeZone'
@@ -85,6 +86,7 @@ export function PortalVisitPage() {
         <div><dt className="text-xs font-semibold uppercase text-fg-2">Equipment</dt><dd>{j.asset?.name ?? 'Not specified'}</dd></div>
         {j.startedAt && <div><dt className="text-xs font-semibold uppercase text-fg-2">Work started</dt><dd>{formatDateTime(j.startedAt, tz)}</dd></div>}
       </dl>
+      {j.status !== 'OPEN' && <JobAttachments workOrderId={j.id} canAddPhotos={false} canAddFiles={false} canSign={false} customerView />}
     </div>
   )
 }

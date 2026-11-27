@@ -786,3 +786,26 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 - CSV injection: a cell that starts with `=`, `+`, `-`, `@`, tab or carriage return gets a leading apostrophe, so a
   customer named `=HYPERLINK(...)` can't run a formula on the office computer. Numbers are left as numbers.
 - Times are in the organization's time zone; money is plain numbers so the spreadsheet can add them up.
+
+### D-078 Job photos, files and signatures: bytes on disk behind one interface, rules in one service
+- One table `work_order_attachments` (V18) for three kinds: `PHOTO` (staff), `FILE` (office documents, e.g. a quote
+  PDF) and `SIGNATURE` (the customer signs on the technician's phone, with their printed name). The row holds the
+  name, detected type, size, SHA-256 and a storage key; the bytes live outside the database.
+- Storage is the `FileStorage` interface with one implementation today, `LocalFileStorage` (a folder from
+  `OPSPILOT_STORAGE_DIR`; local default `<repo>/data/uploads`, a named volume in Docker Compose). An S3
+  implementation can replace it without touching the rules. **Known gap:** the Terraform/Fargate setup has no
+  persistent disk, so uploads there would be lost on every deploy; add S3 (or EFS) before real customers use uploads
+  on AWS.
+- The storage key is `<tenant>/<job>/<attachment id>.<ext>`, made by the server. The user's file name is only shown,
+  never used for the path, and the storage checks every resolved path stays inside the root folder.
+- The type comes from the file's first bytes (JPEG, PNG, WebP, PDF), never from the name or the browser's header:
+  an HTML page renamed `cat.jpg` is refused. Photos and signatures must be pictures. Max 10 MB per file (also the
+  servlet limit), 30 photos and files per job, one signature per job (signing again replaces it).
+- Downloads are sent with `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox` and `no-store`;
+  pictures inline, anything else as a download, so an uploaded file can never run as a page on our domain.
+- Who may do what lives in `AttachmentService`, not in URL rules: office sees and deletes everything; a technician
+  only on a job they are on (pending or accepted), adds photos, deletes only their own photos while the job is open,
+  and takes the signature once work has started; a customer login sees photos and the signature of its own company's
+  jobs, never office files, and can't upload. Everything else is `404`, like a job that does not exist.
+- The browser shrinks photos to 1600 px (JPEG) before upload, so a 6 MB phone photo goes up as a few hundred KB.
+  Pictures are fetched through the API client as blobs (the access token can't go on an `<img src>`).
