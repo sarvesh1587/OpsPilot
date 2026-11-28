@@ -186,6 +186,9 @@ public class InvoiceService {
     public InvoiceViews.Detail recordPayment(UUID id, InvoiceRequests.Payment r) {
         CurrentUser me = currentUserProvider.require();
         UUID tenantId = me.requireTenantId();
+        if (r.method() == PaymentMethod.ONLINE) {
+            throw new InvalidRequestException("ONLINE payments are recorded by the online payment itself, not by hand");
+        }
         if (r.receivedOn().isAfter(today().plusDays(1))) { // +1: the organization may be ahead of UTC
             throw new InvalidRequestException("receivedOn can't be in the future");
         }

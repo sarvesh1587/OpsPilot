@@ -10,6 +10,7 @@ import { Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { InvoiceLines } from '@/features/billing/components/InvoiceLines'
 import { LoadingRows, LoadingPage } from '@/shared/ui/Skeleton'
 import { billingTabs, PortalTabs } from './PortalTabs'
+import { PayOnlineButton } from '@/features/payments/PayOnlineButton'
 import { t } from '@/shared/i18n/i18n'
 
 export function PortalInvoicesPage() {
@@ -86,7 +87,7 @@ export function PortalInvoicePage() {
           {inv.payments.map((p, i) => (
             <li key={i} className="flex justify-between gap-3">
               <span>
-                {p.receivedOn} · {p.method.replace('_', ' ').toLowerCase()} {p.reference && `(${p.reference})`}
+                {p.receivedOn} · {p.method === 'ONLINE' ? t('paid online') : p.method.replace('_', ' ').toLowerCase()} {p.reference && `(${p.reference})`}
               </span>
               <span>{m(p.amount)}</span>
             </li>
@@ -96,6 +97,9 @@ export function PortalInvoicePage() {
           <span>{t('Still to pay')}</span>
           <span>{m(inv.balanceDue)}</span>
         </p>
+        {(inv.status === 'ISSUED' || inv.status === 'PARTIALLY_PAID') && (
+          <div className="mt-3"><PayOnlineButton invoiceId={inv.id} balanceDue={inv.balanceDue} currency={inv.currency} /></div>
+        )}
       </section>
       {inv.notes && <p className="whitespace-pre-line text-sm text-fg-2">{inv.notes}</p>}
     </div>

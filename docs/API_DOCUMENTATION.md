@@ -57,6 +57,7 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | POST | `/api/v1/auth/logout` | Refresh cookie (optional) | Section 3 |
 | GET | `/api/v1/auth/me` | Bearer token | Section 3 |
 | PUT | `/api/v1/auth/me/language` | Bearer token | Section 21 |
+| GET/POST | `/api/v1/portal/online-payments`, `/api/v1/portal/invoices/{id}/online-payment[/confirm]`, `/api/v1/webhooks/razorpay` | CUSTOMER; webhook public + HMAC | Section 23 |
 | GET | `/api/v1/map`, `/api/v1/technician/route`; PUT/GET/DELETE `/api/v1/technician/location` | Bearer (see section 22) | Section 22 |
 | POST | `/api/v1/invitations/accept` | Public (token in body) | Section 5 |
 | POST/GET/PATCH | `/api/v1/platform/tenants...` | Bearer, SUPER_ADMIN | Section 4 |
@@ -746,3 +747,15 @@ Customers now carry `latitude` and `longitude` (null until pinned).
 - `PUT /api/v1/technician/location` (TECHNICIAN) `{ latitude, longitude, accuracyMeters? (0..100000) }` ->
   `{ sharing: true, recordedAt }` (server time). Replaces the previous position; nothing else is kept.
 - `GET /api/v1/technician/location` -> `{ sharing, recordedAt }`; `DELETE` -> `204`, the position is deleted.
+
+## 23. Online invoice payment, Razorpay TEST mode (Live since Milestone 41)
+
+- `GET /api/v1/portal/online-payments` (CUSTOMER) -> `{ enabled, testMode: true }`.
+- `POST /api/v1/portal/invoices/{id}/online-payment` (CUSTOMER, own invoice else `404`) -> `{ keyId, orderId, amount
+  (paise), currency: "INR", invoiceReference, customerName, email, phone }`. Off, nothing to pay or not INR -> `422`;
+  Razorpay unreachable or refusing -> `502 PAYMENT_PROVIDER_UNAVAILABLE`. The key secret is never returned.
+- `POST /api/v1/portal/invoices/{id}/online-payment/confirm` `{ orderId, paymentId, signature }` -> `{ status: PAID |
+  REVIEW, invoiceReference }`. Wrong signature -> `400 PAYMENT_SIGNATURE_INVALID`. Repeating it returns the same answer.
+- `POST /api/v1/webhooks/razorpay` (no login; header `X-Razorpay-Signature` = HMAC-SHA256 of the raw body with the
+  webhook secret, else `400`). Handles `payment.captured` and `order.paid`; others answer `{result: "ignored ..."}`.
+- Manual `POST /api/v1/invoices/{id}/payments` with method `ONLINE` -> `400`.

@@ -877,3 +877,21 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   The map is always an extra: the same jobs, stops and technicians are listed as text (accessibility, slow phones).
 - Tenant isolation as everywhere: tenant and user come from the token; another organization's customer is 404 and
   its map is simply empty of our data (tested).
+
+### D-082 Customers pay invoices online through Razorpay, TEST mode only
+- Standard Razorpay checkout: the server creates an order for the balance due (`POST /v1/orders`, amount in
+  paise), the browser opens Razorpay's own payment window (card/UPI details never touch OpsPilot), and returns
+  `payment_id` + `signature`. The server checks `HMAC-SHA256(order_id|payment_id, key secret)` in constant time.
+- A webhook (`POST /api/v1/webhooks/razorpay`, public, HMAC of the raw body with the webhook secret) records the
+  payment too, in case the customer closed the page. Both paths end in one `settle` that locks our order row and the
+  invoice row, so the money is recorded **exactly once**. The organization and invoice come from our own
+  `online_payments` row (found by order id), never from the browser or the webhook body. Webhook amount must equal
+  the order amount.
+- If the invoice no longer has that much to pay (office recorded cash meanwhile), the payment is **not** forced onto
+  the invoice: status REVIEW and an office notification to refund or adjust.
+- Keys only from environment variables (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`). Empty =
+  feature off and the button hidden. A live key (`rzp_live_`) is refused at start-up: this build can't take real money.
+- New payment method `ONLINE`, which the office can't type in by hand. INR invoices only.
+- **Known gaps:** one Razorpay account for the whole platform (fine for test mode); a real product needs each
+  organization's own account (Razorpay Route or per-organization keys stored encrypted). No refunds from OpsPilot.
+  The live check against Razorpay's test servers needs the owner's test keys; it has not been run yet.

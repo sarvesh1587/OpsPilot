@@ -115,6 +115,18 @@ class NotificationListeners {
                         "/quotes/" + e.quoteId()));
     }
 
+    @EventListener
+    void on(com.opspilot.billing.OnlinePaymentService.OnlinePaymentReceived e) {
+        notifications.toOffice(e.tenantId(), e.recorded()
+                ? new Message(NotificationType.ONLINE_PAYMENT_RECEIVED, e.reference() + " paid online",
+                        "INR " + plain(e.amount()) + " received online for " + e.reference() + " and recorded on the invoice.",
+                        "/invoices/" + e.invoiceId())
+                : new Message(NotificationType.ONLINE_PAYMENT_REVIEW, e.reference() + ": online payment to check",
+                        "INR " + plain(e.amount()) + " arrived online for " + e.reference() + ", but the invoice no longer had that much "
+                                + "to pay (another payment was recorded first). It is NOT on the invoice: check it in Razorpay and refund or adjust.",
+                        "/invoices/" + e.invoiceId()));
+    }
+
     private static String plain(BigDecimal d) {
         return d.stripTrailingZeros().toPlainString();
     }

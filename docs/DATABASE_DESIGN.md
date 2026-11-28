@@ -326,8 +326,15 @@ created_at)`; a partial unique index allows one signature per job.
   `longitude`, `accuracy_m` (>= 0), `recorded_at` (server time). Composite FK to `users (tenant_id, id)`, cascade
   delete. The row is deleted when the technician stops sharing.
 
+### 3.23 Online payments (V22, Milestone 41, D-082)
+- `invoice_payments.method` CHECK now also allows `ONLINE`.
+- `online_payments`: one row per Razorpay order: `provider_order_id` (unique per provider), `provider_payment_id`
+  (unique, set when paid), `amount` > 0, `currency`, `status` CREATED/PAID/REVIEW (payment id and `paid_at` exactly
+  when not CREATED), `created_by` (the customer login; also "recorded by" on the invoice payment). Composite FKs to the
+  invoice and user.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16, V16-V19 in 3.17-3.20, V20 in 3.21, V21 in 3.22)
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16, V16-V19 in 3.17-3.20, V20 in 3.21, V21 in 3.22, V22 in 3.23)
 
 ```sql
 CREATE TABLE tenants (

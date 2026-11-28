@@ -46,6 +46,7 @@ The next milestone starts only when the current one works and has been reviewed.
 | 38 | Quotes approved in the portal, AMC contracts with automatic visit jobs | **Done** (2026-11-28) |
 | 39 | Hindi and English, chosen per user (technician app, customer portal, menus, sign-in) | **Done** (2026-11-28) |
 | 40 | Map: site pins, live technician location (only while shared), office day map, technician day route | **Done** (2026-11-28) |
+| 41 | Customers pay invoices online, Razorpay TEST mode (order, signature check, webhook) | **Done** (2026-11-28); live check with real test keys waiting for the owner |
 | next | Polish from real use; deploy (needs your go-ahead: AWS account, real email) | Waiting |
 | 16 | AWS deployment with Terraform | **Done as code** (2026-11-26): validated + offline tests; **not applied** (needs an AWS account and your go-ahead) |
 

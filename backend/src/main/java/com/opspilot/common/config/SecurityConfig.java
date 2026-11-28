@@ -79,6 +79,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/invitations/accept").permitAll()
                         .requestMatchers("/api/v1/auth/password-reset", "/api/v1/auth/password-reset/confirm").permitAll()
                         .requestMatchers("/api/v1/signup", "/api/v1/signup/**").permitAll()
+                        // Razorpay calls this; it proves itself with an HMAC signature, not a login (D-082)
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/webhooks/razorpay").permitAll()
                         .requestMatchers("/error").permitAll()
                         // platform area: SUPER_ADMIN only
                         .requestMatchers("/api/v1/platform/**").hasRole("SUPER_ADMIN")

@@ -348,6 +348,15 @@ export const hi: Record<string, string> = {
   'Could not get your location. Try again outside or near a window.': 'आपकी लोकेशन नहीं मिल पाई। बाहर या खिड़की के पास जाकर फिर कोशिश करें।',
   Map: 'नक्शा',
 
+  // online payment (M41)
+  'Pay {amount} online': '{amount} ऑनलाइन भरें',
+  'Test mode: no real money is taken.': 'टेस्ट मोड: असली पैसा नहीं कटेगा।',
+  'Thank you. Your payment is received and the invoice is updated.': 'धन्यवाद। आपका भुगतान मिल गया और इनवॉइस अपडेट हो गया।',
+  'Your payment is received. The office will check it and update the invoice.': 'आपका भुगतान मिल गया। ऑफ़िस इसे जाँचकर इनवॉइस अपडेट करेगा।',
+  'The payment window could not open. Check your connection and try again.': 'भुगतान की विंडो नहीं खुली। इंटरनेट देखें और फिर कोशिश करें।',
+  'The payment did not go through: {reason}': 'भुगतान नहीं हुआ: {reason}',
+  'paid online': 'ऑनलाइन भुगतान',
+
   // notifications
   'Unread only': 'सिर्फ़ बिना पढ़ी',
   'Mark all as read': 'सब पढ़ी हुई करें',

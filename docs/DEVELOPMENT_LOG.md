@@ -912,3 +912,21 @@ toasts, reports have charts, and accessibility is tested on every run.
 - Frontend: `tsc`, `oxlint` clean; `vitest` 86 passed (7 new); browser tests 27 passed (new: Tara's route on her
   phone with directions and her shared location; Ravi sees the job and Tara on the map and pins the cafe; map and
   route pages added to the accessibility checks). Map tiles are blocked in tests, so tile loading itself is not tested.
+
+## 2026-11-28: Milestone 41, online invoice payment (Razorpay TEST mode)
+
+**Done**
+- V22 `online_payments` + method ONLINE; `RazorpayGateway` (only class talking to Razorpay, test keys only),
+  `OnlinePaymentService` (order, checkout confirm, webhook, settle once), office notifications (D-082).
+- Portal invoice: "Pay ₹X online" with Razorpay's checkout, test-mode note, Hindi texts. Office sees ONLINE payments.
+- `.env.example` lists the three Razorpay variables, empty.
+
+**Verified**
+- Backend: 215 tests passed (7 new, against a fake Razorpay HTTP server: full pay with Basic auth and paise, secret
+  never returned, recorded once across double confirm + webhook; forged and mismatched signatures, other customer
+  404, office 403, manual ONLINE 400; webhook alone, unknown order, wrong amount, ignored events; balance changed ->
+  REVIEW + notification; Razorpay down -> 502 and nothing stored; live key refused; HMAC known value).
+- Frontend: `tsc`, `oxlint` clean; `vitest` 89 passed (3 new, fake checkout: pays and confirms, closed window,
+  failed payment, hidden when off); browser tests 28 passed (new: no pay button without keys, forged webhook 400).
+- **Not verified:** a real call to Razorpay's test servers. It needs the owner's test keys, and this sandbox's network
+  currently blocks api.razorpay.com.

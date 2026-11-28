@@ -59,6 +59,15 @@ opspilot:
     enabled: ${OPSPILOT_RATE_LIMIT_ENABLED:true}
     auth-per-minute: 20
     api-per-minute: 600
+  payments:
+    razorpay:
+      # Online invoice payment in the customer portal (D-082). Empty key = switched off (button hidden).
+      # TEST MODE ONLY: a live key (rzp_live_...) is refused at start-up. Keys come from the environment, never the code.
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      # Dashboard > Webhooks > secret, for POST /api/v1/webhooks/razorpay. Empty = webhooks refused.
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+      base-url: ${RAZORPAY_BASE_URL:https://api.razorpay.com}
   # Public address of the frontend, used for links in emails (no trailing slash needed)
   app-url: ${OPSPILOT_APP_URL:http://localhost:5173}
   mail:

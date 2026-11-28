@@ -6,5 +6,7 @@ public enum PaymentMethod {
     UPI,
     CARD,
     CHEQUE,
-    OTHER
+    OTHER,
+    /** Paid by the customer through the portal (Razorpay), D-082 */
+    ONLINE
 }
