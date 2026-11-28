@@ -4,6 +4,7 @@ import { useSessionUser } from '@/shared/auth/AuthProvider'
 import { LoadingPage } from '@/shared/ui/Skeleton'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { useOrganization, useUpdateOrganization, type Organization } from './api'
+import { EmailSettingsCard } from './EmailSettingsCard'
 
 /** /app/settings/organization: the details printed on every invoice. ADMIN edits, MANAGER reads. */
 export function OrganizationPage() {
@@ -55,6 +56,7 @@ function OrganizationForm({ org }: { org: Organization }) {
         </fieldset>
         {canEdit && <Button type="submit" loading={save.isPending}>Save details</Button>}
       </form>
+      {canEdit && <EmailSettingsCard />}
     </div>
   )
 }

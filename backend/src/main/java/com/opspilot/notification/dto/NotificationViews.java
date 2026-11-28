@@ -23,4 +23,15 @@ public final class NotificationViews {
                               int attempts, Instant nextAttemptAt, String lastError, String sentVia, Instant sentAt,
                               Instant createdAt) {
     }
+
+    /** mode: "SMTP" (really sent) or "LOG" (only logged). */
+    public record MailSettings(String mode) {
+    }
+
+    /** to: optional; empty = the signed-in admin's own address. */
+    public record TestEmailRequest(@jakarta.validation.constraints.Email @jakarta.validation.constraints.Size(max = 254) String to) {
+    }
+
+    public record TestEmailResult(String mode, String sentTo) {
+    }
 }

@@ -71,9 +71,19 @@ opspilot:
   # Public address of the frontend, used for links in emails (no trailing slash needed)
   app-url: ${OPSPILOT_APP_URL:http://localhost:5173}
   mail:
-    # log = emails are only logged (masked address + subject), nothing is sent. smtp = real sending via SPRING_MAIL_*.
+    # log = emails are only logged (masked address + subject), nothing is sent. smtp = real sending (D-083).
     mode: ${OPSPILOT_MAIL_MODE:log}
-    from: ${OPSPILOT_MAIL_FROM:no-reply@opspilot.local}
+    # empty = the SMTP username (what Gmail needs anyway)
+    from: ${OPSPILOT_MAIL_FROM:}
+    from-name: ${OPSPILOT_MAIL_FROM_NAME:OpsPilot}
+    smtp:
+      # the older SPRING_MAIL_* names still work as a fallback
+      host: ${OPSPILOT_SMTP_HOST:${SPRING_MAIL_HOST:smtp.gmail.com}}
+      # 587 = STARTTLS (Gmail, Brevo), 465 = TLS from the start
+      port: ${OPSPILOT_SMTP_PORT:${SPRING_MAIL_PORT:587}}
+      username: ${OPSPILOT_SMTP_USERNAME:${SPRING_MAIL_USERNAME:}}
+      password: ${OPSPILOT_SMTP_PASSWORD:${SPRING_MAIL_PASSWORD:}}
+      starttls: ${OPSPILOT_SMTP_STARTTLS:true}
     worker:
       enabled: true
       interval: 10s
@@ -99,6 +109,10 @@ management:
         # prometheus is reachable ONLY on the management port (management.server.port, set in the prod profile);
         # SecurityConfig denies it everywhere else
         include: health,info,prometheus
+  health:
+    mail:
+      # a Gmail hiccup must not mark the whole app DOWN; failed emails are retried and listed in the outbox instead
+      enabled: false
   endpoint:
     health:
       # Component details (db, diskSpace) only for authorized users; anonymous sees just UP/DOWN

@@ -898,3 +898,26 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
 - **Known gaps:** one Razorpay account for the whole platform (fine for test mode); a real product needs each
   organization's own account (Razorpay Route or per-organization keys stored encrypted). No refunds from OpsPilot.
   The live check against Razorpay's test servers needs the owner's test keys; it has not been run yet.
+
+### D-083 Real email sending over SMTP, switched on from .env (Gmail App Password for the pilot)
+- `OPSPILOT_MAIL_MODE=log` stays the default: nothing leaves the machine until the owner turns it on.
+  `smtp` sends through any SMTP server; settings are `OPSPILOT_SMTP_HOST/PORT/USERNAME/PASSWORD` (+ optional
+  `OPSPILOT_MAIL_FROM`, `OPSPILOT_MAIL_FROM_NAME`). Recommended for the pilot: Gmail + App Password (free, about
+  500 emails a day, no domain needed). Brevo / Resend work the same way when a real domain exists.
+- Why new names: the old `SPRING_MAIL_*` lines only worked as real environment variables. Spring maps
+  `SPRING_MAIL_HOST` to `spring.mail.host` only for the OS environment, not for keys read from the `.env` file, so
+  on a laptop they were silently ignored. `${OPSPILOT_SMTP_HOST}` placeholders work from both. The old names stay as
+  a fallback.
+- OpsPilot builds its own `JavaMailSender` in smtp mode: STARTTLS required on 587 (the password is never sent in
+  plain text), TLS from the start on 465, 10-second timeouts so a slow server can't hold the email worker. Spaces in
+  a pasted Gmail App Password are removed. From defaults to the SMTP username (Gmail rewrites any other From).
+- Fail fast: smtp mode without username/password, or an unknown mode, stops start-up with a plain message.
+  The mode is case-insensitive.
+- `GET /api/v1/email-outbox/settings` and `POST /api/v1/email-outbox/test` (ADMIN): the Organization page shows
+  whether email is really sent and has a "Send me a test email" button. The test is sent right away (not via the
+  outbox) so a wrong password shows on screen ("use an App Password") instead of as a FAILED row later.
+- The mail health check is off: a Gmail hiccup must not mark the whole app DOWN; failures retry in the outbox.
+- **Known limits:** email links use `OPSPILOT_APP_URL` (default `http://localhost:5173`), so links only open on the
+  laptop running OpsPilot until it is deployed. Plain-text emails only. Gmail's daily limit (~500) is fine for a
+  pilot, not for a real product (use a domain + Brevo/SES/Resend, with SPF/DKIM).
+

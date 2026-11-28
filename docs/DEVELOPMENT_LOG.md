@@ -930,3 +930,22 @@ toasts, reports have charts, and accessibility is tested on every run.
   failed payment, hidden when off); browser tests 28 passed (new: no pay button without keys, forged webhook 400).
 - **Not verified:** a real call to Razorpay's test servers. It needs the owner's test keys, and this sandbox's network
   currently blocks api.razorpay.com.
+
+## 2026-11-28: Milestone 42, real email sending (SMTP, Gmail App Password)
+
+**Done**
+- `OPSPILOT_MAIL_MODE=smtp` + `OPSPILOT_SMTP_HOST/PORT/USERNAME/PASSWORD` now work from the `.env` file (the old
+  `SPRING_MAIL_*` lines were ignored there). Own `JavaMailSender`: STARTTLS required, 465 = TLS, 10 s timeouts,
+  App Password spaces removed, From = SMTP username with display name "OpsPilot". Fails fast when half-configured.
+  Default stays `log` (D-083).
+- Organization page (ADMIN): "Email sending" card says On/Off and sends a test email right away, to your own or a
+  typed address, with a plain explanation when the password is wrong.
+- `.env.example` and docker compose list the new variables; guide `localhost-demo/EMAIL-SETUP-HINGLISH.md`.
+
+**Verified**
+- Backend: 222 tests passed (+ 8 new: settings validation, and against a fake SMTP server: login with the pasted
+  App Password, From header, test email, typed address, invalid address 400, wrong password 422, invitation delivered
+  with its setup link and `sent_via=SMTP`).
+- Frontend: `tsc`, `oxlint` clean; `vitest` 95 passed (4 new). Browser tests 28 passed with the backend in smtp mode
+  reading its settings from `.env`: 17 real SMTP deliveries arrived at a local fake server.
+- **Not verified:** sending through Gmail itself. It needs the owner's App Password, which stays on the laptop.
