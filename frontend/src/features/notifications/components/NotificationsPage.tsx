@@ -4,6 +4,7 @@ import { useMarkAllRead, useMarkRead, useNotifications, type AppNotification } f
 import { toProblem } from '@/shared/api/problem'
 import { Alert, Button } from '@/shared/ui/forms'
 import { LoadingRows } from '@/shared/ui/Skeleton'
+import { t } from '@/shared/i18n/i18n'
 
 const time = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -24,7 +25,7 @@ export function NotificationsPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Notifications</h1>
+        <h1 className="text-2xl font-bold">{t('Notifications')}</h1>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-fg">
             <input
@@ -35,10 +36,10 @@ export function NotificationsPage() {
                 setPage(0)
               }}
             />
-            Unread only
+            {t('Unread only')}
           </label>
           <Button variant="ghost" onClick={() => markAll.mutate()} loading={markAll.isPending}>
-            Mark all as read
+            {t('Mark all as read')}
           </Button>
         </div>
       </div>
@@ -48,7 +49,7 @@ export function NotificationsPage() {
 
       {data && data.content.length === 0 && (
         <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">
-          {unreadOnly ? 'No unread notifications.' : 'No notifications yet.'}
+          {unreadOnly ? t('No unread notifications.') : t('No notifications yet.')}
         </p>
       )}
 
@@ -75,13 +76,13 @@ export function NotificationsPage() {
       {data && data.page.totalPages > 1 && (
         <div className="flex items-center justify-between text-sm">
           <Button variant="ghost" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-            Previous
+            {t('Previous')}
           </Button>
           <span className="text-fg-2">
             Page {data.page.number + 1} of {data.page.totalPages}
           </span>
           <Button variant="ghost" disabled={page + 1 >= data.page.totalPages} onClick={() => setPage((p) => p + 1)}>
-            Next
+            {t('Next')}
           </Button>
         </div>
       )}

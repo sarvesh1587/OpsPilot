@@ -56,6 +56,7 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | POST | `/api/v1/auth/refresh` | Refresh cookie | Section 3 |
 | POST | `/api/v1/auth/logout` | Refresh cookie (optional) | Section 3 |
 | GET | `/api/v1/auth/me` | Bearer token | Section 3 |
+| PUT | `/api/v1/auth/me/language` | Bearer token | Section 21 |
 | POST | `/api/v1/invitations/accept` | Public (token in body) | Section 5 |
 | POST/GET/PATCH | `/api/v1/platform/tenants...` | Bearer, SUPER_ADMIN | Section 4 |
 | POST/GET/PUT | `/api/v1/users...` | Bearer, ADMIN (reads: MANAGER too) | Section 6 |
@@ -722,3 +723,9 @@ Visit jobs are otherwise created by the server 7 days before they are due (`opsp
 "AMC visit n: <title>", with the covered equipment in the description and the contract's technician assigned.
 
 Customer login: `GET /api/v1/portal/contracts`, `GET /api/v1/portal/contracts/{id}` (own company only, else `404`).
+
+## 21. Screen language (Live since Milestone 39)
+
+- `PUT /api/v1/auth/me/language` `{ "language": "en" | "hi" }` (any signed-in user, for themselves only) -> the
+  current user's summary, now with `language`. Anything else -> `400`.
+- `GET /api/v1/auth/me` and the login response's `user` include `language` (default `en`).

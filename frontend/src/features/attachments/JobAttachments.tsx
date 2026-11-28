@@ -10,6 +10,7 @@ import { showToast } from '@/shared/ui/toast'
 import { fetchAttachment, useAttachmentBlob, useAttachments, useDeleteAttachment, useUploadAttachment, type Attachment } from './api'
 import { formatSize, shrinkPhoto } from './image'
 import { SignaturePad } from './SignaturePad'
+import { t } from '@/shared/i18n/i18n'
 
 const MAX_BYTES = 10 * 1024 * 1024
 const PHOTO_TYPES = 'image/jpeg,image/png,image/webp'
@@ -59,7 +60,7 @@ export function JobAttachments({ workOrderId, canAddPhotos, canAddFiles, canSign
     }
   }
 
-  const heading = customerView ? 'Photos and signature' : 'Photos and files'
+  const heading = customerView ? t('Photos and signature') : t('Photos and files')
   const nothing = data && data.length === 0
 
   return (
@@ -71,12 +72,12 @@ export function JobAttachments({ workOrderId, canAddPhotos, canAddFiles, canSign
         <div className="flex flex-wrap gap-1">
           {canAddFiles && (
             <Button variant="ghost" onClick={() => fileInput.current?.click()} disabled={busy > 0}>
-              <Paperclip className="h-4 w-4" aria-hidden /> Attach file
+              <Paperclip className="h-4 w-4" aria-hidden /> {t('Attach file')}
             </Button>
           )}
           {canAddPhotos && (
             <Button variant="ghost" onClick={() => photoInput.current?.click()} disabled={busy > 0}>
-              <Camera className="h-4 w-4" aria-hidden /> Add photo
+              <Camera className="h-4 w-4" aria-hidden /> {t('Add photo')}
             </Button>
           )}
         </div>
@@ -90,7 +91,7 @@ export function JobAttachments({ workOrderId, canAddPhotos, canAddFiles, canSign
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
       {nothing && !canSign && (
         <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-4 py-6 text-center text-sm text-fg-2">
-          {customerView ? 'No photos yet.' : canAddPhotos ? 'No photos yet. Before and after photos help the office and the customer.' : 'Nothing attached.'}
+          {customerView ? t('No photos yet.') : canAddPhotos ? t('No photos yet. Before and after photos help the office and the customer.') : t('Nothing attached.')}
         </p>
       )}
 
@@ -118,8 +119,8 @@ export function JobAttachments({ workOrderId, canAddPhotos, canAddFiles, canSign
 
       {viewing && <PhotoViewer workOrderId={workOrderId} a={viewing} onClose={() => setViewing(null)} />}
       {signing && (
-        <Dialog open onClose={() => setSigning(false)} title="Customer signature">
-          <p className="text-sm text-fg-2">Hand the phone to the customer. They sign to confirm the visit.</p>
+        <Dialog open onClose={() => setSigning(false)} title={t('Customer signature')}>
+          <p className="text-sm text-fg-2">{t('Hand the phone to the customer. They sign to confirm the visit.')}</p>
           {upload.isError && <Alert tone="error">{uploadError(upload.error)}</Alert>}
           <SignaturePad
             pending={upload.isPending}
@@ -134,7 +135,7 @@ export function JobAttachments({ workOrderId, canAddPhotos, canAddFiles, canSign
 }
 
 function uploadError(error: unknown) {
-  return toProblem(error).status === 413 ? 'The file is larger than 10 MB.' : actionErrorMessage(error)
+  return toProblem(error).status === 413 ? t('The file is larger than 10 MB.') : actionErrorMessage(error)
 }
 
 /** Shows a stored picture. The address is made from the downloaded bytes and released when the picture goes away. */
@@ -148,7 +149,7 @@ function Picture({ workOrderId, a, alt, className }: { workOrderId: string; a: A
     el.src = url
     return () => URL.revokeObjectURL(url)
   }, [data])
-  if (isError) return <span className="flex h-full w-full items-center justify-center p-2 text-center text-xs text-fg-2">Could not load</span>
+  if (isError) return <span className="flex h-full w-full items-center justify-center p-2 text-center text-xs text-fg-2">{t('Could not load')}</span>
   return <img ref={img} alt={alt} className={`${className ?? ''} ${data ? '' : 'animate-pulse bg-surface-2'}`} />
 }
 
@@ -183,16 +184,16 @@ function DeleteButton({ workOrderId, a, onDone }: { workOrderId: string; a: Atta
   if (!sure)
     return (
       <Button variant="ghost" className="text-danger-fg" onClick={() => setSure(true)}>
-        <Trash2 className="h-4 w-4" aria-hidden /> Remove
+        <Trash2 className="h-4 w-4" aria-hidden /> {t('Remove')}
       </Button>
     )
   return (
     <span className="inline-flex items-center gap-1">
       <Button variant="ghost" onClick={() => setSure(false)}>
-        Keep
+        {t('Keep')}
       </Button>
       <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate(a.id, { onSuccess: onDone, onError: (e) => showToast(actionErrorMessage(e), 'error') })}>
-        Yes, remove
+        {t('Yes, remove')}
       </Button>
     </span>
   )
@@ -224,7 +225,7 @@ function PhotoViewer({ workOrderId, a, onClose }: { workOrderId: string; a: Atta
       <div className="flex flex-wrap justify-end gap-2">
         <DeleteButton workOrderId={workOrderId} a={a} onDone={onClose} />
         <Button variant="secondary" onClick={() => void save(workOrderId, a)}>
-          <Download className="h-4 w-4" aria-hidden /> Download
+          <Download className="h-4 w-4" aria-hidden /> {t('Download')}
         </Button>
       </div>
     </Dialog>
@@ -246,11 +247,11 @@ function SignatureBlock({ workOrderId, signature, canSign, onSign }: { workOrder
           </p>
         </>
       ) : (
-        <p className="min-w-0 flex-1 text-sm text-fg-2">No customer signature yet.</p>
+        <p className="min-w-0 flex-1 text-sm text-fg-2">{t('No customer signature yet.')}</p>
       )}
       {canSign && (
         <Button variant={signature ? 'ghost' : 'secondary'} onClick={onSign}>
-          <PenLine className="h-4 w-4" aria-hidden /> {signature ? 'Sign again' : 'Take signature'}
+          <PenLine className="h-4 w-4" aria-hidden /> {signature ? t('Sign again') : t('Take signature')}
         </Button>
       )}
     </div>

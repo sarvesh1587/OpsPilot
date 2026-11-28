@@ -872,3 +872,22 @@ toasts, reports have charts, and accessibility is tested on every run.
 - Frontend: `tsc`, `oxlint` clean; `vitest` 75 passed (4 new); browser tests 24 passed (new: Ravi sends a quote,
   Meera approves it in the portal, Ravi turns it into a job for Tara; a contract's visit job is created and Meera
   sees the contract and visit). The office accessibility test now covers the new pages and needed a longer timeout.
+
+## 2026-11-28: Milestone 39, Hindi and English per user
+
+**Done**
+- V20: `users.language`; `PUT /api/v1/auth/me/language`; the user summary carries the language (D-080).
+- Frontend `shared/i18n`: English text as key, about 300 Hindi entries, `{var}` fill-in, language switch in the
+  header and on the sign-in page. Signed in, the choice is saved on the account; before sign-in, on the device.
+- Shared pieces translate themselves (labels, buttons, alerts, dialogs, status badges, pager, toasts). Wrapped
+  text on the technician app, customer portal (requests, visits, invoices, quotes, equipment, contracts), photos
+  and signature, sign-in and password pages, notifications, home.
+- Not yet: office and platform screens beyond the menu, server error details, notification texts and emails.
+
+**Verified**
+- Backend: 205 tests passed (2 new: a user saves Hindi and gets it back on `/me` and on the next login, without
+  touching another user; a language other than en/hi is refused with 400, and without sign-in with 401).
+- Frontend: `tsc`, `oxlint` clean; `vitest` 79 passed (4 new: fallback to English and variables, every Hindi
+  entry keeps its variables, the switch saves on the account and the screen changes, a portal page and status badge
+  in Hindi while the customer's own data stays as typed); browser tests 24 passed, then the new one passed on its
+  own (Tara switches to Hindi on her phone; a fresh browser shows Hindi again after she signs in).

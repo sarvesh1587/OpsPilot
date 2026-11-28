@@ -317,8 +317,11 @@ created_at)`; a partial unique index allows one signature per job.
 - `service_contract_visits`: `visit_number`, `due_date`, `work_order_id`; unique per contract by due date and by
   number, and one visit per job.
 
+### 3.21 Screen language per user (V20, Milestone 39, D-080)
+- `users.language VARCHAR(5) NOT NULL DEFAULT 'en'`, CHECK in (`en`, `hi`). Existing users got `en`.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16, V16-V19 in 3.17-3.20)
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16, V16-V19 in 3.17-3.20, V20 in 3.21)
 
 ```sql
 CREATE TABLE tenants (

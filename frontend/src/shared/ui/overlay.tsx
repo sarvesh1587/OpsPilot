@@ -1,11 +1,13 @@
 import { X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { inputClass } from './styles'
+import { t, useLang } from '@/shared/i18n/i18n'
 
 /**
  * Modal built on the native <dialog>: focus trap, Esc to close and the backdrop come from the browser for free.
  */
 export function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  useLang()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -24,9 +26,9 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
         <div className="space-y-4 p-5">
           <div className="flex items-start justify-between gap-4">
             <h2 id="dialog-title" className="text-lg font-semibold">
-              {title}
+              {t(title)}
             </h2>
-            <button onClick={onClose} className="rounded p-1 text-fg-2 hover:bg-surface-2" aria-label="Close">
+            <button onClick={onClose} className="rounded p-1 text-fg-2 hover:bg-surface-2" aria-label={t('Close')}>
               <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
@@ -66,31 +68,33 @@ const badgeTone: Record<string, Tone> = {
 }
 
 export function StatusBadge({ status }: { status: string }) {
+  useLang()
   const tone = toneClass[badgeTone[status] ?? 'muted']
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${tone.pill}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden />
-      {(status.charAt(0) + status.slice(1).toLowerCase()).replaceAll('_', ' ')}
+      {t((status.charAt(0) + status.slice(1).toLowerCase()).replaceAll('_', ' '))}
     </span>
   )
 }
 
 export function Pager({ page, totalPages, onChange }: { page: number; totalPages: number; onChange: (p: number) => void }) {
+  useLang()
   if (totalPages <= 1) return null
   return (
     <div className="flex items-center justify-between text-sm">
       <button className="rounded px-3 py-1.5 hover:bg-surface-2 disabled:text-fg-3" disabled={page === 0} onClick={() => onChange(page - 1)}>
-        Previous
+        {t('Previous')}
       </button>
       <span className="text-fg-2">
-        Page {page + 1} of {totalPages}
+        {t('Page {page} of {total}', { page: page + 1, total: totalPages })}
       </span>
       <button
         className="rounded px-3 py-1.5 hover:bg-surface-2 disabled:text-fg-3"
         disabled={page + 1 >= totalPages}
         onClick={() => onChange(page + 1)}
       >
-        Next
+        {t('Next')}
       </button>
     </div>
   )
@@ -127,9 +131,10 @@ export function SelectField({
   onChange: (v: string) => void
   options: { value: string; label: string }[]
 }) {
+  useLang()
   return (
     <label className="flex flex-col gap-1 text-sm font-medium text-fg">
-      {label}
+      {t(label)}
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -137,7 +142,7 @@ export function SelectField({
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>

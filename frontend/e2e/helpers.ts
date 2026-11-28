@@ -20,7 +20,7 @@ export async function signIn(page: Page, name: string) {
   await page.getByLabel('Email').fill(email(name))
   await page.getByLabel('Password').fill(env('OPSPILOT_DEMO_PASSWORD'))
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('heading', { name: /Hello/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Hello|नमस्ते/ })).toBeVisible()
 }
 
 export const nav = (page: Page, name: string) =>

@@ -838,3 +838,21 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   checks as an office-typed job, so quotes and contracts can't create a job the office couldn't.
 - The customer's phone tab bar keeps five items: "Invoices and quotes" and "Equipment and contracts" each open a
   page with two tabs.
+
+### D-080 Hindi and English, chosen by each user
+- Each login keeps its own screen language on the account (`users.language`, `en` or `hi`, V20), so a technician
+  who picks Hindi on one phone gets Hindi on the next one after signing in. `PUT /api/v1/auth/me/language`; the
+  current user's summary returns `language`. Before sign-in the choice is remembered on the device only
+  (`localStorage`), with the browser language as the first guess.
+- No translation library: a small module (`shared/i18n`) with the **English text itself as the key** ("gettext
+  style"). The code stays readable, and a sentence without a Hindi entry just shows in English instead of breaking.
+  Variables are written `{n}` and the Hindi text must keep every one (a test checks this).
+- A language switch remounts the pages (`<RouterProvider key={lang}>`), so plain `t()` calls anywhere re-read the
+  language; shared pieces (field labels, buttons, alerts, dialogs, status badges, pager, toasts) translate their
+  text themselves, so most screens needed no change.
+- Translated: menus and header, sign-in and password pages, the technician app, the customer portal, status
+  labels, photos and signature, notifications page. **Not translated yet (honest gap):** the office and platform
+  screens beyond their menus, server error details (`detail` text from the API), notification texts and emails
+  (stored and sent in English), and the customer's own data (names, notes) which is never translated.
+- Hindi is written in everyday form: words people actually use (job, invoice, AC, AMC) stay, in Devanagari.
+  Dates and money keep the existing formats.

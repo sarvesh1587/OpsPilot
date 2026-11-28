@@ -4,6 +4,7 @@ import { refreshSession } from '@/shared/api/httpClient'
 import * as authApi from '@/shared/auth/authApi'
 import { tokenStore } from '@/shared/auth/tokenStore'
 import type { AuthResponse, SessionUser } from '@/shared/auth/types'
+import { setLang } from '@/shared/i18n/i18n'
 
 type AuthState =
   | { status: 'loading'; user: null }
@@ -14,6 +15,8 @@ export interface AuthContextValue {
   state: AuthState
   /** after a successful login call */
   startSession: (response: AuthResponse) => void
+  /** the server returned a changed copy of the signed-in user (e.g. a new language) */
+  updateUser?: (user: SessionUser) => void
   logout: () => Promise<void>
 }
 
@@ -29,7 +32,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false
     refreshSession()
-      .then(({ user }) => !cancelled && setState({ status: 'authenticated', user }))
+      .then(({ user }) => {
+        if (cancelled) return
+        if (user.language) setLang(user.language)
+        setState({ status: 'authenticated', user })
+      })
       .catch(() => !cancelled && setState({ status: 'anonymous', user: null }))
     return () => {
       cancelled = true
@@ -49,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (response: AuthResponse) => {
       queryClient.clear()
       tokenStore.set(response.accessToken)
+      if (response.user.language) setLang(response.user.language)
       setState({ status: 'authenticated', user: response.user })
     },
     [queryClient],
@@ -62,7 +70,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const value = useMemo(() => ({ state, startSession, logout }), [state, startSession, logout])
+  const updateUser = useCallback((user: SessionUser) => {
+    if (user.language) setLang(user.language)
+    setState({ status: 'authenticated', user })
+  }, [])
+
+  const value = useMemo(() => ({ state, startSession, updateUser, logout }), [state, startSession, updateUser, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

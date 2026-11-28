@@ -145,6 +145,16 @@ public class AuthService {
         return UserSummary.of(user, tenant);
     }
 
+    /** The caller's own screen language; nobody can set it for someone else (D-080). */
+    @Transactional
+    public UserSummary changeLanguage(CurrentUser currentUser, String language) {
+        User user = userRepository.findById(currentUser.userId())
+                .orElseThrow(() -> new UnauthenticatedException("Authentication is required"));
+        user.changeLanguage(language);
+        Tenant tenant = user.getTenantId() == null ? null : tenantRepository.findById(user.getTenantId()).orElse(null);
+        return UserSummary.of(user, tenant);
+    }
+
     /**
      * Forgot password. Always the same silent answer, whether or not the organization or email exists (no
      * enumeration); an email goes out only for an ACTIVE user of an ACTIVE organization (D-072).

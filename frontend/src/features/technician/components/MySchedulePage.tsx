@@ -6,11 +6,13 @@ import { addDays, formatDay, formatTime, todayIn, utcToZonedLocal, zonedToUtcIso
 import { Alert } from '@/shared/ui/forms'
 import { StatusBadge } from '@/shared/ui/overlay'
 import { LoadingRows } from '@/shared/ui/Skeleton'
+import { useT } from '@/shared/i18n/i18n'
 
 const DAYS = 14
 
 /** The technician's next two weeks as a simple day-by-day list (fits a phone better than a grid). */
 export function MySchedulePage() {
+  const t = useT()
   const tz = useTimeZone()
   const today = todayIn(tz)
   const { data, isPending, isError, error } = useMySchedule(zonedToUtcIso(`${today}T00:00`, tz), zonedToUtcIso(`${addDays(today, DAYS)}T00:00`, tz))
@@ -20,17 +22,17 @@ export function MySchedulePage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">My schedule</h1>
-        <p className="text-sm text-fg-2">Next two weeks · times in {tz}</p>
+        <h1 className="text-2xl font-bold">{t('My schedule')}</h1>
+        <p className="text-sm text-fg-2">{t('Next two weeks · times in {tz}', { tz })}</p>
       </div>
       {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No visits planned.</p>}
+      {data && data.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">{t('No visits planned.')}</p>}
       {data && data.length > 0 && (
         <ol className="space-y-4">
           {days.filter((d) => on(d).length > 0).map((d) => (
             <li key={d}>
-              <h2 className="mb-1 text-sm font-semibold text-fg-2">{d === today ? `Today · ${formatDay(d)}` : formatDay(d)}</h2>
+              <h2 className="mb-1 text-sm font-semibold text-fg-2">{d === today ? `${t('Today')} · ${formatDay(d)}` : formatDay(d)}</h2>
               <ul className="space-y-2">
                 {on(d).map((e) => (
                   <li key={e.workOrderId}>

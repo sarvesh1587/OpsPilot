@@ -14,6 +14,9 @@ import com.opspilot.auth.dto.PasswordRequests;
 import com.opspilot.auth.dto.PlatformLoginRequest;
 import com.opspilot.auth.dto.UserSummary;
 import com.opspilot.common.security.CurrentUserProvider;
+import org.springframework.web.bind.annotation.PutMapping;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * HTTP layer only: read input, call AuthService, put the refresh token into a cookie.
@@ -63,6 +66,15 @@ public class AuthController {
     @GetMapping("/api/v1/auth/me")
     public UserSummary me() {
         return authService.me(currentUserProvider.require());
+    }
+
+    public record LanguageRequest(
+            @NotNull @Pattern(regexp = "en|hi", message = "must be en or hi") String language) {
+    }
+
+    @PutMapping("/api/v1/auth/me/language")
+    public UserSummary changeLanguage(@Valid @RequestBody LanguageRequest body) {
+        return authService.changeLanguage(currentUserProvider.require(), body.language());
     }
 
     /** Forgot password: always 202 with no detail, whether or not the account exists (D-072). */

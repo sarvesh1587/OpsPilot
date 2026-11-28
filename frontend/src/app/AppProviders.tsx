@@ -5,6 +5,7 @@ import { router } from '@/app/router'
 import { AuthProvider } from '@/shared/auth/AuthProvider'
 import { Toaster } from '@/shared/ui/Toaster'
 import { showToast } from '@/shared/ui/toast'
+import { t, useLang } from '@/shared/i18n/i18n'
 
 // One QueryClient for the whole app = one shared cache of server data.
 const queryClient = new QueryClient({
@@ -12,7 +13,7 @@ const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onSuccess: (_data, variables, _ctx, mutation) => {
       const m = mutation.meta?.success as string | ((v: unknown) => string) | undefined
-      if (m) showToast(typeof m === 'function' ? m(variables) : m)
+      if (m) showToast(t(typeof m === 'function' ? m(variables) : m))
     },
   }),
   defaultOptions: {
@@ -26,10 +27,12 @@ const queryClient = new QueryClient({
 
 /** Wraps the app in every global provider: data cache, session, routing. */
 export function AppProviders() {
+  // A language switch remounts the pages, so plain t() calls everywhere pick up the new language (D-080).
+  const lang = useLang()
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <RouterProvider router={router} />
+        <RouterProvider key={lang} router={router} />
         <Toaster />
       </AuthProvider>
     </QueryClientProvider>

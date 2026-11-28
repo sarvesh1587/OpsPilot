@@ -9,6 +9,8 @@ export const sessionUserSchema = z.object({
   email: z.string(),
   role: z.enum(roles),
   tenant: z.object({ id: z.string(), code: z.string(), name: z.string(), timeZone: z.string().optional() }).nullable(),
+  /** screen language the user chose (D-080) */
+  language: z.enum(['en', 'hi']).optional(),
 })
 export type SessionUser = z.infer<typeof sessionUserSchema>
 

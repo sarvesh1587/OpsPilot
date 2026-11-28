@@ -1,6 +1,7 @@
 import { Eraser } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button, TextField } from '@/shared/ui/forms'
+import { t } from '@/shared/i18n/i18n'
 
 /**
  * The customer signs with a finger (or mouse) on a white pad. Saved as a PNG with the signer's printed name.
@@ -69,7 +70,7 @@ export function SignaturePad({ pending, onSave }: { pending: boolean; onSave: (p
       <div className="relative">
         <canvas
           ref={canvas}
-          aria-label="Signature pad. Sign here with your finger or mouse."
+          aria-label={t('Signature pad. Sign here with your finger or mouse.')}
           role="img"
           className="h-44 w-full cursor-crosshair touch-none rounded-[10px] border border-line-strong bg-white"
           onPointerDown={down}
@@ -78,18 +79,18 @@ export function SignaturePad({ pending, onSave }: { pending: boolean; onSave: (p
           onPointerCancel={up}
           onPointerLeave={up}
         />
-        {!hasInk && <span className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-sm text-neutral-600">Sign here</span>}
+        {!hasInk && <span className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-sm text-neutral-600">{t('Sign here')}</span>}
         <button
           type="button"
           onClick={clear}
           className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-white/90 px-2 py-1 text-xs font-medium text-neutral-700 shadow-sm hover:bg-neutral-100"
         >
-          <Eraser className="h-3.5 w-3.5" aria-hidden /> Clear
+          <Eraser className="h-3.5 w-3.5" aria-hidden /> {t('Clear')}
         </button>
       </div>
       <TextField label="Name of the person signing" name="signedByName" maxLength={150} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
       <Button className="w-full" disabled={!hasInk || !name.trim()} loading={pending} onClick={save}>
-        Save signature
+        {t('Save signature')}
       </Button>
     </div>
   )

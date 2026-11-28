@@ -11,6 +11,8 @@ import type { Role } from '@/shared/auth/types'
 import { ThemeSwitch } from '@/shared/ui/ThemeSwitch'
 import { ChangePasswordDialog } from '@/shared/auth/ChangePasswordDialog'
 import { LoadingPage } from '@/shared/ui/Skeleton'
+import { useT } from '@/shared/i18n/i18n'
+import { LanguageSwitch } from '@/shared/i18n/LanguageSwitch'
 import { CommandPalette, createActions } from '@/features/search/CommandPalette'
 
 interface NavItem {
@@ -125,6 +127,7 @@ const tabLink = ({ isActive }: { isActive: boolean }) =>
 
 export function AppLayout() {
   const user = useSessionUser()
+  const t = useT()
   const { logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [passwordOpen, setPasswordOpen] = useState(false)
@@ -140,10 +143,10 @@ export function AppLayout() {
     <nav aria-label="Main" className="space-y-5">
       {groups.map((g, i) => (
         <div key={g.title ?? i} className="space-y-1">
-          {g.title && <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-ink-fg/70 uppercase">{g.title}</p>}
+          {g.title && <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-ink-fg/70 uppercase">{t(g.title)}</p>}
           {g.items.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === home} className={sideLink}>
-              <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden /> {label}
+              <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden /> {t(label)}
             </NavLink>
           ))}
         </div>
@@ -171,7 +174,7 @@ export function AppLayout() {
     <div className="min-h-screen bg-bg text-fg">
       {/* WCAG 2.4.1: keyboard users can jump past the menu straight to the page */}
       <a href="#main" className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
-        Skip to main content
+        {t('Skip to main content')}
       </a>
       {/* Desktop sidebar (every role); on phones only the office keeps it, as a slide-in menu */}
       <aside className={`fixed inset-y-0 left-0 z-30 hidden w-60 flex-col gap-6 overflow-y-auto bg-ink p-4 ${portal ? '' : 'md:flex'}`}>
@@ -180,7 +183,7 @@ export function AppLayout() {
       </aside>
       {menuOpen && !field && (
         <div className="fixed inset-0 z-40 md:hidden">
-          <button className="absolute inset-0 bg-backdrop" aria-label="Close menu" onClick={() => setMenuOpen(false)} />
+          <button className="absolute inset-0 bg-backdrop" aria-label={t('Close menu')} onClick={() => setMenuOpen(false)} />
           <aside
             className="absolute inset-y-0 left-0 flex w-64 flex-col gap-6 overflow-y-auto bg-ink p-4 shadow-xl"
             onClick={(e) => (e.target as HTMLElement).closest('a') && setMenuOpen(false)}
@@ -197,7 +200,7 @@ export function AppLayout() {
             <button
               className="-ml-2 rounded-md p-2 text-fg-2 hover:bg-surface-2 md:hidden"
               onClick={() => setMenuOpen((o) => !o)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={menuOpen ? t('Close menu') : t('Open menu')}
               aria-expanded={menuOpen}
             >
               {menuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
@@ -218,7 +221,7 @@ export function AppLayout() {
                     `rounded-md px-3 py-1.5 text-sm font-medium ${isActive ? 'bg-primary-soft text-primary' : 'text-fg-2 hover:bg-surface-2 hover:text-fg'}`
                   }
                 >
-                  {label}
+                  {t(label)}
                 </NavLink>
               ))}
             </nav>
@@ -230,17 +233,18 @@ export function AppLayout() {
             </div>
           )}
           <div className="ml-auto flex items-center gap-1">
+            <LanguageSwitch className="px-2" compact />
             <ThemeSwitch />
             {!platform && <NotificationBell to="/app/notifications" />}
             <div className="ml-2 hidden text-right text-sm leading-tight sm:block">
               <div className="font-medium">{user.fullName}</div>
-              <div className="text-xs text-fg-2">{roleLabel[user.role]}</div>
+              <div className="text-xs text-fg-2">{t(roleLabel[user.role])}</div>
             </div>
-            <button onClick={() => setPasswordOpen(true)} className="rounded-md p-2 text-fg-2 hover:bg-surface-2 hover:text-fg" aria-label="Change password" title="Change password">
+            <button onClick={() => setPasswordOpen(true)} className="rounded-md p-2 text-fg-2 hover:bg-surface-2 hover:text-fg" aria-label={t('Change password')} title={t('Change password')}>
               <KeyRound className="h-5 w-5" aria-hidden />
             </button>
             <ChangePasswordDialog open={passwordOpen} onClose={() => setPasswordOpen(false)} />
-            <button onClick={() => void logout()} className="rounded-md p-2 text-fg-2 hover:bg-surface-2 hover:text-fg" aria-label="Sign out">
+            <button onClick={() => void logout()} className="rounded-md p-2 text-fg-2 hover:bg-surface-2 hover:text-fg" aria-label={t('Sign out')}>
               <LogOut className="h-5 w-5" aria-hidden />
             </button>
           </div>
@@ -263,7 +267,7 @@ export function AppLayout() {
           {items.map(({ to, label, tab, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === home} className={tabLink}>
               <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-              {tab ?? label}
+              {t(tab ?? label)}
             </NavLink>
           ))}
         </nav>

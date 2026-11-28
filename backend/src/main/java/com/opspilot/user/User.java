@@ -57,6 +57,10 @@ public class User extends BaseEntity {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    /** Screen language the user chose: "en" or "hi" (D-080). */
+    @Column(nullable = false, length = 5)
+    private String language = "en";
+
     private User(UUID tenantId, String email, String passwordHash, String fullName, UserRole role,
                  UserStatus status) {
         this.tenantId = tenantId;
@@ -139,6 +143,10 @@ public class User extends BaseEntity {
 
     public void recordSuccessfulLogin(Instant at) {
         this.lastLoginAt = at;
+    }
+
+    public void changeLanguage(String language) {
+        this.language = language;
     }
 
     public void updateProfile(String fullName, String phone) {

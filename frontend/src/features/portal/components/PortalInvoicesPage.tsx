@@ -10,6 +10,7 @@ import { Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { InvoiceLines } from '@/features/billing/components/InvoiceLines'
 import { LoadingRows, LoadingPage } from '@/shared/ui/Skeleton'
 import { billingTabs, PortalTabs } from './PortalTabs'
+import { t } from '@/shared/i18n/i18n'
 
 export function PortalInvoicesPage() {
   const [status, setStatus] = useState('')
@@ -18,16 +19,16 @@ export function PortalInvoicesPage() {
   return (
     <div className="space-y-4">
       <PortalTabs tabs={billingTabs} />
-      <h1 className="text-2xl font-bold">Invoices</h1>
+      <h1 className="text-2xl font-bold">{t('Invoices')}</h1>
       <SelectField
         label="Status"
         value={status}
         onChange={(v) => { setStatus(v); setPage(0) }}
-        options={[{ value: '', label: 'All' }, { value: 'ISSUED', label: 'To pay' }, { value: 'PARTIALLY_PAID', label: 'Partly paid' }, { value: 'PAID', label: 'Paid' }]}
+        options={[{ value: '', label: t('All') }, { value: 'ISSUED', label: t('To pay') }, { value: 'PARTIALLY_PAID', label: t('Partly paid') }, { value: 'PAID', label: t('Paid') }]}
       />
       {isPending && <LoadingRows />}
       {isError && <Alert tone="error">{toProblem(error).detail}</Alert>}
-      {data && data.content.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">No invoices.</p>}
+      {data && data.content.length === 0 && <p className="rounded-[10px] border border-dashed border-line-strong bg-surface/50 px-6 py-10 text-center text-fg-2">{t('No invoices.')}</p>}
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface empty:hidden">
         {data?.content.map((i) => (
           <li key={i.id}>
@@ -57,12 +58,12 @@ export function PortalInvoicePage() {
   const { id = '' } = useParams()
   const { data: inv, isPending, isError, error } = useMyInvoice(id)
   if (isPending) return <LoadingPage />
-  if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? 'Invoice not found.' : toProblem(error).detail}</Alert>
+  if (isError) return <Alert tone="error">{toProblem(error).status === 404 ? t('Invoice not found.') : toProblem(error).detail}</Alert>
   const m = (n: number) => formatMoney(n, inv.currency)
   return (
     <div className="max-w-3xl space-y-4">
       <Link to="/app/portal/invoices" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-        <ArrowLeft className="h-4 w-4" aria-hidden /> Invoices
+        <ArrowLeft className="h-4 w-4" aria-hidden /> {t('Invoices')}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -74,13 +75,13 @@ export function PortalInvoicePage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={inv.status} /> {inv.overdue && <StatusBadge status="OVERDUE" />}
-          <Link to={`/print/portal/invoices/${inv.id}`} className={buttonClass('secondary')}><Printer className="h-4 w-4" aria-hidden /> Print / PDF</Link>
+          <Link to={`/print/portal/invoices/${inv.id}`} className={buttonClass('secondary')}><Printer className="h-4 w-4" aria-hidden /> {t('Print / PDF')}</Link>
         </div>
       </div>
       <InvoiceLines lines={inv.lines} currency={inv.currency} subtotal={inv.subtotal} taxTotal={inv.taxTotal} total={inv.total} />
       <section className="rounded-lg border border-line bg-surface p-4 text-sm">
-        <h2 className="mb-2 font-semibold">Payments</h2>
-        {inv.payments.length === 0 && <p className="text-fg-2">No payments recorded yet.</p>}
+        <h2 className="mb-2 font-semibold">{t('Payments')}</h2>
+        {inv.payments.length === 0 && <p className="text-fg-2">{t('No payments recorded yet.')}</p>}
         <ul className="space-y-1">
           {inv.payments.map((p, i) => (
             <li key={i} className="flex justify-between gap-3">
@@ -92,7 +93,7 @@ export function PortalInvoicePage() {
           ))}
         </ul>
         <p className="mt-3 flex justify-between border-t border-line pt-2 font-semibold">
-          <span>Still to pay</span>
+          <span>{t('Still to pay')}</span>
           <span>{m(inv.balanceDue)}</span>
         </p>
       </section>

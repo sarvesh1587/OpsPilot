@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { toProblem } from '@/shared/api/problem'
 import { confirmPasswordReset, requestPasswordReset } from '@/shared/auth/authApi'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
+import { t } from '@/shared/i18n/i18n'
 
 /** The centred card used by login, forgot, reset and sign-up, with the wordmark linking back to the homepage. */
 export function AuthCard({ title, subtitle, children, footer, wide }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
@@ -24,7 +25,7 @@ export function AuthCard({ title, subtitle, children, footer, wide }: { title: s
         <div className="space-y-4 rounded-lg border border-line bg-surface p-6 shadow-sm">
           <div className="space-y-1">
             <h1 className="text-xl font-bold">{title}</h1>
-            {subtitle && <p className="text-sm text-fg-2">{subtitle}</p>}
+            {subtitle && <p className="text-sm text-fg-2">{t(subtitle)}</p>}
           </div>
           {children}
         </div>
@@ -60,7 +61,7 @@ export function ForgotPasswordPage() {
     }
   })
   return (
-    <AuthCard title="Reset your password" subtitle="We'll email you a link to choose a new one." footer={<Link to="/login" className={linkClass}>Back to sign in</Link>}>
+    <AuthCard title={t('Reset your password')} subtitle="We'll email you a link to choose a new one." footer={<Link to="/login" className={linkClass}>{t('Back to sign in')}</Link>}>
       {sentTo ? (
         <Alert tone="success">
           If <strong>{sentTo}</strong> has an account in that organization, a reset link is on its way. It works once, for one
@@ -71,7 +72,7 @@ export function ForgotPasswordPage() {
           {formError && <Alert tone="error">{formError}</Alert>}
           <TextField label="Organization code" autoComplete="organization" autoCapitalize="none" error={errors.organizationCode?.message} {...register('organizationCode')} />
           <TextField label="Email" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
-          <Button type="submit" loading={isSubmitting} className="w-full">Send reset link</Button>
+          <Button type="submit" loading={isSubmitting} className="w-full">{t('Send reset link')}</Button>
         </form>
       )}
     </AuthCard>
@@ -101,31 +102,31 @@ export function ResetPasswordPage() {
       setDone(true)
     } catch (error) {
       const p = toProblem(error)
-      setFormError(p.code === 'PASSWORD_RESET_INVALID' ? 'This link is invalid, already used or expired. Ask for a new one.' : p.detail)
+      setFormError(p.code === 'PASSWORD_RESET_INVALID' ? t('This link is invalid, already used or expired. Ask for a new one.') : p.detail)
     }
   })
   return (
-    <AuthCard title="Choose a new password" subtitle="You'll be signed out on every other device.">
+    <AuthCard title={t('Choose a new password')} subtitle="You'll be signed out on every other device.">
       {!token && (
         <Alert tone="error">
-          This link is incomplete. Open the link from the email again, or <Link to="/forgot-password" className="font-semibold underline">ask for a new one</Link>.
+          {t('This link is incomplete. Open the link from the email again, or')} <Link to="/forgot-password" className="font-semibold underline">ask for a new one</Link>.
         </Alert>
       )}
       {done && (
         <Alert tone="success">
-          Your password is changed. <Link to="/login" className="font-semibold underline">Sign in</Link>
+          {t('Your password is changed.')} <Link to="/login" className="font-semibold underline">{t('Sign in')}</Link>
         </Alert>
       )}
       {token && !done && (
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           {formError && (
             <Alert tone="error">
-              {formError} {formError.startsWith('This link') && <Link to="/forgot-password" className="font-semibold underline">Send a new link</Link>}
+              {formError} {formError === t('This link is invalid, already used or expired. Ask for a new one.') && <Link to="/forgot-password" className="font-semibold underline">{t('Send a new link')}</Link>}
             </Alert>
           )}
           <TextField label="New password" type="password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
           <TextField label="Repeat password" type="password" autoComplete="new-password" error={errors.confirm?.message} {...register('confirm')} />
-          <Button type="submit" loading={isSubmitting} className="w-full">Save new password</Button>
+          <Button type="submit" loading={isSubmitting} className="w-full">{t('Save new password')}</Button>
         </form>
       )}
     </AuthCard>

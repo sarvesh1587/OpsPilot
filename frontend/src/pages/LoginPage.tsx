@@ -9,6 +9,8 @@ import { useAuth } from '@/shared/auth/AuthProvider'
 import { homePathFor } from '@/shared/auth/guards'
 import { loginErrorMessage } from '@/shared/auth/loginErrors'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
+import { useT } from '@/shared/i18n/i18n'
+import { LanguageSwitch } from '@/shared/i18n/LanguageSwitch'
 
 const schema = z.object({
   organizationCode: z.string().trim(),
@@ -19,6 +21,7 @@ type FormValues = z.infer<typeof schema>
 
 export function LoginPage() {
   const [params] = useSearchParams()
+  const t = useT()
   const platform = params.has('platform')
   const { startSession } = useAuth()
   const navigate = useNavigate()
@@ -53,13 +56,14 @@ export function LoginPage() {
   })
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg px-4">
+    <div className="relative flex min-h-screen items-center justify-center bg-bg px-4">
+      <LanguageSwitch className="absolute top-3 right-3" />
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
           <span className="inline-flex items-center gap-2 text-2xl font-bold">
             <Wrench className="h-6 w-6 text-primary" aria-hidden /> OpsPilot
           </span>
-          <p className="mt-1 text-sm text-fg-2">{platform ? 'Platform administrator sign in' : 'Sign in to your organization'}</p>
+          <p className="mt-1 text-sm text-fg-2">{platform ? t('Platform administrator sign in') : t('Sign in to your organization')}</p>
         </div>
 
         <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-lg border border-line bg-surface p-6 shadow-sm">
@@ -86,7 +90,7 @@ export function LoginPage() {
           </Button>
           {!platform && (
             <p className="text-center text-sm">
-              <Link to="/forgot-password" className="text-primary hover:underline">Forgot password?</Link>
+              <Link to="/forgot-password" className="text-primary hover:underline">{t('Forgot password?')}</Link>
             </p>
           )}
         </form>
@@ -94,14 +98,14 @@ export function LoginPage() {
         <p className="text-center text-sm text-fg-2">
           {platform ? (
             <Link to="/login" className="text-primary hover:underline">
-              Organization sign in
+              {t('Organization sign in')}
             </Link>
           ) : (
             <>
-              New here? <Link to="/signup" className="text-primary hover:underline">Create a workspace</Link>
+              {t('New here?')} <Link to="/signup" className="text-primary hover:underline">{t('Create a workspace')}</Link>
               <span aria-hidden> · </span>
               <Link to="/login?platform" className="text-primary hover:underline">
-                Platform administrator?
+                {t('Platform administrator?')}
               </Link>
             </>
           )}
