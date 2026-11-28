@@ -7,5 +7,8 @@ public enum NotificationType {
     SERVICE_REQUEST_REJECTED,
     JOB_COMPLETED,
     INVOICE_ISSUED,
-    LOW_STOCK
+    LOW_STOCK,
+    QUOTE_SENT,
+    QUOTE_APPROVED,
+    QUOTE_DECLINED
 }

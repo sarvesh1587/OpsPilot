@@ -811,3 +811,30 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   jobs, never office files, and can't upload. Everything else is `404`, like a job that does not exist.
 - The browser shrinks photos to 1600 px (JPEG) before upload, so a 6 MB phone photo goes up as a few hundred KB.
   Pictures are fetched through the API client as blobs (the access token can't go on an `<img src>`).
+
+### D-079 Quotes approved in the portal, and AMC contracts that create their own visit jobs
+- **Quotes** (`quotes`, `quote_lines`, V19): DRAFT -> SENT -> APPROVED or DECLINED; DRAFT/SENT -> CANCELLED. Only a
+  draft can be edited (once sent, the customer may be reading it). Numbered `QT-000001` at creation (gaps are fine
+  for quotes, unlike invoices). Lines use the invoice rounding rules (D-038); the server computes every total.
+- A sent quote past its `valid_until` (organization's date) is shown as **expired** and can't be approved; it is
+  not rewritten in the database, so nothing has to run at midnight.
+- The customer login approves or declines (with a reason) from the portal. The quote row is locked (`FOR UPDATE`)
+  and its status re-checked, so a double tap or a parallel withdraw can't both win. Who decided is stored.
+- An approved quote becomes a job by one office action, never by itself: the office still picks technicians and a
+  time. One job per quote (`uq_quotes_work_order`). The job gets the quote's title, customer, equipment and lines.
+- **AMC contracts** (`service_contracts`, `service_contract_assets`, `service_contract_visits`): a customer, the
+  equipment covered, start/end dates, a visit every 1/2/3/4/6/12 months, an optional technician for every visit.
+- Visit n is due on `first_visit_date + (n-1) x interval`, computed from the first visit each time, so dates don't
+  drift at month ends (31 Jan, 28 Feb, 31 Mar, not 28 Mar).
+- A worker (`ContractWorker`, hourly, off in tests) creates each visit job **7 days before it is due**
+  (`opspilot.contracts.lead-days`) using the organization's own date, and ends contracts after their end date.
+  Each contract is its own transaction, locked with `FOR UPDATE SKIP LOCKED`; `uq_contract_visits_due` makes a
+  second job for the same due date impossible even with two app instances. A failing contract (e.g. customer made
+  inactive) is logged and retried next run without stopping the others.
+- The office can also "Create next visit now" (for a customer who calls early). Cancelling a contract stops future
+  visits; jobs already created stay, so nothing a technician is working on disappears.
+- Customers see their own quotes (never drafts) and contracts; everything else is 404, like other portal data.
+- New cross-module entry point `WorkOrderService.createFor(...)`: the same customer, equipment and technician
+  checks as an office-typed job, so quotes and contracts can't create a job the office couldn't.
+- The customer's phone tab bar keeps five items: "Invoices and quotes" and "Equipment and contracts" each open a
+  page with two tabs.

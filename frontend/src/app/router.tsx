@@ -28,6 +28,15 @@ const PortalInvoicesPage = lazyPage(() => import('@/features/portal/components/P
 const NewPortalRequestPage = lazyPage(() => import('@/features/portal/components/PortalRequestsPage'), 'NewPortalRequestPage')
 const PortalRequestPage = lazyPage(() => import('@/features/portal/components/PortalRequestsPage'), 'PortalRequestPage')
 const PortalRequestsPage = lazyPage(() => import('@/features/portal/components/PortalRequestsPage'), 'PortalRequestsPage')
+const QuotesPage = lazyPage(() => import('@/features/quotes/QuotesPage'), 'QuotesPage')
+const NewQuotePage = lazyPage(() => import('@/features/quotes/QuotesPage'), 'NewQuotePage')
+const QuoteDetailPage = lazyPage(() => import('@/features/quotes/QuotesPage'), 'QuoteDetailPage')
+const PortalQuotesPage = lazyPage(() => import('@/features/quotes/PortalQuotesPage'), 'PortalQuotesPage')
+const PortalQuotePage = lazyPage(() => import('@/features/quotes/PortalQuotesPage'), 'PortalQuotePage')
+const ContractsPage = lazyPage(() => import('@/features/contracts/ContractsPage'), 'ContractsPage')
+const ContractDetailPage = lazyPage(() => import('@/features/contracts/ContractsPage'), 'ContractDetailPage')
+const PortalContractsPage = lazyPage(() => import('@/features/contracts/PortalContractsPage'), 'PortalContractsPage')
+const PortalContractPage = lazyPage(() => import('@/features/contracts/PortalContractsPage'), 'PortalContractPage')
 const PortalVisitPage = lazyPage(() => import('@/features/portal/components/PortalVisitsPage'), 'PortalVisitPage')
 const PortalVisitsPage = lazyPage(() => import('@/features/portal/components/PortalVisitsPage'), 'PortalVisitsPage')
 const AssetDetailPage = lazyPage(() => import('@/features/assets/components/AssetsPage'), 'AssetDetailPage')
@@ -104,6 +113,11 @@ export const router = createBrowserRouter([
           { path: 'suppliers', element: <SuppliersPage /> },
         ],
       },
+      { path: 'quotes', element: <RequireRole roles={OFFICE}><QuotesPage /></RequireRole> },
+      { path: 'quotes/new', element: <RequireRole roles={OFFICE}><NewQuotePage /></RequireRole> },
+      { path: 'quotes/:id', element: <RequireRole roles={OFFICE}><QuoteDetailPage /></RequireRole> },
+      { path: 'contracts', element: <RequireRole roles={OFFICE}><ContractsPage /></RequireRole> },
+      { path: 'contracts/:id', element: <RequireRole roles={OFFICE}><ContractDetailPage /></RequireRole> },
       { path: 'invoices', element: <RequireRole roles={OFFICE}><InvoicesPage /></RequireRole> },
       { path: 'invoices/:id', element: <RequireRole roles={OFFICE}><InvoiceDetailPage /></RequireRole> },
       { path: 'reports', element: <RequireRole roles={OFFICE}><ReportsPage /></RequireRole> },
@@ -119,6 +133,10 @@ export const router = createBrowserRouter([
       { path: 'portal/requests/:id', element: <RequireRole roles={CUST}><PortalRequestPage /></RequireRole> },
       { path: 'portal/work-orders', element: <RequireRole roles={CUST}><PortalVisitsPage /></RequireRole> },
       { path: 'portal/work-orders/:id', element: <RequireRole roles={CUST}><PortalVisitPage /></RequireRole> },
+      { path: 'portal/quotes', element: <RequireRole roles={CUST}><PortalQuotesPage /></RequireRole> },
+      { path: 'portal/quotes/:id', element: <RequireRole roles={CUST}><PortalQuotePage /></RequireRole> },
+      { path: 'portal/contracts', element: <RequireRole roles={CUST}><PortalContractsPage /></RequireRole> },
+      { path: 'portal/contracts/:id', element: <RequireRole roles={CUST}><PortalContractPage /></RequireRole> },
       { path: 'portal/invoices', element: <RequireRole roles={CUST}><PortalInvoicesPage /></RequireRole> },
       { path: 'portal/invoices/:id', element: <RequireRole roles={CUST}><PortalInvoicePage /></RequireRole> },
       { path: 'portal/equipment', element: <RequireRole roles={CUST}><PortalEquipmentPage /></RequireRole> },

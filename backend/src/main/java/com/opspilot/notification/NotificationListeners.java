@@ -12,6 +12,7 @@ import com.opspilot.billing.InvoiceIssuedEvent;
 import com.opspilot.customer.CustomerDirectory;
 import com.opspilot.inventory.LowStockEvent;
 import com.opspilot.notification.NotificationService.Message;
+import com.opspilot.quote.QuoteEvents;
 import com.opspilot.servicerequest.ServiceRequestReviewedEvent;
 import com.opspilot.workorder.WorkOrderEvents;
 
@@ -92,6 +93,26 @@ class NotificationListeners {
         notifications.toOffice(e.tenantId(), new Message(NotificationType.LOW_STOCK, "Low stock: " + e.sku(),
                 e.sku() + " " + e.itemName() + " in " + e.warehouseCode() + " is down to " + plain(e.quantity())
                         + " (reorder level " + plain(e.reorderLevel()) + ").", "/inventory/stock?itemId=" + e.itemId()));
+    }
+
+    @EventListener
+    void on(QuoteEvents.Sent e) {
+        notifications.toUsers(e.tenantId(), customers.loginUserIds(e.tenantId(), e.customerId()),
+                new Message(NotificationType.QUOTE_SENT, "Quote " + e.reference(),
+                        "Quote " + e.reference() + " (" + e.title() + ") for " + e.currency() + " "
+                                + e.total().toPlainString() + " is waiting for your approval until " + e.validUntil() + ".",
+                        "/portal/quotes/" + e.quoteId()));
+    }
+
+    @EventListener
+    void on(QuoteEvents.Decided e) {
+        notifications.toOffice(e.tenantId(), e.approved()
+                ? new Message(NotificationType.QUOTE_APPROVED, e.reference() + " approved",
+                        e.customerName() + " approved " + e.reference() + " (" + e.title() + "). Create the job from the quote.",
+                        "/quotes/" + e.quoteId())
+                : new Message(NotificationType.QUOTE_DECLINED, e.reference() + " declined",
+                        e.customerName() + " declined " + e.reference() + " (" + e.title() + "). Reason: " + e.reason(),
+                        "/quotes/" + e.quoteId()));
     }
 
     private static String plain(BigDecimal d) {

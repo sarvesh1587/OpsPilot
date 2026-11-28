@@ -14,7 +14,7 @@ async function expectNoViolations(page: Page, where: string) {
 }
 
 const officePages = ['/app', '/app/service-requests', '/app/work-orders', '/app/schedule', '/app/customers', '/app/assets',
-  '/app/inventory/stock', '/app/inventory/movements', '/app/inventory/reorder', '/app/inventory/purchase-orders', '/app/inventory/suppliers', '/app/invoices', '/app/reports', '/app/employees', '/app/settings/organization', '/app/notifications']
+  '/app/inventory/stock', '/app/inventory/movements', '/app/inventory/reorder', '/app/inventory/purchase-orders', '/app/inventory/suppliers', '/app/quotes', '/app/quotes/new', '/app/contracts', '/app/invoices', '/app/reports', '/app/employees', '/app/settings/organization', '/app/notifications']
 
 for (const scheme of ['light', 'dark'] as const) {
   test.describe(`${scheme} mode`, () => {
@@ -39,6 +39,7 @@ for (const scheme of ['light', 'dark'] as const) {
     })
 
     test('office screens', async ({ page }) => {
+      test.slow() // about 20 pages, each checked by axe
       await signIn(page, 'priya')
       for (const path of officePages) {
         await page.goto(path)
@@ -73,7 +74,7 @@ test.describe('phone', () => {
 
   test('customer screens', async ({ page }) => {
     await signIn(page, 'meera')
-    for (const path of ['/app', '/app/portal/requests', '/app/portal/requests/new', '/app/portal/work-orders', '/app/portal/invoices', '/app/portal/equipment']) {
+    for (const path of ['/app', '/app/portal/requests', '/app/portal/requests/new', '/app/portal/work-orders', '/app/portal/invoices', '/app/portal/equipment', '/app/portal/quotes', '/app/portal/contracts']) {
       await page.goto(path)
       await expectNoViolations(page, path)
     }

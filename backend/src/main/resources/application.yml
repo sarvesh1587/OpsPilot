@@ -68,6 +68,12 @@ opspilot:
     worker:
       enabled: true
       interval: 10s
+  contracts:
+    # AMC visit jobs are created this many days before each visit is due (D-079)
+    lead-days: 7
+    worker:
+      enabled: true
+      interval: 1h
   storage:
     # Folder for uploaded job photos, files and signatures (D-078). Must survive restarts and deploys.
     dir: ${OPSPILOT_STORAGE_DIR}

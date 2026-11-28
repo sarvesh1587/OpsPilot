@@ -680,3 +680,45 @@ uploadedBy, uploadedByName, createdAt, canDelete }]`, oldest first. Customers ge
 
 `DELETE /api/v1/work-orders/{id}/attachments/{attachmentId}` -> `204`. Office: anything. Technician: only their own
 photo while the job is open or in progress (else `422`). The file is removed from storage after the commit.
+
+## 19. Quotes (Live since Milestone 38)
+
+Office (ADMIN, MANAGER), D-079:
+- `GET /api/v1/quotes?status=&customerId=&q=&page=&size=` -> page of `{ id, reference, customer{id,name}, title,
+  status, expired, currency, total, validUntil, createdAt }`, newest first. `q` matches the number, title or customer.
+- `GET /api/v1/quotes/{id}` -> `{ id, reference, customer, asset, title, notes, status, expired, currency, validUntil,
+  subtotal, taxTotal, total, lines[{position, description, quantity, unitPrice, taxRate, lineSubtotal, lineTax}],
+  sentAt, decidedAt, decidedByName, declineReason, workOrder{id,name}, createdAt, version }`.
+- `POST /api/v1/quotes` `{ customerId, assetId?, title, notes?, currency, validUntil, lines[1..50]{description,
+  quantity, unitPrice, taxRate?} }` -> `201` DRAFT. Inactive customer -> `422`; customer or equipment of another
+  organization -> `404`.
+- `PUT /api/v1/quotes/{id}` (same body + `version`): drafts only (`422` otherwise), stale version -> `409`.
+- `POST /{id}/send` `{version}`: DRAFT -> SENT, `valid until` must not be past (`422`). The customer's logins get a
+  notification.
+- `POST /{id}/cancel` `{version}`: DRAFT or SENT -> CANCELLED.
+- `POST /{id}/work-order` `{version, technicianIds?}`: APPROVED only (`422`), once (`409`) -> the quote with
+  `workOrder`.
+
+Customer login (portal): `GET /api/v1/portal/quotes`, `GET /api/v1/portal/quotes/{id}` (never drafts, only its own
+company: else `404`), `POST /api/v1/portal/quotes/{id}/approve`, `POST /api/v1/portal/quotes/{id}/decline`
+`{reason}`. Only a SENT, not expired quote can be decided (`422` with a message saying why); the office gets a
+notification.
+
+## 20. AMC contracts (Live since Milestone 38)
+
+Office (ADMIN, MANAGER):
+- `GET /api/v1/contracts?status=&customerId=&page=&size=` -> page of `{ id, reference, customer, title, status,
+  intervalMonths, nextVisitDate, endDate, visitsDone }`.
+- `GET /api/v1/contracts/{id}` -> `{ id, reference, customer, title, notes, startDate, endDate, intervalMonths,
+  firstVisitDate, nextVisitDate, technician, contractValue, currency, status, cancelReason, assets[{id,name}],
+  visits[{visitNumber, dueDate, workOrder{id,name}, workOrderStatus}], createdAt, version }`.
+- `POST /api/v1/contracts` `{ customerId, title, notes?, startDate, endDate, intervalMonths (1,2,3,4,6,12),
+  firstVisitDate? (default startDate, not in the past, inside the period), technicianId?, contractValue?, currency,
+  assetIds? (the customer's active equipment) }` -> `201`. Bad dates or interval -> `400`; a non-technician -> `422`.
+- `PUT /api/v1/contracts/{id}` `{ title, notes?, technicianId?, contractValue?, assetIds?, version }`: active only.
+- `POST /{id}/cancel` `{version, reason}`; `POST /{id}/next-visit` `{version}` creates the next visit job now.
+
+Visit jobs are otherwise created by the server 7 days before they are due (`opspilot.contracts.lead-days`), titled
+"AMC visit n: <title>", with the covered equipment in the description and the contract's technician assigned.
+
+Customer login: `GET /api/v1/portal/contracts`, `GET /api/v1/portal/contracts/{id}` (own company only, else `404`).

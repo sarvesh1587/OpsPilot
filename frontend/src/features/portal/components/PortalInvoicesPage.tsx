@@ -9,6 +9,7 @@ import { Alert } from '@/shared/ui/forms'
 import { Pager, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { InvoiceLines } from '@/features/billing/components/InvoiceLines'
 import { LoadingRows, LoadingPage } from '@/shared/ui/Skeleton'
+import { billingTabs, PortalTabs } from './PortalTabs'
 
 export function PortalInvoicesPage() {
   const [status, setStatus] = useState('')
@@ -16,6 +17,7 @@ export function PortalInvoicesPage() {
   const { data, isPending, isError, error } = useMyInvoices(status, page)
   return (
     <div className="space-y-4">
+      <PortalTabs tabs={billingTabs} />
       <h1 className="text-2xl font-bold">Invoices</h1>
       <SelectField
         label="Status"

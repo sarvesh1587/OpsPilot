@@ -95,6 +95,27 @@ public class WorkOrderService {
         return view(tenantId, announceAssigned(workOrders.saveAndFlush(workOrder), assigned));
     }
 
+    /**
+     * For other modules (an approved quote, a due AMC visit, D-079): a job in the given organization, assigned by
+     * {@code by}. Customer, equipment and technicians go through the same checks as a job typed in by the office.
+     */
+    @Transactional
+    public WorkOrderRef createFor(UUID tenantId, UUID customerId, UUID assetId, String title, String description,
+                                  WorkOrderPriority priority, List<UUID> technicianIds, UUID by) {
+        requireActiveCustomer(tenantId, customerId);
+        if (assetId != null) {
+            AssetRef asset = assets.require(tenantId, assetId);
+            if (!asset.customerId().equals(customerId) || !asset.isActive()) {
+                assetId = null; // equipment moved or retired since: the job still happens, without the link
+            }
+        }
+        WorkOrder workOrder = WorkOrder.open(tenantId, counters.next(tenantId, COUNTER), null, customerId, assetId,
+                title, description, priority);
+        List<UUID> assigned = assignAll(tenantId, workOrder, technicianIds, by);
+        WorkOrder saved = announceAssigned(workOrders.saveAndFlush(workOrder), assigned);
+        return new WorkOrderRef(saved.getId(), saved.reference(), customerId, saved.getStatus());
+    }
+
     /** One work order per request: checked here for a clear 409, and by uq_work_orders_service_request in the DB. */
     @Transactional
     public WorkOrderResponse createFromServiceRequest(UUID serviceRequestId, List<UUID> technicianIds) {

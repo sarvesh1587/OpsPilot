@@ -153,6 +153,20 @@ async function main() {
   planned = await call('PUT', `/work-orders/${planned.id}/schedule`, { start: at(1, '14:00'), end: at(1, '15:30'), version: planned.version }, ravi)
   step(`waiting: request ${sr2.reference} for the office to approve, job ${planned.reference} for Tara to accept (tomorrow 2 PM)`)
 
+  // Milestone 38: a quote waiting for Meera, and a quarterly AMC contract whose first visit is 10 days away
+  let quote = await call('POST', '/quotes', {
+    customerId: hotel.id, assetId: iceMachine.id, title: 'Ice machine compressor replacement', currency: 'INR', validUntil: dayIn(14),
+    notes: 'Price includes removing the old compressor. 6 months warranty on the new part. (Demo data)',
+    lines: [{ description: 'Compressor, 1/2 HP (demo price)', quantity: 1, unitPrice: 8500, taxRate: 18 }, { description: 'Labour', quantity: 3, unitPrice: 600, taxRate: 18 }],
+  }, ravi)
+  quote = await call('POST', `/quotes/${quote.id}/send`, { version: quote.version }, ravi)
+  const amc = await call('POST', '/contracts', {
+    customerId: hotel.id, title: 'Quarterly AC maintenance', notes: 'Clean filters and coils, check gas pressure, test thermostat.',
+    startDate: dayIn(0), endDate: dayIn(364), intervalMonths: 3, firstVisitDate: dayIn(10), technicianId: staff.tara,
+    contractValue: 24000, currency: 'INR', assetIds: [lobbyAc.id],
+  }, ravi)
+  step(`quote ${quote.reference} waiting for Meera; AMC contract ${amc.reference}, first visit in 10 days`)
+
   console.log(`\n✓ Done. Open http://localhost:5173/login, organization code "${ORG}", password = OPSPILOT_DEMO_PASSWORD:`)
   for (const [who, key] of [['Admin', 'priya'], ['Manager', 'ravi'], ['Technician', 'tara'], ['Technician', 'arjun'], ['Customer', 'meera']]) console.log(`    ${who.padEnd(11)} ${email(key)}`)
 }

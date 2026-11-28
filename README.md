@@ -3,7 +3,7 @@
 Multi-tenant **Field Service Management SaaS** platform for service organizations
 (AC maintenance, elevator maintenance, industrial machinery repair, ...).
 
-> Status: **Milestones 0-37 complete.** Backend: every feature (auth, organizations, employees, customers, equipment, service requests, work orders, scheduling, inventory, billing, notifications, reports, hardening, CI/containers/observability). Frontend: a screen for every feature, for all five roles (office, technician on a phone, customer portal, platform admin). AWS Terraform is written and tested offline, **not applied**.
+> Status: **Milestones 0-38 complete.** Backend: every feature (auth, organizations, employees, customers, equipment, service requests, work orders, scheduling, inventory, billing, notifications, reports, hardening, CI/containers/observability). Frontend: a screen for every feature, for all five roles (office, technician on a phone, customer portal, platform admin). AWS Terraform is written and tested offline, **not applied**.
 > Business modules not started yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
 ## Repository layout

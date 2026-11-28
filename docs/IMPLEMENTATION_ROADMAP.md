@@ -43,6 +43,7 @@ The next milestone starts only when the current one works and has been reviewed.
 | 35 | Public homepage, forgot/change password, company sign-up, per-IP rate limit | **Done** (2026-11-27) |
 | 36 | Printable GST invoice (Save as PDF), organization details, CSV exports | **Done** (2026-11-27) |
 | 37 | Job photos, office files and customer signature (technician phone, office, portal) | **Done** (2026-11-27) |
+| 38 | Quotes approved in the portal, AMC contracts with automatic visit jobs | **Done** (2026-11-28) |
 | next | Polish from real use; deploy (needs your go-ahead: AWS account, real email) | Waiting |
 | 16 | AWS deployment with Terraform | **Done as code** (2026-11-26): validated + offline tests; **not applied** (needs an AWS account and your go-ahead) |
 

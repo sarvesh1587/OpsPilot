@@ -61,6 +61,8 @@ const badgeTone: Record<string, Tone> = {
   WAREHOUSE: 'muted', VAN: 'violet',
   // purchase orders
   ORDERED: 'info', PARTIALLY_RECEIVED: 'warning', RECEIVED: 'success',
+  // quotes and contracts
+  SENT: 'info', EXPIRED: 'danger', ENDED: 'muted',
 }
 
 export function StatusBadge({ status }: { status: string }) {

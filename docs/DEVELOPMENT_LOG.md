@@ -850,3 +850,25 @@ toasts, reports have charts, and accessibility is tested on every run.
   cleaning). A real 12 MB upload to the running server returns 413.
 - Frontend: `tsc`, `oxlint` clean; `vitest` 71 passed (5 new); browser tests 22 passed (new: Tara adds a photo and
   takes Meera's signature on her phone screen, Ravi attaches a PDF, Meera sees the photo and signature but not the PDF).
+
+## 2026-11-28: Milestone 38, quotes and AMC contracts
+
+**Done**
+- V19: quotes with lines, AMC contracts with covered equipment and a visit log (D-079).
+- Office: Quotes (draft editor, send, withdraw, approved quote -> job with technicians) and AMC contracts (create,
+  edit, cancel, "create next visit now", visit list linking to the jobs). Both under Work in the menu.
+- Portal: quotes with Approve / Decline (reason), expired and withdrawn states; contracts with their visits.
+  "Invoices and quotes" and "Equipment and contracts" keep the customer's phone tab bar at five items.
+- Hourly contract worker creates each visit job 7 days ahead in the organization's date; notifications for sent,
+  approved and declined quotes. Demo data: one quote waiting for Meera, one quarterly contract.
+- Homepage redesign from the landing-page thread applied (75321c3) plus its contrast fix (419ee49).
+
+**Verified**
+- Backend: 203 tests passed (11 new: full quote flow to one job, decline with reason and office notification,
+  other customer / other organization / technician blocked, expired and withdrawn quotes refused, draft edits with
+  version and recalculated totals; contract visit job with technician and notification, no second job on a rerun,
+  far visits wait and later visits keep their day of month, cancelled and ended contracts stop, early next visit and
+  end of period, portal and cross-organization isolation, bad dates/interval/equipment/technician refused).
+- Frontend: `tsc`, `oxlint` clean; `vitest` 75 passed (4 new); browser tests 24 passed (new: Ravi sends a quote,
+  Meera approves it in the portal, Ravi turns it into a job for Tara; a contract's visit job is created and Meera
+  sees the contract and visit). The office accessibility test now covers the new pages and needed a longer timeout.

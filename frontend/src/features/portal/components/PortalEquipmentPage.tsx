@@ -6,6 +6,7 @@ import { todayIn } from '@/shared/time'
 import { Alert } from '@/shared/ui/forms'
 import { StatusBadge } from '@/shared/ui/overlay'
 import { LoadingRows } from '@/shared/ui/Skeleton'
+import { equipmentTabs, PortalTabs } from './PortalTabs'
 
 export function PortalEquipmentPage() {
   const tz = useTimeZone()
@@ -13,6 +14,7 @@ export function PortalEquipmentPage() {
   const { data, isPending, isError, error } = useMyAssets()
   return (
     <div className="space-y-4">
+      <PortalTabs tabs={equipmentTabs} />
       <div>
         <h1 className="text-2xl font-bold">Your equipment</h1>
         <p className="text-sm text-fg-2">What we look after for you. Something wrong? <Link to="/app/portal/requests/new" className="text-primary hover:underline">Send a request</Link>.</p>

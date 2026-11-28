@@ -1,7 +1,7 @@
 import {
   Building, KeyRound,
   AirVent, Bell, Building2, CalendarDays, ChartColumn, ClipboardList, Home, Inbox, LayoutDashboard, LogOut, Menu,
-  Package, Plus, Receipt, Users, Wrench, X, type LucideIcon,
+  FileSignature, Package, Plus, Receipt, RefreshCw, Users, Wrench, X, type LucideIcon,
 } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
@@ -52,6 +52,8 @@ export function navFor(role: Role): NavGroup[] {
             { to: '/app/service-requests', label: 'Service requests', icon: Inbox },
             { to: '/app/work-orders', label: 'Work orders', icon: ClipboardList },
             { to: '/app/schedule', label: 'Schedule', icon: CalendarDays },
+            { to: '/app/quotes', label: 'Quotes', icon: FileSignature },
+            { to: '/app/contracts', label: 'AMC contracts', icon: RefreshCw },
           ],
         },
         {
@@ -96,8 +98,9 @@ export function navFor(role: Role): NavGroup[] {
             { to: '/app', label: 'Home', icon: Home },
             { to: '/app/portal/requests', label: 'Service requests', icon: Inbox, tab: 'Requests' },
             { to: '/app/portal/work-orders', label: 'Visits', icon: ClipboardList },
-            { to: '/app/portal/invoices', label: 'Invoices', icon: Receipt },
-            { to: '/app/portal/equipment', label: 'Equipment', icon: AirVent },
+            // five items at most: the same list is the phone's tab bar. Quotes and contracts sit behind tabs on these pages.
+            { to: '/app/portal/invoices', label: 'Invoices and quotes', icon: Receipt, tab: 'Billing' },
+            { to: '/app/portal/equipment', label: 'Equipment and contracts', icon: AirVent, tab: 'Equipment' },
           ],
         },
       ]

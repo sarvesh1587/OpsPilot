@@ -301,8 +301,24 @@ link can't be used twice at the same moment. `email_outbox.kind` now also allows
 (150, set exactly when `kind = SIGNATURE`), `uploaded_by`, `created_at`. Index `(tenant_id, work_order_id,
 created_at)`; a partial unique index allows one signature per job.
 
+### 3.20 Quotes and AMC contracts (V19, Milestone 38, D-079)
+- `quotes`: `number` (unique per tenant), `customer_id`, optional `asset_id`, `title`, `notes`, `status`
+  (DRAFT/SENT/APPROVED/DECLINED/CANCELLED), `currency`, `valid_until`, `subtotal`/`tax_total`/`total`
+  (total = subtotal + tax), `sent_at`, `decided_at`/`decided_by`/`decided_by_name` (exactly for APPROVED and DECLINED),
+  `decline_reason` (DECLINED only), `work_order_id` (APPROVED only, unique), audit columns, `version`.
+- `quote_lines`: `position` (unique per quote), `description`, `quantity` > 0, `unit_price`, `tax_rate` 0-100,
+  `line_subtotal`, `line_tax`; cascade-deleted with the quote.
+- `service_contracts`: `number`, `customer_id`, `title`, `notes`, `start_date` < `end_date`, `interval_months` in
+  (1,2,3,4,6,12), `first_visit_date` and `next_visit_date` inside the period (next is NULL when no visit is left),
+  optional `technician_id`, `contract_value`, `currency`, `status` (ACTIVE/ENDED/CANCELLED, `cancel_reason` exactly
+  when CANCELLED), `created_by` (also "assigned by" on visit jobs), `version`. Index `(status, next_visit_date)` for
+  the worker.
+- `service_contract_assets`: the equipment covered (composite FKs to the contract and the asset).
+- `service_contract_visits`: `visit_number`, `due_date`, `work_order_id`; unique per contract by due date and by
+  number, and one visit per job.
 
-## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16, V16-V18 in 3.17-3.19)
+
+## 4. DDL (as migrated in V2; V4 changes listed in 3.4, V5 in 3.5, V6 in 3.6, V7 in 3.7-3.8, V8 in 3.9, V9 in 3.10, V10 in 3.11, V11 in 3.12, V12 in 3.13, V13 in 3.14, V14 in 3.15, V15 in 3.16, V16-V19 in 3.17-3.20)
 
 ```sql
 CREATE TABLE tenants (
