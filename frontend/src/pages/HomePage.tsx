@@ -426,8 +426,8 @@ function Billing() {
                 <p className="flex justify-between gap-4 border-t border-line pt-2"><span className="text-fg-2">GST 18%</span><span className="tabular-nums">₹900.00</span></p>
                 <p className="flex justify-between gap-4 font-display text-base font-extrabold"><span>Total</span><span className="tabular-nums">₹5,900.00</span></p>
                 <div className="mt-3 flex justify-between gap-4 rounded-lg bg-surface-2 px-3 py-2.5 text-xs">
-                  <span><span className="text-fg-3">Paid</span> <span className="font-semibold tabular-nums">₹3,540</span></span>
-                  <span><span className="text-fg-3">Due</span> <span className="font-semibold tabular-nums text-warning-fg">₹2,360</span></span>
+                  <span><span className="text-fg-2">Paid</span> <span className="font-semibold tabular-nums">₹3,540</span></span>
+                  <span><span className="text-fg-2">Due</span> <span className="font-semibold tabular-nums text-warning-fg">₹2,360</span></span>
                 </div>
               </div>
             </Frame>
