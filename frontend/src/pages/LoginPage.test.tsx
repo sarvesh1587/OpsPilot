@@ -13,6 +13,7 @@ function setup(path = '/login') {
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
+        <Route path="/" element={<p>the homepage</p>} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/app" element={<p>app home</p>} />
         <Route path="/platform" element={<p>platform home</p>} />
@@ -30,6 +31,13 @@ const response = (role: 'MANAGER' | 'SUPER_ADMIN') => ({
 })
 
 describe('LoginPage', () => {
+  it('leads back to the homepage from the logo and from "Back to home"', async () => {
+    const { user } = setup()
+    expect(screen.getByRole('link', { name: 'OpsPilot' })).toHaveAttribute('href', '/')
+    await user.click(screen.getByRole('link', { name: 'Back to home' }))
+    expect(await screen.findByText('the homepage')).toBeInTheDocument()
+  })
+
   it('validates before calling the server', async () => {
     const login = vi.spyOn(authApi, 'login')
     const { user } = setup()

@@ -150,6 +150,8 @@ export const hi: Record<string, string> = {
     'यह निमंत्रण लिंक गलत है, पहले इस्तेमाल हो चुका है या पुराना हो गया है। अपने एडमिन से नया लिंक मँगाएँ।',
   'Page not found': 'पेज नहीं मिला',
   'Back to home': 'होम पर वापस',
+  'Welcome back': 'फिर से स्वागत है',
+  'Main': 'मुख्य',
   'Not available yet': 'अभी उपलब्ध नहीं',
   'This screen is part of a later milestone.': 'यह स्क्रीन आगे के किसी चरण में आएगी।',
   'Back to dashboard': 'डैशबोर्ड पर वापस',

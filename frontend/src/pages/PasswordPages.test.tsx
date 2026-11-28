@@ -22,6 +22,11 @@ afterEach(() => {
 })
 
 describe('ForgotPasswordPage', () => {
+  it('has a way back to the homepage', () => {
+    at(<ForgotPasswordPage />, '/forgot-password')
+    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/')
+  })
+
   it('gives the same answer whatever the server knows, and lower-cases the code', async () => {
     const request = vi.spyOn(authApi, 'requestPasswordReset').mockResolvedValue()
     at(<ForgotPasswordPage />)

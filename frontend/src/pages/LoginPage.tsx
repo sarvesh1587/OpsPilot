@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
@@ -10,7 +9,7 @@ import { homePathFor } from '@/shared/auth/guards'
 import { loginErrorMessage } from '@/shared/auth/loginErrors'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { useT } from '@/shared/i18n/i18n'
-import { LanguageSwitch } from '@/shared/i18n/LanguageSwitch'
+import { AuthFrame } from './AuthFrame'
 
 const schema = z.object({
   organizationCode: z.string().trim(),
@@ -56,17 +55,14 @@ export function LoginPage() {
   })
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-bg px-4">
-      <LanguageSwitch className="absolute top-3 right-3" />
+    <AuthFrame languageSwitch>
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
-          <span className="inline-flex items-center gap-2 text-2xl font-bold">
-            <Wrench className="h-6 w-6 text-primary" aria-hidden /> OpsPilot
-          </span>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight">{t('Welcome back')}</h1>
           <p className="mt-1 text-sm text-fg-2">{platform ? t('Platform administrator sign in') : t('Sign in to your organization')}</p>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-lg border border-line bg-surface p-6 shadow-sm">
+        <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-xl border border-line bg-surface p-6 shadow-sm">
           {formError && <Alert tone="error">{formError}</Alert>}
           {!platform && (
             <TextField
@@ -111,6 +107,6 @@ export function LoginPage() {
           )}
         </p>
       </div>
-    </div>
+    </AuthFrame>
   )
 }

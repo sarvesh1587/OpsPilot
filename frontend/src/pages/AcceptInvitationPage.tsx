@@ -7,6 +7,7 @@ import { toProblem } from '@/shared/api/problem'
 import { acceptInvitation } from '@/shared/auth/authApi'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { t } from '@/shared/i18n/i18n'
+import { AuthFrame } from './AuthFrame'
 
 const schema = z
   .object({
@@ -53,8 +54,8 @@ export function AcceptInvitationPage() {
   })
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg px-4">
-      <div className="w-full max-w-sm space-y-4 rounded-lg border border-line bg-surface p-6 shadow-sm">
+    <AuthFrame>
+      <div className="w-full max-w-sm space-y-4 rounded-xl border border-line bg-surface p-6 shadow-sm">
         <h1 className="text-xl font-bold">{t('Set your password')}</h1>
         {!token && <Alert tone="error">{t('This link is incomplete. Open the link from your invitation email again.')}</Alert>}
         {done && (
@@ -76,6 +77,6 @@ export function AcceptInvitationPage() {
           </form>
         )}
       </div>
-    </div>
+    </AuthFrame>
   )
 }

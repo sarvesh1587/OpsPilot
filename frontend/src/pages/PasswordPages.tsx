@@ -7,31 +7,23 @@ import { toProblem } from '@/shared/api/problem'
 import { confirmPasswordReset, requestPasswordReset } from '@/shared/auth/authApi'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { t } from '@/shared/i18n/i18n'
+import { AuthFrame } from './AuthFrame'
 
-/** The centred card used by login, forgot, reset and sign-up, with the wordmark linking back to the homepage. */
+/** The centred card used by login, forgot, reset and sign-up, inside the frame with the way back to the homepage. */
 export function AuthCard({ title, subtitle, children, footer, wide }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-10">
-      <div className={`w-full space-y-6 ${wide ? 'max-w-md' : 'max-w-sm'}`}>
-        <div className="text-center">
-          <Link to="/" className="inline-flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight">
-            <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden>
-              <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="var(--primary)" />
-              <path d="M7 12.5 10.4 16 17 8.5" fill="none" stroke="var(--amber)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            OpsPilot
-          </Link>
-        </div>
-        <div className="space-y-4 rounded-lg border border-line bg-surface p-6 shadow-sm">
+    <AuthFrame>
+      <div className={`w-full space-y-5 ${wide ? 'max-w-md' : 'max-w-sm'}`}>
+        <div className="space-y-4 rounded-xl border border-line bg-surface p-6 shadow-sm">
           <div className="space-y-1">
-            <h1 className="text-xl font-bold">{title}</h1>
+            <h1 className="font-display text-xl font-bold">{title}</h1>
             {subtitle && <p className="text-sm text-fg-2">{t(subtitle)}</p>}
           </div>
           {children}
         </div>
         {footer && <p className="text-center text-sm text-fg-2">{footer}</p>}
       </div>
-    </div>
+    </AuthFrame>
   )
 }
 

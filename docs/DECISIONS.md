@@ -768,6 +768,9 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   numbers, logos or testimonials.
 - Plain `<a>` links instead of router links, so the same component can be rendered as a static preview page.
 - Checked by axe in light and dark mode (`e2e/a11y.spec.ts`) and by two component tests.
+- Every public sign-in page (login, sign-up, forgot / reset password, invitation) sits in one frame
+  (`pages/AuthFrame.tsx`) with a top bar: the OpsPilot logo and "Back to home" both go to "/", so nobody gets stuck
+  on a sign-in screen. The login page also keeps its language switch there.
 
 ### D-076 Printable tax invoice from the browser, no PDF library
 - The invoice "PDF" is a print page (`/print/invoices/:id`, customers `/print/portal/invoices/:id`) with A4 print CSS;
