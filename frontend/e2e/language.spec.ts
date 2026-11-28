@@ -17,10 +17,16 @@ test('a technician switches to Hindi, and it comes back on a fresh browser after
   const phone = await other.newPage()
   await signIn(phone, 'tara')
   await expect(phone.getByRole('heading', { name: /नमस्ते/ })).toBeVisible()
-  await expect(phone.getByRole('link', { name: 'मेरा शेड्यूल' })).toBeVisible()
+  await expect(phone.getByRole('link', { name: 'आज का रूट' })).toBeVisible()
   await other.close()
 
   // back to English so the other stories read as before
   await page.getByRole('button', { name: /Switch to English/ }).click()
   await expect(page.getByRole('heading', { name: /Hello/ })).toBeVisible()
+})
+
+// whatever happens above, Tara ends in English again, so the later stories read as written
+test.afterEach(async ({ page }) => {
+  const toEnglish = page.getByRole('button', { name: /Switch to English/ })
+  if (await toEnglish.isVisible().catch(() => false)) await toEnglish.click()
 })

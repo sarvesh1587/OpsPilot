@@ -24,11 +24,14 @@ public record CustomerResponse(
         CustomerStatus status,
         Instant createdAt,
         Instant updatedAt,
-        long version) {
+        long version,
+        java.math.BigDecimal latitude,
+        java.math.BigDecimal longitude) {
 
     public static CustomerResponse from(Customer c) {
         return new CustomerResponse(c.getId(), c.getType(), c.getName(), c.getEmail(), c.getPhone(),
                 c.getAddressLine1(), c.getAddressLine2(), c.getCity(), c.getState(), c.getPostalCode(),
-                c.getCountryCode(), c.getNotes(), c.getTaxId(), c.getStatus(), c.getCreatedAt(), c.getUpdatedAt(), c.getVersion());
+                c.getCountryCode(), c.getNotes(), c.getTaxId(), c.getStatus(), c.getCreatedAt(), c.getUpdatedAt(), c.getVersion(),
+                c.getLatitude(), c.getLongitude());
     }
 }

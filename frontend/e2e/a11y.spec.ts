@@ -13,7 +13,7 @@ async function expectNoViolations(page: Page, where: string) {
   expect(summary, `accessibility problems on ${where}`).toEqual([])
 }
 
-const officePages = ['/app', '/app/service-requests', '/app/work-orders', '/app/schedule', '/app/customers', '/app/assets',
+const officePages = ['/app', '/app/service-requests', '/app/work-orders', '/app/schedule', '/app/map', '/app/customers', '/app/assets',
   '/app/inventory/stock', '/app/inventory/movements', '/app/inventory/reorder', '/app/inventory/purchase-orders', '/app/inventory/suppliers', '/app/quotes', '/app/quotes/new', '/app/contracts', '/app/invoices', '/app/reports', '/app/employees', '/app/settings/organization', '/app/notifications']
 
 for (const scheme of ['light', 'dark'] as const) {
@@ -66,7 +66,7 @@ test.describe('phone', () => {
 
   test('technician screens', async ({ page }) => {
     await signIn(page, 'tara')
-    for (const path of ['/app', '/app/technician/jobs', '/app/technician/schedule']) {
+    for (const path of ['/app', '/app/technician/jobs', '/app/technician/route', '/app/technician/schedule']) {
       await page.goto(path)
       await expectNoViolations(page, path)
     }

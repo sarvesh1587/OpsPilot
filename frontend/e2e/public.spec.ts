@@ -26,6 +26,8 @@ test('a company goes from the homepage to its own new organization', async ({ pa
 test('forgot password answers the same for an unknown address', async ({ page }) => {
   await page.goto('/login')
   await page.getByRole('link', { name: 'Forgot password?' }).click()
+  // wait for the new page: the login page has an "Organization code" field too, and filling that one was a race
+  await expect(page.getByRole('heading', { name: 'Reset your password' })).toBeVisible()
   await page.getByLabel('Organization code').fill(org())
   await page.getByLabel('Email').fill('nobody-here@example.com')
   await page.getByRole('button', { name: 'Send reset link' }).click()

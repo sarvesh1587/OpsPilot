@@ -58,6 +58,13 @@ public class Customer extends BaseEntity {
     @Column(name = "country_code", length = 2)
     private String countryCode;
 
+    /** Site pin set on the office map (D-081); both or neither. */
+    @Column(precision = 8, scale = 6)
+    private java.math.BigDecimal latitude;
+
+    @Column(precision = 9, scale = 6)
+    private java.math.BigDecimal longitude;
+
     /** GSTIN or other tax number, printed on business invoices (D-076). */
     @Column(name = "tax_id", length = 30)
     private String taxId;
@@ -96,6 +103,23 @@ public class Customer extends BaseEntity {
         this.taxId = details.taxId() == null || details.taxId().isBlank() ? null
                 : details.taxId().trim().toUpperCase(Locale.ROOT);
         this.notes = details.notes();
+    }
+
+    /** Pins the site on the map, or removes the pin with two nulls. */
+    public void moveTo(java.math.BigDecimal latitude, java.math.BigDecimal longitude) {
+        if ((latitude == null) != (longitude == null)) {
+            throw new IllegalArgumentException("latitude and longitude go together");
+        }
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }
+
+    public java.math.BigDecimal getLatitude() {
+        return latitude;
+    }
+
+    public java.math.BigDecimal getLongitude() {
+        return longitude;
     }
 
     public boolean isActive() {

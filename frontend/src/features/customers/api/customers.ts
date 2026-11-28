@@ -22,11 +22,14 @@ export const customerSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   version: z.number(),
+  // site pin (D-081); the API sends decimals
+  latitude: z.coerce.number().nullish(),
+  longitude: z.coerce.number().nullish(),
 })
 export type Customer = z.infer<typeof customerSchema>
 
 /** Editable fields; PUT is a full replacement, so every field is always sent (API section 7). */
-export type CustomerInput = Omit<Customer, 'id' | 'status' | 'createdAt' | 'updatedAt' | 'version'>
+export type CustomerInput = Omit<Customer, 'id' | 'status' | 'createdAt' | 'updatedAt' | 'version' | 'latitude' | 'longitude'>
 
 export const loginSchema = z.object({
   id: z.string(),

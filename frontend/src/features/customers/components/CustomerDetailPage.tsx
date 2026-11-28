@@ -12,6 +12,7 @@ import {
   type Customer,
 } from '@/features/customers/api/customers'
 import { CustomerForm } from '@/features/customers/components/CustomerForm'
+import { SitePinCard } from '@/features/map/SitePinCard'
 import type { Invitation } from '@/shared/api/page'
 import { actionErrorMessage, toProblem } from '@/shared/api/problem'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
@@ -73,6 +74,8 @@ export function CustomerDetailPage() {
         <Info label="GSTIN / tax number" value={c.taxId ?? ""} />
         <Info label="Internal notes" value={c.notes} />
       </section>
+
+      <SitePinCard customer={c} />
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">Equipment</h2>

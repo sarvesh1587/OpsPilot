@@ -15,6 +15,8 @@ export const org = () => readFileSync(join(import.meta.dirname, '.org'), 'utf8')
 export const email = (name: string) => `${name}@${org()}.example`
 
 export async function signIn(page: Page, name: string) {
+  // map tiles come from the internet; tests never depend on (or load) them
+  await page.route(/tile\.openstreetmap\.org/, (r) => r.abort())
   await page.goto('/login')
   await page.getByLabel('Organization code').fill(org())
   await page.getByLabel('Email').fill(email(name))

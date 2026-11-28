@@ -104,7 +104,9 @@ async function main() {
     type: 'BUSINESS', name: 'Green Leaf Cafe', phone: '+91-9800000002', addressLine1: '5 FC Road', city: 'Pune', countryCode: 'IN',
   }, admin)
   await accept((await call('POST', `/customers/${hotel.id}/logins`, { fullName: 'Meera Rao', email: email('meera') }, admin)).invitation)
-  step('customers: Hotel Lakeview (portal login Meera), Green Leaf Cafe')
+  // demo pin in central Pune for the map (D-081); the cafe stays unpinned so the map shows that case too
+  await call('PUT', `/customers/${hotel.id}/location`, { latitude: 18.5196, longitude: 73.8553, version: hotel.version }, admin)
+  step('customers: Hotel Lakeview (portal login Meera, pinned on the map), Green Leaf Cafe')
 
   const asset = (customerId, a) => call('POST', '/assets', { customerId, category: 'HVAC', ...a }, admin)
   const lobbyAc = await asset(hotel.id, { name: 'Lobby AC 1', manufacturer: 'Daikin', model: 'FTKF50', serialNumber: 'DEMO-AC-0001', installedOn: '2025-01-10', warrantyExpiresOn: '2027-01-09', location: 'Ground floor lobby' })

@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { LocationShare } from '@/features/map/LocationShare'
 import { useMyJobs, useMySchedule } from '@/features/technician/api/technician'
 import { useTimeZone } from '@/shared/auth/useTimeZone'
 import { addDays, formatTime, todayIn, zonedToUtcIso } from '@/shared/time'
@@ -20,11 +21,12 @@ export function TechnicianToday() {
           {waiting.length === 1 ? t('1 new job needs your answer') : t('{n} new jobs need your answer', { n: waiting.length })} →
         </Link>
       )}
+      <LocationShare />
       <section className="rounded-lg border border-line bg-surface p-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">{t("Today's visits")}</h2>
-          <Link to="/app/technician/schedule" className="text-sm text-primary hover:underline">
-            {t('My schedule')}
+          <Link to="/app/technician/route" className="text-sm text-primary hover:underline">
+            {t("Today's route")}
           </Link>
         </div>
         {visits && visits.length === 0 && <p className="text-sm text-fg-2">{t('No visits today.')}</p>}

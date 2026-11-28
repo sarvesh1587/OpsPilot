@@ -57,6 +57,7 @@ Content type is `application/problem+json`. RFC 9457's `type` field is left out,
 | POST | `/api/v1/auth/logout` | Refresh cookie (optional) | Section 3 |
 | GET | `/api/v1/auth/me` | Bearer token | Section 3 |
 | PUT | `/api/v1/auth/me/language` | Bearer token | Section 21 |
+| GET | `/api/v1/map`, `/api/v1/technician/route`; PUT/GET/DELETE `/api/v1/technician/location` | Bearer (see section 22) | Section 22 |
 | POST | `/api/v1/invitations/accept` | Public (token in body) | Section 5 |
 | POST/GET/PATCH | `/api/v1/platform/tenants...` | Bearer, SUPER_ADMIN | Section 4 |
 | POST/GET/PUT | `/api/v1/users...` | Bearer, ADMIN (reads: MANAGER too) | Section 6 |
@@ -283,6 +284,7 @@ organization's customer is `404`. A login is reached only through its own custom
 | GET | `/api/v1/customers?q=&type=&status=&page=&size=&sort=` | `PageResponse<Customer>` |
 | GET | `/api/v1/customers/{id}` | `200` customer |
 | PUT | `/api/v1/customers/{id}` | `200` customer |
+| PUT | `/api/v1/customers/{id}/location` | `200` customer; body `{latitude, longitude, version}`, both null removes the pin (Milestone 40) |
 | POST | `/api/v1/customers/{id}/deactivate` | `200`, all its logins locked out |
 | POST | `/api/v1/customers/{id}/activate` | `200` (logins stay as they are) |
 | GET | `/api/v1/customers/{id}/logins` | `200` list of logins |
@@ -729,3 +731,18 @@ Customer login: `GET /api/v1/portal/contracts`, `GET /api/v1/portal/contracts/{i
 - `PUT /api/v1/auth/me/language` `{ "language": "en" | "hi" }` (any signed-in user, for themselves only) -> the
   current user's summary, now with `language`. Anything else -> `400`.
 - `GET /api/v1/auth/me` and the login response's `user` include `language` (default `en`).
+
+## 22. Map, live location, day route (Live since Milestone 40)
+
+Customers now carry `latitude` and `longitude` (null until pinned).
+- `PUT /api/v1/customers/{id}/location` (ADMIN, MANAGER) `{ latitude (-90..90) | null, longitude (-180..180) | null,
+  version }` -> customer. Only one of the two -> `400`; stale version -> `409`; other organization's customer -> `404`.
+- `GET /api/v1/map?date=yyyy-mm-dd` (ADMIN, MANAGER; default today in the organization's zone) ->
+  `{ date, timeZone, jobs: [Stop], technicians: [{ id, name, latitude, longitude, accuracyMeters, recordedAt }] }`.
+  Jobs: scheduled on that day, not cancelled, in time order. Technicians: active, sharing, position under 12 hours old.
+- `Stop` = `{ workOrderId, reference, title, status, priority, scheduledStart, scheduledEnd,
+  customer: { id, name, address, phone, latitude, longitude }, technicians: [{id, name}] }` (pending or accepted ones).
+- `GET /api/v1/technician/route?date=` (TECHNICIAN) -> `{ date, timeZone, stops: [Stop] }`: only their own visits.
+- `PUT /api/v1/technician/location` (TECHNICIAN) `{ latitude, longitude, accuracyMeters? (0..100000) }` ->
+  `{ sharing: true, recordedAt }` (server time). Replaces the previous position; nothing else is kept.
+- `GET /api/v1/technician/location` -> `{ sharing, recordedAt }`; `DELETE` -> `204`, the position is deleted.

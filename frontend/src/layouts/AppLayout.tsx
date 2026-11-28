@@ -1,7 +1,7 @@
 import {
   Building, KeyRound,
   AirVent, Bell, Building2, CalendarDays, ChartColumn, ClipboardList, Home, Inbox, LayoutDashboard, LogOut, Menu,
-  FileSignature, Package, Plus, Receipt, RefreshCw, Users, Wrench, X, type LucideIcon,
+  FileSignature, MapPinned, Package, Route, Plus, Receipt, RefreshCw, Users, Wrench, X, type LucideIcon,
 } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
@@ -54,6 +54,7 @@ export function navFor(role: Role): NavGroup[] {
             { to: '/app/service-requests', label: 'Service requests', icon: Inbox },
             { to: '/app/work-orders', label: 'Work orders', icon: ClipboardList },
             { to: '/app/schedule', label: 'Schedule', icon: CalendarDays },
+            { to: '/app/map', label: 'Map', icon: MapPinned },
             { to: '/app/quotes', label: 'Quotes', icon: FileSignature },
             { to: '/app/contracts', label: 'AMC contracts', icon: RefreshCw },
           ],
@@ -88,6 +89,7 @@ export function navFor(role: Role): NavGroup[] {
           items: [
             { to: '/app', label: 'Today', icon: Home },
             { to: '/app/technician/jobs', label: 'My jobs', icon: Wrench, tab: 'Jobs' },
+            { to: '/app/technician/route', label: "Today's route", icon: Route, tab: 'Route' },
             { to: '/app/technician/schedule', label: 'My schedule', icon: CalendarDays, tab: 'Schedule' },
             { to: '/app/notifications', label: 'Notifications', icon: Bell, tab: 'Alerts' },
           ],

@@ -65,6 +65,18 @@ public class CustomerController {
         return customerService.update(id, request);
     }
 
+    /** Site pin (D-081): {latitude, longitude, version}; send both as null to remove it. */
+    @PutMapping("/{id}/location")
+    public CustomerResponse setLocation(@PathVariable UUID id, @Valid @RequestBody SiteLocation body) {
+        return customerService.setLocation(id, body.latitude(), body.longitude(), body.version());
+    }
+
+    public record SiteLocation(
+            @jakarta.validation.constraints.DecimalMin("-90") @jakarta.validation.constraints.DecimalMax("90") java.math.BigDecimal latitude,
+            @jakarta.validation.constraints.DecimalMin("-180") @jakarta.validation.constraints.DecimalMax("180") java.math.BigDecimal longitude,
+            @jakarta.validation.constraints.NotNull Long version) {
+    }
+
     @PostMapping("/{id}/deactivate")
     public CustomerResponse deactivate(@PathVariable UUID id, @Valid @RequestBody VersionRequest request) {
         return customerService.deactivate(id, request.version());

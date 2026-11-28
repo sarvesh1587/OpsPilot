@@ -78,3 +78,22 @@
   @apply block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-fg outline-none transition-colors placeholder:text-fg-3 focus:border-primary focus:ring-2 focus:ring-primary-soft disabled:bg-surface-2 disabled:text-fg-3;
 }
 
+
+/* Map markers (D-081): plain HTML so they use the theme tokens in light and dark mode */
+.op-marker {
+  display: flex;
+  height: 28px;
+  width: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+  border-radius: 9999px;
+  font: 700 12px/1 var(--font-sans, system-ui);
+  color: var(--on-primary);
+  background: var(--primary);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.op-marker-done { background: var(--success); }
+.op-marker-tech { background: var(--amber); color: #1c1917; border-radius: 6px; }
+.op-marker-pin { background: var(--danger); }
+.leaflet-container { font: inherit; background: var(--surface-2); }

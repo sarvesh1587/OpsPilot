@@ -327,6 +327,27 @@ export const hi: Record<string, string> = {
   until: 'तक',
   'next visit': 'अगली विज़िट',
 
+  // map and route (M40)
+  "Today's route": 'आज का रूट',
+  Route: 'रूट',
+  'Visits in time order · times in {tz}': 'विज़िट समय के क्रम में · समय {tz} के हिसाब से',
+  'Whole route in Google Maps': 'पूरा रूट Google Maps में',
+  "Map of today's visits": 'आज की विज़िट का नक्शा',
+  'No map pin yet: directions use the address.': 'नक्शे पर पिन नहीं है: रास्ता पते से दिखेगा।',
+  Directions: 'रास्ता',
+  Call: 'कॉल करें',
+  'Sharing your location with the office': 'आपकी लोकेशन ऑफ़िस को दिख रही है',
+  'Location not shared': 'लोकेशन शेयर नहीं हो रही',
+  'This browser cannot share a location.': 'यह ब्राउज़र लोकेशन शेयर नहीं कर सकता।',
+  'Last sent at {time}. Only while OpsPilot is open.': 'आखिरी बार {time} पर भेजी। सिर्फ़ तब तक जब OpsPilot खुला है।',
+  'The office sees where you are on its map, so it can send the nearest technician.': 'ऑफ़िस अपने नक्शे पर देखता है कि आप कहाँ हैं, ताकि सबसे पास वाले टेक्नीशियन को भेज सके।',
+  'Stop sharing': 'शेयर करना बंद करें',
+  'Share my location': 'मेरी लोकेशन शेयर करें',
+  'Location sharing stopped': 'लोकेशन शेयर करना बंद हुआ',
+  'Location is blocked for OpsPilot. Allow it in the browser settings.': 'OpsPilot के लिए लोकेशन बंद है। ब्राउज़र की सेटिंग में इसकी अनुमति दें।',
+  'Could not get your location. Try again outside or near a window.': 'आपकी लोकेशन नहीं मिल पाई। बाहर या खिड़की के पास जाकर फिर कोशिश करें।',
+  Map: 'नक्शा',
+
   // notifications
   'Unread only': 'सिर्फ़ बिना पढ़ी',
   'Mark all as read': 'सब पढ़ी हुई करें',

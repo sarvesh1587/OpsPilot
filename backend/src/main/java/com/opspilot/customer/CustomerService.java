@@ -85,6 +85,18 @@ public class CustomerService {
         return CustomerResponse.from(customers.saveAndFlush(customer));
     }
 
+    /** Site pin from the office map (D-081). Both numbers or neither; the customer's version protects other edits. */
+    @Transactional
+    public CustomerResponse setLocation(UUID id, java.math.BigDecimal latitude, java.math.BigDecimal longitude, long version) {
+        if ((latitude == null) != (longitude == null)) {
+            throw new com.opspilot.common.exception.InvalidRequestException("Give both latitude and longitude, or neither to remove the pin");
+        }
+        Customer customer = load(tenantId(), id);
+        checkVersion(customer.getVersion(), version);
+        customer.moveTo(latitude, longitude);
+        return CustomerResponse.from(customers.saveAndFlush(customer));
+    }
+
     /** Customer stays in the database; all of its logins are locked out in the same transaction (D-028). */
     @Transactional
     public CustomerResponse deactivate(UUID id, long version) {

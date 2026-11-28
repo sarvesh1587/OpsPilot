@@ -22,6 +22,8 @@ const WorkOrdersPage = lazyPage(() => import('@/features/work-orders/components/
 const MyJobPage = lazyPage(() => import('@/features/technician/components/MyJobPage'), 'MyJobPage')
 const MyJobsPage = lazyPage(() => import('@/features/technician/components/MyJobsPage'), 'MyJobsPage')
 const MySchedulePage = lazyPage(() => import('@/features/technician/components/MySchedulePage'), 'MySchedulePage')
+const OfficeMapPage = lazyPage(() => import('@/features/map/OfficeMapPage'), 'OfficeMapPage')
+const MyRoutePage = lazyPage(() => import('@/features/map/MyRoutePage'), 'MyRoutePage')
 const PortalEquipmentPage = lazyPage(() => import('@/features/portal/components/PortalEquipmentPage'), 'PortalEquipmentPage')
 const PortalInvoicePage = lazyPage(() => import('@/features/portal/components/PortalInvoicesPage'), 'PortalInvoicePage')
 const PortalInvoicesPage = lazyPage(() => import('@/features/portal/components/PortalInvoicesPage'), 'PortalInvoicesPage')
@@ -126,6 +128,7 @@ export const router = createBrowserRouter([
       { path: 'work-orders', element: <RequireRole roles={OFFICE}><WorkOrdersPage /></RequireRole> },
       { path: 'work-orders/:id', element: <RequireRole roles={OFFICE}><WorkOrderDetailPage /></RequireRole> },
       { path: 'schedule', element: <RequireRole roles={OFFICE}><SchedulePage /></RequireRole> },
+      { path: 'map', element: <RequireRole roles={OFFICE}><OfficeMapPage /></RequireRole> },
       { path: 'technician/jobs', element: <RequireRole roles={TECH}><MyJobsPage /></RequireRole> },
       { path: 'technician/jobs/:id', element: <RequireRole roles={TECH}><MyJobPage /></RequireRole> },
       { path: 'portal/requests', element: <RequireRole roles={CUST}><PortalRequestsPage /></RequireRole> },
@@ -141,6 +144,7 @@ export const router = createBrowserRouter([
       { path: 'portal/invoices/:id', element: <RequireRole roles={CUST}><PortalInvoicePage /></RequireRole> },
       { path: 'portal/equipment', element: <RequireRole roles={CUST}><PortalEquipmentPage /></RequireRole> },
       { path: 'technician/schedule', element: <RequireRole roles={TECH}><MySchedulePage /></RequireRole> },
+      { path: 'technician/route', element: <RequireRole roles={TECH}><MyRoutePage /></RequireRole> },
       // screens that don't exist yet (e.g. a notification link to /app/inventory/stock) stay inside the layout
       { path: '*', element: <ComingSoonPage /> },
     ],

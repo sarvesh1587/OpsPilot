@@ -891,3 +891,24 @@ toasts, reports have charts, and accessibility is tested on every run.
   entry keeps its variables, the switch saves on the account and the screen changes, a portal page and status badge
   in Hindi while the customer's own data stays as typed); browser tests 24 passed, then the new one passed on its
   own (Tara switches to Hindi on her phone; a fresh browser shows Hindi again after she signs in).
+
+## 2026-11-28: Milestone 40, map, live technician location, day route
+
+**Done**
+- V21: customer site pin, `technician_locations` (latest only); `location` package with day map, day route and
+  sharing endpoints (D-081).
+- Frontend `features/map`: Leaflet + OpenStreetMap (lazy chunk), site pin card on the customer page (tap or paste
+  a point), office Map page under Work (jobs, technicians, sites still without a pin), technician "Today's route"
+  tab with directions and whole-route Google Maps link, "Share my location" on the technician home and route page.
+  New texts in Hindi too. Demo data: Hotel Lakeview pinned in Pune, the cafe left unpinned.
+- Fixed a timing bug in the forgot-password browser test (it could fill the login page's field before the new
+  page appeared); this was the "transient flake" seen in Milestone 38.
+
+**Verified**
+- Backend: 208 tests passed (3 new: pin with version, both-or-neither, range, other organization 404, technician
+  403; day map order with sites and technicians, each technician's route only theirs, declined visit leaves the route,
+  other organization's map empty; sharing keeps one row, office sees it, other organization doesn't, old position
+  hidden, stop deletes it, bad positions 400, non-technicians 403).
+- Frontend: `tsc`, `oxlint` clean; `vitest` 86 passed (7 new); browser tests 27 passed (new: Tara's route on her
+  phone with directions and her shared location; Ravi sees the job and Tara on the map and pins the cafe; map and
+  route pages added to the accessibility checks). Map tiles are blocked in tests, so tile loading itself is not tested.

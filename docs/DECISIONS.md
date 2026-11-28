@@ -856,3 +856,24 @@ The roadmap said "only where justified". After Milestones 10-14 nothing needs th
   (stored and sent in English), and the customer's own data (names, notes) which is never translated.
 - Hindi is written in everyday form: words people actually use (job, invoice, AC, AMC) stay, in Devanagari.
   Dates and money keep the existing formats.
+
+### D-081 Map: site pins set by the office, live technician location only while shared, day route
+- **Site pins** (`customers.latitude/longitude`, V21): the office taps the map or pastes a point copied from Google
+  Maps. There is **no address lookup (geocoding)** on purpose: it would send every customer address to an outside
+  service, and free geocoders are often wrong for Indian addresses. Both numbers or neither (DB CHECK + 400); the
+  customer's `version` protects other edits (409).
+- **Live location**: the technician switches it on from the phone ("Share my location"), off by default, one tap to
+  stop. The phone sends at most one position a minute while OpsPilot is open (a web page can't track in the
+  background; honest limit). The server keeps **only the latest position** per technician (`technician_locations`,
+  primary key tenant + user), stamps the time itself, and **deletes it when sharing stops**. No trail of where
+  people have been is stored. Positions older than 12 hours are not shown.
+- **Office map** (`GET /api/v1/map?date=`, ADMIN/MANAGER): the day's scheduled jobs (organization's date) with their
+  sites, and technicians' positions. Refreshes every minute. Sites without a pin are listed with a link to pin them.
+- **Day route** (`GET /api/v1/technician/route?date=`): only the technician's own visits (pending or accepted), in
+  time order. Directions open Google Maps (by pin, else by the address text); the whole route is one Google Maps
+  link with the stops as waypoints. No route optimisation: the order is the schedule the office made.
+- Map tiles: OpenStreetMap through Leaflet, loaded only on map screens. `VITE_MAP_TILE_URL` points to another tile
+  server; the public OSM tiles are fine for a demo but not for heavy production use (OSM tile usage policy).
+  The map is always an extra: the same jobs, stops and technicians are listed as text (accessibility, slow phones).
+- Tenant isolation as everywhere: tenant and user come from the token; another organization's customer is 404 and
+  its map is simply empty of our data (tested).
