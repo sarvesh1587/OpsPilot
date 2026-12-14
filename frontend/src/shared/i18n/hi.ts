@@ -217,6 +217,8 @@ export const hi: Record<string, string> = {
   Part: 'पार्ट',
   Quantity: 'मात्रा',
   'Nothing in stock here.': 'यहाँ स्टॉक में कुछ नहीं है।',
+  'Nothing in stock here. The office can receive stock under Inventory, or choose another store.': 'यहाँ स्टॉक में कुछ नहीं है। ऑफिस Inventory में स्टॉक जोड़ सकता है, या कोई दूसरा स्टोर चुनें।',
+  'No store or van is set up yet. The office adds them under Inventory (Stores & vans, Items, Receive stock).': 'अभी कोई स्टोर या वैन नहीं बना है। ऑफिस इन्हें Inventory में जोड़ता है (Stores and vans, Items, Receive stock)।',
   'Return part': 'पार्ट वापस करें',
   'Add to job': 'जॉब में जोड़ें',
 

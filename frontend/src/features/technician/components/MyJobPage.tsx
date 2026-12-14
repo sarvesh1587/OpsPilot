@@ -204,7 +204,10 @@ function PartsDialog({ job, returning, onClose }: { job: Job; returning: boolean
   const { data: warehouses } = useWarehouses()
   const { data: parts } = useMyJobParts(job.id, true)
   const active = (warehouses ?? []).filter((w) => w.status === 'ACTIVE')
-  const [warehouseId, setWarehouseId] = useState('')
+  const [picked, setWarehouseId] = useState('')
+  // start with the technician's van (or the only store), so most of the time only the part needs choosing
+  const preferred = active.find((w) => w.type === 'VAN') ?? (active.length === 1 ? active[0] : undefined)
+  const warehouseId = picked || preferred?.id || ''
   const [itemId, setItemId] = useState('')
   const [qty, setQty] = useState('1')
   const { data: stock } = useStock({ warehouseId, itemId: '', lowStock: false, page: 0 }, !!warehouseId && !returning)
@@ -230,7 +233,12 @@ function PartsDialog({ job, returning, onClose }: { job: Job; returning: boolean
         onChange={setItemId}
         options={[{ value: '', label: warehouseId || returning ? t('Choose…') : t('Choose a store first') }, ...itemOptions]}
       />
-      {!returning && warehouseId && stock && itemOptions.length === 0 && <p className="text-sm text-fg-2">{t('Nothing in stock here.')}</p>}
+      {warehouses && active.length === 0 && (
+        <Alert tone="info">{t('No store or van is set up yet. The office adds them under Inventory (Stores & vans, Items, Receive stock).')}</Alert>
+      )}
+      {!returning && warehouseId && stock && itemOptions.length === 0 && (
+        <p className="text-sm text-fg-2">{t('Nothing in stock here. The office can receive stock under Inventory, or choose another store.')}</p>
+      )}
       <TextField label="Quantity" name="quantity" inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} />
       <Button
         className="w-full"

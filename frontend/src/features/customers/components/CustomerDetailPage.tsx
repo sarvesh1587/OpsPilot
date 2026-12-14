@@ -78,7 +78,7 @@ export function CustomerDetailPage() {
       <SitePinCard customer={c} />
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Equipment</h2>
+        <h2 className="text-lg font-semibold">Equipment <span className="text-sm font-normal text-fg-2">(products the customer bought or we service)</span></h2>
         <AssetsList customer={{ id: c.id, name: c.name }} />
       </section>
 

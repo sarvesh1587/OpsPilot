@@ -13,17 +13,33 @@ export function SignaturePad({ pending, onSave }: { pending: boolean; onSave: (p
   const [hasInk, setHasInk] = useState(false)
   const [name, setName] = useState('')
 
-  // match the canvas pixels to its size on screen (and the screen's pixel density), so lines are crisp
+  // Match the canvas pixels to its size on screen (and the screen's pixel density), so lines are crisp.
+  // The pad usually opens inside a dialog that is still being laid out on the first render (size 0), so the size is
+  // taken again whenever the element really gets one. clientWidth/Height ignore the dialog's open animation (scale).
   useEffect(() => {
     const c = canvas.current
-    const ctx = c?.getContext('2d')
-    if (!c || !ctx) return
-    const ratio = Math.min(window.devicePixelRatio || 1, 3)
-    const { width, height } = c.getBoundingClientRect()
-    c.width = Math.max(1, Math.round(width * ratio))
-    c.height = Math.max(1, Math.round(height * ratio))
-    ctx.scale(ratio, ratio)
-    paper(ctx, width, height)
+    if (!c) return
+    const fit = () => {
+      const width = c.clientWidth
+      const height = c.clientHeight
+      if (width < 2 || height < 2) return
+      const ratio = Math.min(window.devicePixelRatio || 1, 3)
+      const w = Math.round(width * ratio)
+      const h = Math.round(height * ratio)
+      if (c.width === w && c.height === h) return
+      const ctx = c.getContext('2d')
+      if (!ctx) return
+      c.width = w // resizing wipes the canvas, so this only happens before signing or on a rotate
+      c.height = h
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+      paper(ctx, width, height)
+      setHasInk(false)
+    }
+    fit()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(fit)
+    observer.observe(c)
+    return () => observer.disconnect()
   }, [])
 
   const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -57,8 +73,7 @@ export function SignaturePad({ pending, onSave }: { pending: boolean; onSave: (p
     const c = canvas.current
     const ctx = c?.getContext('2d')
     if (!c || !ctx) return
-    const { width, height } = c.getBoundingClientRect()
-    paper(ctx, width, height)
+    paper(ctx, c.clientWidth, c.clientHeight)
     setHasInk(false)
   }
   const save = () => {

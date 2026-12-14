@@ -5,11 +5,11 @@ import { actionErrorMessage } from '@/shared/api/problem'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { useSetSiteLocation } from './api'
 import { MapView } from './MapView'
-import { directionsUrl, parsePoint } from './mapUtils'
+import { addressLine, directionsUrl, findAddress, parsePoint } from './mapUtils'
 
 /**
- * The customer's site on a map (D-081). The office taps the map, or pastes "lat, lng" copied from Google Maps.
- * There is no address lookup on purpose: customer addresses never go to an outside geocoding service.
+ * The customer's site on a map (D-081). The office taps the map, pastes "lat, lng" copied from Google Maps, or presses
+ * "Find address on map". Only that button sends the address text to OpenStreetMap's search; nothing is looked up by itself.
  */
 export function SitePinCard({ customer: c }: { customer: Customer }) {
   const save = useSetSiteLocation()
@@ -18,11 +18,31 @@ export function SitePinCard({ customer: c }: { customer: Customer }) {
   const [text, setText] = useState('')
   const point = draft ?? saved
   const typed = text.trim() ? parsePoint(text) : null
+  const address = addressLine(c)
+  const [finding, setFinding] = useState(false)
+  const [found, setFound] = useState<string | null>(null)
+
+  const lookUp = async () => {
+    setFinding(true)
+    setFound(null)
+    try {
+      const hit = await findAddress(c)
+      if (!hit) setFound('This address is not on the map. Tap the map at the site instead.')
+      else {
+        setDraft({ lat: hit.lat, lng: hit.lng })
+        setFound(hit.exact ? 'Found. Check the pin, tap the map to move it, then Save pin.' : 'Only the area was found. Tap the map at the exact site, then Save pin.')
+      }
+    } catch {
+      setFound('Map search is not reachable right now. Tap the map at the site instead.')
+    } finally {
+      setFinding(false)
+    }
+  }
 
   const store = (p: { lat: number; lng: number } | null) =>
     save.mutate(
       { id: c.id, latitude: p?.lat ?? null, longitude: p?.lng ?? null, version: c.version },
-      { onSuccess: () => { setDraft(null); setText('') } },
+      { onSuccess: () => { setDraft(null); setText(''); setFound(null) } },
     )
 
   return (
@@ -37,6 +57,13 @@ export function SitePinCard({ customer: c }: { customer: Customer }) {
         {saved ? `Pinned at ${saved.lat}, ${saved.lng}.` : 'Not pinned yet.'} Tap the map at the site, or paste a point
         copied from Google Maps. Technicians use it for directions and the office map.
       </p>
+      {address && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" loading={finding} onClick={() => void lookUp()}>Find address on map</Button>
+          <span className="text-fg-2">{address}</span>
+        </div>
+      )}
+      {found && <Alert tone="info">{found}</Alert>}
       {save.isError && <Alert tone="error">{actionErrorMessage(save.error)}</Alert>}
       <MapView
         label={`Map of ${c.name}'s site`}

@@ -18,6 +18,9 @@ import { priorityOptions, type Priority } from '@/shared/pickers/data'
 import { TechnicianChecklist } from '@/shared/pickers/pickers'
 import { formatDateTime, utcToZonedLocal, zonedToUtcIso } from '@/shared/time'
 import { JobAttachments } from '@/features/attachments/JobAttachments'
+import { useCustomer } from '@/features/customers/api/customers'
+import { MapView } from '@/features/map/MapView'
+import { addressLine, directionsUrl } from '@/features/map/mapUtils'
 import { Alert, Button, TextField } from '@/shared/ui/forms'
 import { Dialog, SelectField, StatusBadge } from '@/shared/ui/overlay'
 import { LoadingPage } from '@/shared/ui/Skeleton'
@@ -91,6 +94,8 @@ export function WorkOrderDetailPage() {
           </Info>
         </div>
       </section>
+
+      <SiteCard customerId={wo.customer.id} />
 
       <section className="space-y-2">
         <div className="flex items-center justify-between">
@@ -248,5 +253,35 @@ function CancelDialog({ wo, onClose }: { wo: WorkOrder; onClose: () => void }) {
         Cancel job
       </Button>
     </Dialog>
+  )
+}
+
+/** Where the job is: the customer's address and pin, with directions. The pin itself is set on the customer page. */
+function SiteCard({ customerId }: { customerId: string }) {
+  const { data: c } = useCustomer(customerId)
+  if (!c) return null
+  const address = addressLine(c)
+  const pin = c.latitude != null && c.longitude != null ? { lat: c.latitude, lng: c.longitude } : null
+  return (
+    <section className="space-y-3 rounded-lg border border-line bg-surface p-5 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">Site</h2>
+        {(pin || address) && (
+          <a href={directionsUrl({ lat: pin?.lat, lng: pin?.lng, address })} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+            Directions in Google Maps
+          </a>
+        )}
+      </div>
+      <p className="text-fg-2">{address || 'No address saved for this customer.'}</p>
+      {pin ? (
+        <MapView label={`Map of ${c.name}'s site`} markers={[{ id: 'site', lat: pin.lat, lng: pin.lng, title: c.name, kind: 'job' }]} focus={pin} className="h-64" />
+      ) : (
+        <p className="text-fg-2">
+          Not on the map yet.{' '}
+          <Link to={`/app/customers/${c.id}`} className="text-primary hover:underline">Pin the site on the customer page</Link>{' '}
+          (Find address on map, or tap the map).
+        </p>
+      )}
+    </section>
   )
 }
