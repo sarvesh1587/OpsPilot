@@ -34,6 +34,14 @@ services:
         value: https://opspilot15.vercel.app/accept-invitation
       - key: OPSPILOT_PASSWORD_RESET_URL
         value: https://opspilot15.vercel.app/reset-password
-      # demo: emails are only logged (free hosts block SMTP ports anyway)
+      # Render free blocks the SMTP ports, so email goes through the Gmail API over HTTPS (scripts/gmail-oauth.mjs)
       - key: OPSPILOT_MAIL_MODE
-        value: log
+        value: gmail-api
+      - key: OPSPILOT_MAIL_FROM
+        sync: false
+      - key: OPSPILOT_GMAIL_CLIENT_ID
+        sync: false
+      - key: OPSPILOT_GMAIL_CLIENT_SECRET
+        sync: false
+      - key: OPSPILOT_GMAIL_REFRESH_TOKEN
+        sync: false
