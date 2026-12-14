@@ -9,6 +9,7 @@
 //   OPSPILOT_BOOTSTRAP_SUPER_ADMIN_EMAIL / _PASSWORD   the platform admin that registers the organization
 //   OPSPILOT_DEMO_PASSWORD                             password given to every demo login (min 12 chars)
 //   OPSPILOT_API_URL                                   default http://localhost:8080 (only localhost is allowed)
+//   OPSPILOT_SEED_REMOTE=yes                           also allow a non-local API: only for the public demo deployment
 // Nothing here is a real person, company or payment: all emails end in .example.
 import { readFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -32,7 +33,7 @@ const ORG = (process.argv[2] || 'demo').toLowerCase()
 const TZ = 'Asia/Kolkata'
 
 function fail(msg) { console.error('\n✗ ' + msg + '\n'); process.exit(1) }
-if (!['localhost', '127.0.0.1'].includes(new URL(API).hostname)) fail(`Refusing to seed ${API}: demo data is for a local backend only.`)
+if (!['localhost', '127.0.0.1'].includes(new URL(API).hostname) && env('OPSPILOT_SEED_REMOTE') !== 'yes') fail(`Refusing to seed ${API}: demo data is for a local backend only.`)
 if (!ROOT_EMAIL || !ROOT_PASSWORD) fail('Set OPSPILOT_BOOTSTRAP_SUPER_ADMIN_EMAIL and _PASSWORD in .env (and restart the backend once so the platform admin exists).')
 if (!PW || PW.length < 12) fail('Set OPSPILOT_DEMO_PASSWORD in .env (at least 12 characters). Every demo login gets this password.')
 

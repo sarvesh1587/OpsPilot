@@ -24,6 +24,8 @@ COPY --from=build --chown=opspilot:opspilot /extracted/dependencies/ ./
 COPY --from=build --chown=opspilot:opspilot /extracted/spring-boot-loader/ ./
 COPY --from=build --chown=opspilot:opspilot /extracted/snapshot-dependencies/ ./
 COPY --from=build --chown=opspilot:opspilot /extracted/application/ ./
+# turns a platform DATABASE_URL / PORT into what Spring expects, then starts the app (see the script)
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 USER opspilot
 ENV SPRING_PROFILES_ACTIVE=prod \
     OPSPILOT_STORAGE_DIR=/data/uploads \
@@ -31,5 +33,5 @@ ENV SPRING_PROFILES_ACTIVE=prod \
 # 8080 = API (behind the load balancer), 8081 = actuator/metrics (internal only)
 EXPOSE 8080 8081
 HEALTHCHECK --interval=15s --timeout=3s --start-period=60s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8080/livez >/dev/null || exit 1
-ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
+  CMD wget -qO- http://127.0.0.1:${SERVER_PORT:-${PORT:-8080}}/livez >/dev/null || exit 1
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

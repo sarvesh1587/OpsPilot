@@ -1,0 +1,39 @@
+# Render Blueprint: the public demo backend (free plan). Render reads this file from main.
+# Secrets are NOT here: "sync: false" values are typed once into the Render dashboard, "generateValue" ones Render creates.
+# The frontend runs on Vercel (frontend/vercel.json) and forwards /api/* here, so the browser sees one origin.
+services:
+  - type: web
+    name: opspilot-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /livez
+    # deploy a push to main only after GitHub CI is green
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Neon connection string (postgresql://...); docker-entrypoint.sh turns it into DB_URL/DB_USERNAME/DB_PASSWORD
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # platform admin used once to create the demo organization (scripts/seed-demo.mjs)
+      - key: OPSPILOT_BOOTSTRAP_SUPER_ADMIN_EMAIL
+        value: admin@opspilot.example
+      - key: OPSPILOT_BOOTSTRAP_SUPER_ADMIN_PASSWORD
+        sync: false
+      # free plan = 512 MB RAM: keep the JVM small
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx256m -Xss512k -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
+      - key: OPSPILOT_APP_URL
+        value: https://opspilot-demo.vercel.app
+      - key: OPSPILOT_INVITATION_ACCEPT_URL
+        value: https://opspilot-demo.vercel.app/accept-invitation
+      - key: OPSPILOT_PASSWORD_RESET_URL
+        value: https://opspilot-demo.vercel.app/reset-password
+      # demo: emails are only logged (free hosts block SMTP ports anyway)
+      - key: OPSPILOT_MAIL_MODE
+        value: log
