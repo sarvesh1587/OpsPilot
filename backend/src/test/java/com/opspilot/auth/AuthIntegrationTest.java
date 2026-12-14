@@ -58,7 +58,7 @@ class AuthIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        jdbc.execute("TRUNCATE user_invitations, refresh_tokens, users, tenants CASCADE");
+        jdbc.execute("TRUNCATE user_invitations, refresh_tokens, users, tenants, login_throttle CASCADE");
 
         coolAir = tenantRepository.save(Tenant.register("coolair", "Cool Air Services", "Asia/Kolkata", null, null));
         ravi = userRepository.save(User.createTenantUser(coolAir.getId(), "ravi@coolair.in",
