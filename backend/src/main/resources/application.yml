@@ -72,6 +72,7 @@ opspilot:
   app-url: ${OPSPILOT_APP_URL:http://localhost:5173}
   mail:
     # log = emails are only logged (masked address + subject), nothing is sent. smtp = real sending (D-083).
+    # gmail-api = real sending through the Gmail API over HTTPS (for hosts that block the SMTP ports).
     mode: ${OPSPILOT_MAIL_MODE:log}
     # empty = the SMTP username (what Gmail needs anyway)
     from: ${OPSPILOT_MAIL_FROM:}
@@ -84,6 +85,11 @@ opspilot:
       username: ${OPSPILOT_SMTP_USERNAME:${SPRING_MAIL_USERNAME:}}
       password: ${OPSPILOT_SMTP_PASSWORD:${SPRING_MAIL_PASSWORD:}}
       starttls: ${OPSPILOT_SMTP_STARTTLS:true}
+    gmail:
+      # mode gmail-api: Gmail API over HTTPS (port 443), for hosts that block SMTP. scripts/gmail-oauth.mjs gets these.
+      client-id: ${OPSPILOT_GMAIL_CLIENT_ID:}
+      client-secret: ${OPSPILOT_GMAIL_CLIENT_SECRET:}
+      refresh-token: ${OPSPILOT_GMAIL_REFRESH_TOKEN:}
     worker:
       enabled: true
       interval: 10s

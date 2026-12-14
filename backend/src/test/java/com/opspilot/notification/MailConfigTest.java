@@ -12,16 +12,16 @@ class MailConfigTest {
 
     @Test
     void logModeIsTheDefaultAndNeedsNothing() {
-        assertThat(config.emailSender("", "", "OpsPilot", "", 587, "", "", true).channel()).isEqualTo("LOG");
-        assertThat(config.emailSender(" Log ", "", "OpsPilot", "", 587, "", "", true).channel()).isEqualTo("LOG");
+        assertThat(config.emailSender("", "", "OpsPilot", "", 587, "", "", true, "", "", "").channel()).isEqualTo("LOG");
+        assertThat(config.emailSender(" Log ", "", "OpsPilot", "", 587, "", "", true, "", "", "").channel()).isEqualTo("LOG");
     }
 
     @Test
     void smtpModeRefusesToStartWithoutLogin() {
-        assertThatThrownBy(() -> config.emailSender("smtp", "", "OpsPilot", "smtp.gmail.com", 587, "", "", true))
+        assertThatThrownBy(() -> config.emailSender("smtp", "", "OpsPilot", "smtp.gmail.com", 587, "", "", true, "", "", ""))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("OPSPILOT_SMTP_PASSWORD");
-        assertThatThrownBy(() -> config.emailSender("smpt", "", "OpsPilot", "smtp.gmail.com", 587, "a@b.c", "x", true))
-                .isInstanceOf(IllegalStateException.class).hasMessageContaining("'log' or 'smtp'");
+        assertThatThrownBy(() -> config.emailSender("smpt", "", "OpsPilot", "smtp.gmail.com", 587, "a@b.c", "x", true, "", "", ""))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("'log', 'smtp' or 'gmail-api'");
     }
 
     @Test
@@ -41,5 +41,17 @@ class MailConfigTest {
                 .mailSender().getJavaMailProperties();
         assertThat(props.getProperty("mail.smtp.ssl.enable")).isEqualTo("true");
         assertThat(props.getProperty("mail.smtp.starttls.enable")).isNull();
+    }
+
+    @Test
+    void gmailApiModeRefusesToStartWithoutItsSettings() {
+        assertThatThrownBy(() -> config.emailSender("gmail-api", "me@gmail.com", "OpsPilot", "", 587, "", "", true,
+                "id", "secret", " "))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("OPSPILOT_GMAIL_REFRESH_TOKEN");
+        assertThatThrownBy(() -> config.emailSender("gmail-api", "", "OpsPilot", "", 587, "", "", true,
+                "id", "secret", "refresh"))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("OPSPILOT_MAIL_FROM");
+        assertThat(config.emailSender("gmail-api", "me@gmail.com", "OpsPilot", "", 587, "", "", true,
+                "id", "secret", "refresh").channel()).isEqualTo("GMAIL");
     }
 }

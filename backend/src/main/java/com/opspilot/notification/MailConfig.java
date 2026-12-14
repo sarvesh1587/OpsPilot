@@ -1,5 +1,7 @@
 package com.opspilot.notification;
 
+import java.net.URI;
+import java.time.Clock;
 import java.util.Locale;
 import java.util.Properties;
 
@@ -17,7 +19,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * Which EmailSender runs is chosen by configuration, never by code changes (D-083):
  * opspilot.mail.mode=log (default) only logs a masked address and the subject, never the body;
  * opspilot.mail.mode=smtp really sends through an SMTP server (Gmail with an App Password, Brevo, Resend ...),
- * using the OPSPILOT_SMTP_* values from .env or the environment.
+ * using the OPSPILOT_SMTP_* values from .env or the environment;
+ * opspilot.mail.mode=gmail-api really sends through the Gmail API over HTTPS (OPSPILOT_GMAIL_* values), for hosts
+ * that block the SMTP ports, such as Render's free plan.
  *
  * In smtp mode a missing username/password stops the app at start-up with a plain message, instead of every email
  * failing quietly later.
@@ -38,7 +42,10 @@ class MailConfig {
                             @Value("${opspilot.mail.smtp.port:587}") int port,
                             @Value("${opspilot.mail.smtp.username:}") String username,
                             @Value("${opspilot.mail.smtp.password:}") String password,
-                            @Value("${opspilot.mail.smtp.starttls:true}") boolean starttls) {
+                            @Value("${opspilot.mail.smtp.starttls:true}") boolean starttls,
+                            @Value("${opspilot.mail.gmail.client-id:}") String gmailClientId,
+                            @Value("${opspilot.mail.gmail.client-secret:}") String gmailClientSecret,
+                            @Value("${opspilot.mail.gmail.refresh-token:}") String gmailRefreshToken) {
         switch (mode.trim().toLowerCase(Locale.ROOT)) {
             case "", "log" -> {
                 log.info("Email mode: LOG. Emails are only written to the log, nothing is sent "
@@ -50,7 +57,14 @@ class MailConfig {
                 log.info("Email mode: SMTP via {}:{} as {}", s.host(), s.port(), mask(s.username()));
                 return smtpSender(s.mailSender(), s.fromHeader());
             }
-            default -> throw new IllegalStateException("OPSPILOT_MAIL_MODE must be 'log' or 'smtp', not '" + mode + "'");
+            case "gmail-api" -> {
+                EmailSender sender = gmailApiSender(gmailClientId, gmailClientSecret, gmailRefreshToken, from, fromName,
+                        GmailApiEmailSender.GOOGLE_TOKEN_URI, GmailApiEmailSender.GMAIL_SEND_URI, Clock.systemUTC());
+                log.info("Email mode: GMAIL API (HTTPS) as {}", mask(from.trim()));
+                return sender;
+            }
+            default -> throw new IllegalStateException(
+                    "OPSPILOT_MAIL_MODE must be 'log', 'smtp' or 'gmail-api', not '" + mode + "'");
         }
     }
 
@@ -87,6 +101,29 @@ class MailConfig {
         };
     }
 
+    static GmailApiEmailSender gmailApiSender(String clientId, String clientSecret, String refreshToken, String from,
+                                              String fromName, URI tokenUri, URI sendUri, Clock clock) {
+        clientId = clientId == null ? "" : clientId.trim();
+        clientSecret = clientSecret == null ? "" : clientSecret.trim();
+        refreshToken = refreshToken == null ? "" : refreshToken.trim();
+        if (clientId.isEmpty() || clientSecret.isEmpty() || refreshToken.isEmpty()) {
+            throw new IllegalStateException("OPSPILOT_MAIL_MODE=gmail-api needs OPSPILOT_GMAIL_CLIENT_ID, "
+                    + "OPSPILOT_GMAIL_CLIENT_SECRET and OPSPILOT_GMAIL_REFRESH_TOKEN (see scripts/gmail-oauth.mjs)");
+        }
+        String address = from == null ? "" : from.trim();
+        if (!address.contains("@")) {
+            throw new IllegalStateException("OPSPILOT_MAIL_MODE=gmail-api needs OPSPILOT_MAIL_FROM = the Gmail address "
+                    + "that approved the access");
+        }
+        return new GmailApiEmailSender(clientId, clientSecret, refreshToken, fromHeaderOf(address, fromName),
+                tokenUri, sendUri, clock);
+    }
+
+    static String fromHeaderOf(String address, String fromName) {
+        String name = fromName == null ? "" : fromName.trim().replace("\"", "");
+        return name.isEmpty() ? address : "\"" + name + "\" <" + address + ">";
+    }
+
     /** Checked, cleaned-up SMTP settings. */
     record SmtpSettings(String host, int port, String username, String password, boolean starttls, String fromHeader) {
 
@@ -108,9 +145,7 @@ class MailConfig {
             if (!address.contains("@")) {
                 throw new IllegalStateException("OPSPILOT_MAIL_FROM must be an email address, not '" + address + "'");
             }
-            String name = fromName == null ? "" : fromName.trim().replace("\"", "");
-            String header = name.isEmpty() ? address : "\"" + name + "\" <" + address + ">";
-            return new SmtpSettings(host, port, username, password, starttls, header);
+            return new SmtpSettings(host, port, username, password, starttls, fromHeaderOf(address, fromName));
         }
 
         JavaMailSenderImpl mailSender() {

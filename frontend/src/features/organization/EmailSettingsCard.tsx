@@ -13,7 +13,7 @@ export function EmailSettingsCard() {
     e.preventDefault()
     test.mutate(to)
   }
-  const real = settings.data.mode === 'SMTP'
+  const real = settings.data.mode !== 'LOG'
   return (
     <section aria-labelledby="email-heading" className="space-y-3 rounded-lg border border-line bg-surface p-5">
       <h2 id="email-heading" className="text-lg font-semibold">Email sending</h2>
@@ -26,8 +26,8 @@ export function EmailSettingsCard() {
       )}
       {test.isError && <Alert tone="error">{toProblem(test.error).detail}</Alert>}
       {test.isSuccess && (
-        <Alert tone={test.data.mode === 'SMTP' ? 'success' : 'info'}>
-          {test.data.mode === 'SMTP' ? `Test email sent to ${test.data.sentTo}. Check the inbox (and the spam folder).` : `Test email written to the server log only (email sending is off).`}
+        <Alert tone={test.data.mode !== 'LOG' ? 'success' : 'info'}>
+          {test.data.mode !== 'LOG' ? `Test email sent to ${test.data.sentTo}. Check the inbox (and the spam folder).` : `Test email written to the server log only (email sending is off).`}
         </Alert>
       )}
       <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
