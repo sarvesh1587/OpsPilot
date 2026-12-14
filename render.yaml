@@ -29,11 +29,11 @@ services:
       - key: JAVA_TOOL_OPTIONS
         value: "-Xmx256m -Xss512k -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
       - key: OPSPILOT_APP_URL
-        value: https://opspilot-demo.vercel.app
+        value: https://opspilot15.vercel.app
       - key: OPSPILOT_INVITATION_ACCEPT_URL
-        value: https://opspilot-demo.vercel.app/accept-invitation
+        value: https://opspilot15.vercel.app/accept-invitation
       - key: OPSPILOT_PASSWORD_RESET_URL
-        value: https://opspilot-demo.vercel.app/reset-password
+        value: https://opspilot15.vercel.app/reset-password
       # demo: emails are only logged (free hosts block SMTP ports anyway)
       - key: OPSPILOT_MAIL_MODE
         value: log
