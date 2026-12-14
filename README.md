@@ -6,6 +6,22 @@ Multi-tenant **Field Service Management SaaS** platform for service organization
 > Status: **Milestones 0-41 complete.** Backend: every feature (auth, organizations, employees, customers, equipment, service requests, work orders, scheduling, inventory, billing, notifications, reports, hardening, CI/containers/observability). Frontend: a screen for every feature, for all five roles (office, technician on a phone, customer portal, platform admin). AWS Terraform is written and tested offline, **not applied**.
 > Business modules not started yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md).
 
+## Live demo
+
+**https://opspilot15.vercel.app** (free hosting: if nobody used it for a while, the first page can take about a minute to wake up)
+
+Sign in with organization code **`demo`** and password **`OpsPilotDemo@2026`**. Each login shows a different role:
+
+| Role | Email | What to try |
+|------|-------|-------------|
+| Admin | `priya@demo.example` | customers, employees, invoices, inventory, reports, settings |
+| Manager | `ravi@demo.example` | approve service request SR-000002, schedule, map |
+| Technician (best on a phone) | `tara@demo.example` | accept job WO-000002, today's route |
+| Technician | `arjun@demo.example` | technician view with no jobs yet |
+| Customer portal | `meera@demo.example` | raise a request, accept quote QT-000001, see the part-paid invoice |
+
+All demo data is made up (every email ends in `.example`). Frontend on Vercel, Spring Boot API on Render (Docker), PostgreSQL on Neon; every push to `main` deploys after CI passes (`render.yaml`, `frontend/vercel.json`).
+
 ## Repository layout
 
 ```
