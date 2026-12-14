@@ -22,7 +22,7 @@ services:
         generateValue: true
       # platform admin used once to create the demo organization (scripts/seed-demo.mjs)
       - key: OPSPILOT_BOOTSTRAP_SUPER_ADMIN_EMAIL
-        value: platform-admin@opspilot.example
+        value: owner@opspilot.example
       - key: OPSPILOT_BOOTSTRAP_SUPER_ADMIN_PASSWORD
         sync: false
       # free plan = 512 MB RAM: keep the JVM small
