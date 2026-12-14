@@ -69,6 +69,11 @@ public class EmailOutboxController {
             String reason = String.valueOf(ex.getMostSpecificCause().getMessage());
             throw new com.opspilot.common.exception.BusinessRuleViolationException("The test email could not be sent: "
                     + (reason.length() > 300 ? reason.substring(0, 300) : reason));
+        } catch (IllegalStateException ex) {
+            // Gmail API mode: Google's short reason (never contains a token), e.g. a revoked refresh token
+            String reason = String.valueOf(ex.getMessage());
+            throw new com.opspilot.common.exception.BusinessRuleViolationException("The test email could not be sent: "
+                    + (reason.length() > 300 ? reason.substring(0, 300) : reason));
         }
         return new NotificationViews.TestEmailResult(sender.channel(), to);
     }
